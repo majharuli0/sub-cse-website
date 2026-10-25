@@ -70,7 +70,19 @@
   --tint-warm: #fdebdd;
   --tint-indigo: #e9eafb;
 
+  /* Categorical colors for charts and category markers (course types, specialization areas).
+     Each passes 4.5:1 as text on the page background; tint them with /10 etc. */
+  --cat-blue: #2f6fd0;
+  --cat-amber: #976800;
+  --cat-purple: #7c5cc4;
+  --cat-cyan: #0e7490;
+  --cat-pink: #b4407a;
+  --cat-slate: #8b9995;
+
   --shadow-color: 13 59 55;
+
+  /* Height of the sticky site header (utility bar + main row), for things pinned below it. */
+  --header-h: 69px;
 
   /* shadcn compatibility */
   --card-foreground: var(--foreground);
@@ -118,8 +130,21 @@
   --tint-warm: color-mix(in oklab, var(--brand-warm) 28%, #08120f);
   --tint-indigo: color-mix(in oklab, var(--indigo) 28%, #08120f);
 
+  --cat-blue: #7aa6ee;
+  --cat-amber: #e9b24a;
+  --cat-purple: #b9a2ee;
+  --cat-cyan: #5ec5dc;
+  --cat-pink: #ee8fc0;
+  --cat-slate: #5d726d;
+
   --shadow-color: 0 0 0;
   --ring: #7fd1c4;
+}
+
+@media (width >= 561px) {
+  :root {
+    --header-h: 126px;
+  }
 }
 
 @theme inline {
@@ -151,6 +176,12 @@
   --color-tint-accent: var(--tint-accent);
   --color-tint-warm: var(--tint-warm);
   --color-tint-indigo: var(--tint-indigo);
+  --color-cat-blue: var(--cat-blue);
+  --color-cat-amber: var(--cat-amber);
+  --color-cat-purple: var(--cat-purple);
+  --color-cat-cyan: var(--cat-cyan);
+  --color-cat-pink: var(--cat-pink);
+  --color-cat-slate: var(--cat-slate);
 
   --color-ring: var(--ring);
   --color-input: var(--input);

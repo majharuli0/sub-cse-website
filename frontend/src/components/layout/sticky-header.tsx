@@ -37,6 +37,11 @@ export function StickyHeader({ className, children }: { className?: string; chil
       className={cn(
         // Only the 44px utility bar slides away (it doesn't exist below `sm`).
         "sticky top-0 z-40 border-b border-line bg-background transition-[translate,box-shadow] duration-300 ease-soft data-[scrolled=true]:shadow-[0_6px_20px_rgb(var(--shadow-color)/0.08)] sm:data-[compact=true]:-translate-y-11",
+        // Pages with their own sticky bar ([data-section-nav]) keep the whole header until that
+        // bar is pinned under it, then hide the whole header so only one bar stays on screen.
+        // The shadow goes too, or it would fall on that bar.
+        "[&:has(~main_[data-section-nav])]:data-[compact=true]:translate-y-0",
+        "[&:has(~main_[data-section-nav][data-pinned=true])]:data-[compact=true]:-translate-y-full [&:has(~main_[data-section-nav][data-pinned=true])]:data-[compact=true]:shadow-none",
         className
       )}
     >

@@ -1,6 +1,5 @@
 import { Globe, Lightbulb, Sparkles } from "lucide-react"
 
-import { links } from "@/config/site"
 import type { MissionPillar, ResearchCard } from "@/features/home/types"
 
 export const glanceStats = [
@@ -74,13 +73,3 @@ export const aboutCse = {
     { label: "Facilities", href: "#about" },
   ],
 }
-
-export const admissionCta = {
-  title: "Spring 2027 admission is open",
-  subtitle: "Questions about admission? Talk to us directly.",
-  actions: [
-    { label: "Apply now", href: links.apply, variant: "white" },
-    { label: "WhatsApp", href: "https://wa.me/8801766662992", variant: "outline-light" },
-    { label: "Call 16665", href: links.hotline, variant: "outline-light" },
-  ],
-} as const

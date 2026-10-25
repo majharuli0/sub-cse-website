@@ -23,3 +23,18 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
     })),
   }
 }
+
+type ProgramInput = { slug: string; title: string; summary: string; image: { src: string } }
+
+/** An academic program page (e.g. /courses/bsc-in-cse). */
+export function programJsonLd(program: ProgramInput) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "EducationalOccupationalProgram",
+    name: program.title,
+    description: program.summary,
+    url: absoluteUrl(`/courses/${program.slug}`),
+    image: absoluteUrl(program.image.src),
+    provider: { "@type": "CollegeOrUniversity", name: siteConfig.name, url: siteConfig.url },
+  }
+}

@@ -1,6 +1,6 @@
 import { buildMetadata } from "@/lib/seo/metadata"
 import { AboutCse } from "@/features/home/components/about-cse"
-import { AdmissionCta } from "@/features/home/components/admission-cta"
+import { AdmissionCta } from "@/components/shared/admission-cta"
 import { Alumni } from "@/features/home/components/alumni"
 import { Faculty } from "@/features/home/components/faculty"
 import { Gallery } from "@/features/home/components/gallery"

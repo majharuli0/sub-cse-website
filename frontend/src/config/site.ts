@@ -40,11 +40,12 @@ export const links = {
   updates: "https://sub.ac.bd/event",
 } as const
 
+// Header/footer links show on every page, so home sections are linked as "/#id", not "#id".
 export type Link = { label: string; href: string }
 
 export const utilityLinks: { left: Link[]; right: Link[] } = {
   left: [
-    { label: "Notices", href: "#news" },
+    { label: "Notices", href: "/#news" },
     { label: "Academic calendar", href: links.calendar },
   ],
   right: [
@@ -80,29 +81,29 @@ export const programLinks = {
 export const mainNav: NavItem[] = [
   {
     label: "About",
-    href: "#mission",
+    href: "/#mission",
     menu: {
       title: "About CSE",
       description:
         "The Department of Computer Science and Engineering, part of the School of Science and Technology at SUB.",
-      cta: { label: "About the department", href: "#mission" },
+      cta: { label: "About the department", href: "/#mission" },
       layout: "links",
       items: [
-        { title: "Mission and vision", meta: "What guides the department", href: "#mission", icon: Target },
-        { title: "History", meta: "How the department started and grew", href: "#about", icon: Clock },
-        { title: "Facilities", meta: "Labs, classrooms and resources", href: "#about", icon: Monitor },
-        { title: "Gallery", meta: "Photos from campus life", href: "#gallery", icon: ImageIcon },
-        { title: "Contact", meta: "Office, email and phone", href: "#contact", icon: Phone },
+        { title: "Mission and vision", meta: "What guides the department", href: "/#mission", icon: Target },
+        { title: "History", meta: "How the department started and grew", href: "/#about", icon: Clock },
+        { title: "Facilities", meta: "Labs, classrooms and resources", href: "/#about", icon: Monitor },
+        { title: "Gallery", meta: "Photos from campus life", href: "/#gallery", icon: ImageIcon },
+        { title: "Contact", meta: "Office, email and phone", href: "/#contact", icon: Phone },
       ],
     },
   },
   {
     label: "B.Sc.",
-    href: "#programs",
+    href: "/#programs",
     menu: {
       title: "Undergraduate programs",
       description: "Four year degrees with hands-on labs and electives in 8 specialization areas.",
-      cta: { label: "Compare programs", href: "#programs" },
+      cta: { label: "Compare programs", href: "/#programs" },
       layout: "cards",
       items: [
         {
@@ -123,11 +124,11 @@ export const mainNav: NavItem[] = [
   },
   {
     label: "M.Sc.",
-    href: "#programs",
+    href: "/#programs",
     menu: {
       title: "Graduate and professional",
       description: "Advanced study in data science and machine learning, plus a short professional course.",
-      cta: { label: "All programs", href: "#programs" },
+      cta: { label: "All programs", href: "/#programs" },
       layout: "cards",
       items: [
         {
@@ -147,53 +148,53 @@ export const mainNav: NavItem[] = [
   },
   {
     label: "Research",
-    href: "#research",
+    href: "/#research",
     menu: {
       title: "Research",
       description: "Faculty and students work on AI, security, data science and IoT.",
-      cta: { label: "Explore research", href: "#research" },
+      cta: { label: "Explore research", href: "/#research" },
       layout: "links",
       items: [
         {
           title: "Research areas",
           meta: "AI, security, data science, IoT and more",
-          href: "#research",
+          href: "/#research",
           icon: Sparkles,
         },
-        { title: "Labs", meta: "Machine learning, big data and NLP labs", href: "#research", icon: FlaskConical },
+        { title: "Labs", meta: "Machine learning, big data and NLP labs", href: "/#research", icon: FlaskConical },
         { title: "Journal of SUB", meta: "Faculty and student research", href: links.journal, icon: BookText },
-        { title: "Student projects", meta: "Thesis and capstone work", href: "#research", icon: FolderCode },
+        { title: "Student projects", meta: "Thesis and capstone work", href: "/#research", icon: FolderCode },
       ],
     },
   },
   {
     label: "People",
-    href: "#people",
+    href: "/#people",
     menu: {
       title: "People",
       description: "The teachers, staff and graduates of CSE at SUB.",
-      cta: { label: "Meet our faculty", href: "#people" },
+      cta: { label: "Meet our faculty", href: "/#people" },
       layout: "links",
       items: [
-        { title: "Faculty", meta: "Meet our teachers", href: "#people", icon: Users },
-        { title: "Staff", meta: "Officers and lab staff", href: "#people", icon: IdCard },
-        { title: "Alumni", meta: "Where our graduates work", href: "#life", icon: GraduationCap },
+        { title: "Faculty", meta: "Meet our teachers", href: "/#people", icon: Users },
+        { title: "Staff", meta: "Officers and lab staff", href: "/#people", icon: IdCard },
+        { title: "Alumni", meta: "Where our graduates work", href: "/#life", icon: GraduationCap },
       ],
     },
   },
   {
     label: "Updates",
-    href: "#news",
+    href: "/#news",
     menu: {
       title: "Updates",
       description: "News, events and notices from the department.",
-      cta: { label: "See all updates", href: "#news" },
+      cta: { label: "See all updates", href: "/#news" },
       layout: "links",
       items: [
-        { title: "News and events", meta: "Stories from the department", href: "#news", icon: Newspaper },
-        { title: "Upcoming events", meta: "Contests, seminars and fairs", href: "#upcoming", icon: Calendar },
-        { title: "Notices", meta: "Exams, routines and admission", href: "#news", icon: Bell },
-        { title: "Achievements", meta: "Awards and contest results", href: "#news", icon: Trophy },
+        { title: "News and events", meta: "Stories from the department", href: "/#news", icon: Newspaper },
+        { title: "Upcoming events", meta: "Contests, seminars and fairs", href: "/#upcoming", icon: Calendar },
+        { title: "Notices", meta: "Exams, routines and admission", href: "/#news", icon: Bell },
+        { title: "Achievements", meta: "Awards and contest results", href: "/#news", icon: Trophy },
       ],
     },
   },
@@ -201,7 +202,7 @@ export const mainNav: NavItem[] = [
 
 /** Extra links shown under the groups in the mobile drawer. */
 export const mobileExtraLinks: Link[] = [
-  { label: "Notices", href: "#news" },
+  { label: "Notices", href: "/#news" },
   { label: "Academic calendar", href: links.calendar },
   { label: "Student Portal", href: links.portal },
   { label: "Hotline 16665", href: links.hotline },
@@ -229,10 +230,10 @@ export const footerColumns: { title: string; links: Link[] }[] = [
   {
     title: "Academics",
     links: [
-      { label: "Programs", href: "#programs" },
+      { label: "Programs", href: "/#programs" },
       { label: "Curriculum and syllabus", href: `${programLinks.bscCse}#courses` },
-      { label: "Class routine", href: "#news" },
-      { label: "Exam schedule", href: "#news" },
+      { label: "Class routine", href: "/#news" },
+      { label: "Exam schedule", href: "/#news" },
       { label: "Academic calendar", href: links.calendar },
     ],
   },
@@ -248,21 +249,33 @@ export const footerColumns: { title: string; links: Link[] }[] = [
   {
     title: "Explore",
     links: [
-      { label: "Faculty", href: "#people" },
-      { label: "Staff", href: "#people" },
+      { label: "Faculty", href: "/#people" },
+      { label: "Staff", href: "/#people" },
       { label: "Alumni", href: links.alumni },
-      { label: "Research areas", href: "#research" },
-      { label: "Publications", href: "#research" },
+      { label: "Research areas", href: "/#research" },
+      { label: "Publications", href: "/#research" },
     ],
   },
   {
     title: "Students",
     links: [
-      { label: "Notices", href: "#news" },
-      { label: "News and events", href: "#news" },
-      { label: "Clubs", href: "#life" },
+      { label: "Notices", href: "/#news" },
+      { label: "News and events", href: "/#news" },
+      { label: "Clubs", href: "/#life" },
       { label: "Student Portal", href: links.portal },
       { label: "LMS", href: "http://119.148.8.225:8071/moodle/" },
     ],
   },
 ]
+
+// ── Admission call to action (bottom of home and program pages) ─────────────
+
+export const admissionCta = {
+  title: "Spring 2027 admission is open",
+  subtitle: "Questions about admission? Talk to us directly.",
+  actions: [
+    { label: "Apply now", href: links.apply, variant: "white" },
+    { label: "WhatsApp", href: "https://wa.me/8801766662992", variant: "outline-light" },
+    { label: "Call 16665", href: links.hotline, variant: "outline-light" },
+  ],
+} as const

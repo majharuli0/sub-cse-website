@@ -10,7 +10,7 @@ export function Brand({ variant = "dark", className }: BrandProps) {
   const light = variant === "light"
 
   return (
-    <Link href="#top" className={cn("flex min-w-0 items-center gap-3", className)}>
+    <Link href="/" className={cn("flex min-w-0 items-center gap-3", className)}>
       <span className={cn("shrink-0", light && "grid size-12 place-items-center rounded-lg bg-white")}>
         <Image
           src="/images/logo.png"
