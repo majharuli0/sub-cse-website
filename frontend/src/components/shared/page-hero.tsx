@@ -1,25 +1,15 @@
-import { Fragment } from "react"
 import Image from "next/image"
-import Link from "next/link"
 
 import { Container } from "@/components/layout/container"
 import { Eyebrow } from "@/components/shared/eyebrow"
+import { PageBreadcrumbs, type Crumb } from "@/components/shared/page-breadcrumbs"
 import { ParallaxImage } from "@/components/shared/parallax"
 import { Reveal } from "@/components/shared/reveal"
 import { SmartLink } from "@/components/shared/smart-link"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-/** A crumb without a path (e.g. a section with no page of its own) shows as plain text. */
-export type Crumb = { name: string; path?: string }
+export type { Crumb }
 
 type PageHeroProps = {
   /** id of the <h1>, which labels the hero section. */
@@ -54,26 +44,7 @@ export function PageHero({
   return (
     <section aria-labelledby={titleId} className={cn("border-b border-line bg-surface pt-7 pb-11", className)}>
       <Container>
-        <Breadcrumb>
-          <BreadcrumbList className="gap-2 text-sm">
-            {crumbs.map((crumb, i) => (
-              <Fragment key={crumb.name}>
-                {i > 0 && <BreadcrumbSeparator>/</BreadcrumbSeparator>}
-                <BreadcrumbItem className="min-w-0">
-                  {i === crumbs.length - 1 ? (
-                    <BreadcrumbPage className="truncate font-medium text-heading">{crumb.name}</BreadcrumbPage>
-                  ) : crumb.path ? (
-                    <BreadcrumbLink asChild className="hover:text-heading hover:underline">
-                      <Link href={crumb.path}>{crumb.name}</Link>
-                    </BreadcrumbLink>
-                  ) : (
-                    crumb.name
-                  )}
-                </BreadcrumbItem>
-              </Fragment>
-            ))}
-          </BreadcrumbList>
-        </Breadcrumb>
+        <PageBreadcrumbs crumbs={crumbs} />
 
         <div
           className={cn(

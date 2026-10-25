@@ -1,0 +1,97 @@
+// Shapes for the People section pages (/faculty for now; staff and alumni to follow). When the
+// Laravel endpoints exist, they should return these same shapes so the components don't change.
+// Everything here is plain JSON, so it can come from the API and be passed to client components.
+
+export type ImageRef = { src: string; alt: string; position?: string }
+
+/** Hero of a People page (a dark panel with a faded photo). */
+export type PeopleIntro = {
+  eyebrow: string
+  title: string
+  summary: string
+  image?: Omit<ImageRef, "alt">
+}
+
+/**
+ * A role group, one option of the role filter. `key` is what members point to.
+ * `title` is the badge on a member's profile (defaults to `label`).
+ */
+export type FacultyGroup = { key: string; label: string; title?: string }
+
+export type FacultyMember = {
+  /** Id of the profile on sub.ac.bd (see facultyProfileUrl). */
+  id: number
+  name: string
+  /** Profile page: /faculty/[slug]. */
+  slug: string
+  /** Shown in place of a photo. */
+  initials: string
+  /** A FacultyGroup key. */
+  group: string
+  role: string
+  /** Research field, or degree and institution. */
+  tag: string
+  /** Portrait, 4:5. Initials show until there is one. */
+  photo?: ImageRef
+}
+
+// ── /faculty ────────────────────────────────────────────────────────────────
+
+export type FacultyPage = {
+  intro: PeopleIntro
+  /** Role filter options, in order. Groups with no members are left out of the filter. */
+  groups: FacultyGroup[]
+  /** Display order. */
+  members: FacultyMember[]
+  /** Replaces the admission band's title and subtitle. */
+  cta?: { title: string; subtitle: string }
+}
+
+// ── /faculty/[slug] ─────────────────────────────────────────────────────────
+
+/** A member's profile details. Every field is optional; a profile tab with nothing to show is left out. */
+export type FacultyDetails = {
+  email?: string
+  /** Short bio (About tab). */
+  bio?: string
+  /** Where the member works now, for faculty based elsewhere (About tab). */
+  position?: string
+  experience?: string[]
+  /** Degrees, most recent first. */
+  education?: string[]
+  /** Research areas, shown as tags under the name and on the Research tab. */
+  research?: string[]
+  /** A paragraph on the Research tab. */
+  interests?: string
+  publications?: string[]
+  office?: string
+  phone?: string
+  officeHours?: string
+}
+
+export type FacultyProfile = FacultyMember & FacultyDetails
+
+/**
+ * Stand-ins shown while a member's details are missing (the design's bracketed text).
+ * `{name}` in `bio` is replaced with the member's name. Remove a field to hide what it fills.
+ */
+export type ProfilePlaceholders = {
+  bio?: string
+  experience?: string[]
+  education?: string[]
+  research?: string[]
+  publications?: string[]
+  /** Replaces the publication count line when the publications are placeholders. */
+  publicationCount?: string
+  email?: string
+  office?: string
+  phone?: string
+  officeHours?: string
+}
+
+export type FacultyProfilePage = {
+  /** Contact tab address (the department's). */
+  address: string
+  placeholders?: ProfilePlaceholders
+  more: { title: string; subtitle: string; link: string }
+}

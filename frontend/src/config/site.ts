@@ -85,6 +85,11 @@ export const aboutLinks = {
   gallery: "/gallery",
 }
 
+// The People section's pages (app/(site)/faculty). Staff and alumni don't have pages yet.
+export const peopleLinks = {
+  faculty: "/faculty",
+}
+
 export const mainNav: NavItem[] = [
   {
     label: "About",
@@ -187,14 +192,14 @@ export const mainNav: NavItem[] = [
   },
   {
     label: "People",
-    href: "/#people",
+    href: peopleLinks.faculty,
     menu: {
       title: "People",
       description: "The teachers, staff and graduates of CSE at SUB.",
-      cta: { label: "Meet our faculty", href: "/#people" },
+      cta: { label: "Meet our faculty", href: peopleLinks.faculty },
       layout: "links",
       items: [
-        { title: "Faculty", meta: "Meet our teachers", href: "/#people", icon: Users },
+        { title: "Faculty", meta: "Meet our teachers", href: peopleLinks.faculty, icon: Users },
         { title: "Staff", meta: "Officers and lab staff", href: "/#people", icon: IdCard },
         { title: "Alumni", meta: "Where our graduates work", href: "/#life", icon: GraduationCap },
       ],
@@ -268,7 +273,7 @@ export const footerColumns: { title: string; links: Link[] }[] = [
   {
     title: "Explore",
     links: [
-      { label: "Faculty", href: "/#people" },
+      { label: "Faculty", href: peopleLinks.faculty },
       { label: "Staff", href: "/#people" },
       { label: "Alumni", href: links.alumni },
       { label: "Research areas", href: "/#research" },

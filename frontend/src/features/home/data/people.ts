@@ -1,54 +1,7 @@
-import type { Alumnus, FacultyMember } from "@/features/home/types"
+import type { Alumnus } from "@/features/home/types"
 
-export const facultyProfileUrl = (id: number) => `https://sub.ac.bd/faculty/${id}`
-
-export const faculty: FacultyMember[] = [
-  { id: 333, name: "Professor Dr. Sharmin Parveen", initials: "SP", role: "Professor", tag: "Applied physics" },
-  {
-    id: 44,
-    name: "Muhammad Masud Tarek",
-    initials: "MT",
-    role: "Associate Professor and Chairman (Acting)",
-    tag: "Computer vision, LLMs",
-  },
-  {
-    id: 400,
-    name: "Mohammad Gazi Golam Faruque",
-    initials: "GF",
-    role: "Associate Professor",
-    tag: "Computer science",
-  },
-  { id: 436, name: "Dr. Md. Shohidul Islam", initials: "SI", role: "Associate Professor", tag: "Blockchain, security" },
-  {
-    id: 294,
-    name: "Shah Reza M Fahad Hossain",
-    initials: "SR",
-    role: "Assistant Professor",
-    tag: "Cyber security, ML",
-  },
-  { id: 435, name: "Dr. Md. Masud Rana", initials: "MR", role: "Assistant Professor", tag: "Bioinformatics" },
-  { id: 319, name: "Md. Alamgir Hossain", initials: "AH", role: "Assistant Professor", tag: "ICT" },
-  {
-    id: 184,
-    name: "Md. Mahmudul Hassan",
-    initials: "MH",
-    role: "Lecturer and Coordinator",
-    tag: "Numerical simulation",
-  },
-  { id: 334, name: "Mohammad Didarul Islam", initials: "DI", role: "Lecturer", tag: "Power systems, VLSI" },
-  { id: 349, name: "Farhan Fuad Chowdhury", initials: "FC", role: "Lecturer", tag: "AI, IoT" },
-  { id: 393, name: "Maria Mehedy Urme", initials: "MU", role: "Lecturer", tag: "IoT, robotics" },
-  { id: 428, name: "Sovon Mallick", initials: "SM", role: "Lecturer", tag: "ML, NLP" },
-  { id: 437, name: "Md. Abrar Fahim", initials: "AF", role: "Lecturer", tag: "M.S., Cal Poly, USA" },
-  { id: 438, name: "Mushfiqur Rahman Khan Majlish", initials: "MK", role: "Lecturer", tag: "Statistics" },
-  {
-    id: 458,
-    name: "Shah Mostafa Khaled, PhD",
-    initials: "SK",
-    role: "Adjunct Faculty and Academic Advisor",
-    tag: "Optimization",
-  },
-]
+// The faculty carousel, in order: ids of members from the faculty page's list (features/people/data/faculty.ts).
+export const homeFacultyIds = [333, 44, 400, 436, 294, 435, 319, 184, 334, 349, 393, 428, 437, 438, 458]
 
 export const alumni: Alumnus[] = [
   {

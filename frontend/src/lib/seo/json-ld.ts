@@ -72,3 +72,58 @@ export function programJsonLd(program: ProgramInput) {
     provider: { "@type": "CollegeOrUniversity", name: siteConfig.name, url: siteConfig.url },
   }
 }
+
+type PersonInput = { name: string; role: string; url: string; image?: string; sameAs?: string }
+
+/** People listed on a page (e.g. /faculty), each a Person who works for the department. */
+export function peopleJsonLd({ path, title, people }: { path: string; title: string; people: PersonInput[] }) {
+  const department = { "@type": "CollegeOrUniversity", name: siteConfig.name, url: siteConfig.url }
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: title,
+    url: absoluteUrl(path),
+    numberOfItems: people.length,
+    itemListElement: people.map((person, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "Person",
+        name: person.name,
+        jobTitle: person.role,
+        url: person.url,
+        ...(person.image && { image: absoluteUrl(person.image) }),
+        ...(person.sameAs && { sameAs: person.sameAs }),
+        worksFor: department,
+      },
+    })),
+  }
+}
+
+type ProfileInput = PersonInput & {
+  path: string
+  email?: string
+  /** The person's page elsewhere, e.g. their university profile. */
+  sameAs?: string
+  knowsAbout?: string[]
+}
+
+/** A person's profile page (e.g. /faculty/[slug]). */
+export function profileJsonLd({ path, name, role, url, image, email, sameAs, knowsAbout }: ProfileInput) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    url: absoluteUrl(path),
+    mainEntity: {
+      "@type": "Person",
+      name,
+      jobTitle: role,
+      url,
+      ...(image && { image: absoluteUrl(image) }),
+      ...(email && { email }),
+      ...(sameAs && { sameAs }),
+      ...(knowsAbout && knowsAbout.length > 0 && { knowsAbout }),
+      worksFor: { "@type": "CollegeOrUniversity", name: siteConfig.name, url: siteConfig.url },
+    },
+  }
+}
