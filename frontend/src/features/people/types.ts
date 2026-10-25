@@ -95,3 +95,62 @@ export type FacultyProfilePage = {
   placeholders?: ProfilePlaceholders
   more: { title: string; subtitle: string; link: string }
 }
+
+// ── /staff ──────────────────────────────────────────────────────────────────
+
+/** A filter option: a team (staff) or a country (alumni). `value` is what people point to. */
+export type FilterOption = { value: string; label: string }
+
+/** The dark band at the bottom of a People page. Without `actions` it keeps the admission buttons. */
+export type PeopleCta = {
+  title: string
+  subtitle: string
+  /** The first is the main button. */
+  actions?: { label: string; href: string }[]
+}
+
+export type StaffMember = {
+  /** Stable key (the Laravel id once it exists). */
+  id: string
+  name: string
+  /** Shown in place of a photo; a person icon when empty. */
+  initials?: string
+  /** A FilterOption value. */
+  team: string
+  role: string
+  /** Shown as a tag on the card (the team's name). */
+  tag: string
+  photo?: ImageRef
+}
+
+export type StaffPage = {
+  intro: PeopleIntro
+  teams: FilterOption[]
+  members: StaffMember[]
+  cta?: PeopleCta
+}
+
+// ── /alumni ─────────────────────────────────────────────────────────────────
+
+export type Alumnus = {
+  /** Stable key; the home page's carousel picks alumni by it. */
+  id: string
+  name: string
+  initials: string
+  role: string
+  company: string
+  /** Country; a FilterOption value. */
+  location: string
+  /** e.g. "2nd" (shown as "2nd batch"); empty when unknown. */
+  batch: string
+  /** Employer logo, dark on light (sits on a white plate). */
+  logo?: string
+}
+
+export type AlumniPage = {
+  intro: PeopleIntro
+  countries: FilterOption[]
+  /** Display order. */
+  alumni: Alumnus[]
+  cta?: PeopleCta
+}

@@ -73,10 +73,26 @@ export function programJsonLd(program: ProgramInput) {
   }
 }
 
-type PersonInput = { name: string; role: string; url: string; image?: string; sameAs?: string }
+type PersonInput = {
+  name: string
+  role: string
+  url?: string
+  image?: string
+  sameAs?: string
+  /** Their employer, when it isn't the department (alumni). */
+  employer?: string
+}
 
-/** People listed on a page (e.g. /faculty), each a Person who works for the department. */
-export function peopleJsonLd({ path, title, people }: { path: string; title: string; people: PersonInput[] }) {
+type PeopleInput = {
+  path: string
+  title: string
+  people: PersonInput[]
+  /** How each Person relates to the department: they work there (faculty) or studied there (alumni). */
+  relation?: "worksFor" | "alumniOf"
+}
+
+/** People listed on a page (e.g. /faculty, /alumni), each a Person linked to the department. */
+export function peopleJsonLd({ path, title, people, relation = "worksFor" }: PeopleInput) {
   const department = { "@type": "CollegeOrUniversity", name: siteConfig.name, url: siteConfig.url }
   return {
     "@context": "https://schema.org",
@@ -91,10 +107,11 @@ export function peopleJsonLd({ path, title, people }: { path: string; title: str
         "@type": "Person",
         name: person.name,
         jobTitle: person.role,
-        url: person.url,
+        ...(person.url && { url: person.url }),
         ...(person.image && { image: absoluteUrl(person.image) }),
         ...(person.sameAs && { sameAs: person.sameAs }),
-        worksFor: department,
+        [relation]: department,
+        ...(person.employer && { worksFor: { "@type": "Organization", name: person.employer } }),
       },
     })),
   }
@@ -125,5 +142,97 @@ export function profileJsonLd({ path, name, role, url, image, email, sameAs, kno
       ...(knowsAbout && knowsAbout.length > 0 && { knowsAbout }),
       worksFor: { "@type": "CollegeOrUniversity", name: siteConfig.name, url: siteConfig.url },
     },
+  }
+}
+
+const department = { "@type": "CollegeOrUniversity", name: siteConfig.name, url: siteConfig.url }
+
+type ArticleInput = {
+  path: string
+  title: string
+  description: string
+  image?: string
+  /** ISO date; left out while unknown. */
+  datePublished?: string | null
+  /** The same story published elsewhere (e.g. on sub.ac.bd). */
+  sameAs?: string
+}
+
+/** A news story page (e.g. /news/[slug]). */
+export function newsArticleJsonLd({ path, title, description, image, datePublished, sameAs }: ArticleInput) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: title,
+    description,
+    url: absoluteUrl(path),
+    mainEntityOfPage: absoluteUrl(path),
+    ...(image && { image: [absoluteUrl(image)] }),
+    ...(datePublished && { datePublished }),
+    ...(sameAs && { sameAs }),
+    author: department,
+    publisher: { ...department, logo: { "@type": "ImageObject", url: absoluteUrl("/images/logo.png") } },
+  }
+}
+
+/** Pages listed on a page (e.g. the stories on /news), in order. */
+export function itemListJsonLd({
+  path,
+  title,
+  items,
+}: {
+  path: string
+  title: string
+  items: { name: string; path: string }[]
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: title,
+    url: absoluteUrl(path),
+    numberOfItems: items.length,
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      url: absoluteUrl(item.path),
+    })),
+  }
+}
+
+type EventInput = {
+  name: string
+  description: string
+  /** ISO dates. */
+  startDate: string
+  endDate?: string | null
+  venue: string
+  /** Where to register or read more, if anywhere. */
+  url?: string
+}
+
+/** Events listed on a page (e.g. /events), each an Event organized by the department. */
+export function eventsJsonLd({ path, title, events }: { path: string; title: string; events: EventInput[] }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: title,
+    url: absoluteUrl(path),
+    numberOfItems: events.length,
+    itemListElement: events.map((event, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "Event",
+        name: event.name,
+        description: event.description,
+        startDate: event.startDate,
+        ...(event.endDate && { endDate: event.endDate }),
+        eventStatus: "https://schema.org/EventScheduled",
+        location: { "@type": "Place", name: event.venue },
+        ...(event.url && { url: absoluteUrl(event.url) }),
+        organizer: department,
+      },
+    })),
   }
 }

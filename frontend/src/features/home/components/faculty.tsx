@@ -2,7 +2,7 @@ import { Section } from "@/components/shared/section"
 import { peopleLinks } from "@/config/site"
 import { PeopleCarousel } from "@/features/home/components/people-carousel"
 import { homeFacultyIds } from "@/features/home/data/people"
-import { FacultyCard } from "@/features/people/components/faculty-card"
+import { FacultyCard } from "@/features/people/components/person-card"
 import { facultyPage } from "@/features/people/data/faculty"
 
 const members = homeFacultyIds.flatMap((id) => facultyPage.members.filter((member) => member.id === id))

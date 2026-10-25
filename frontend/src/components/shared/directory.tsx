@@ -7,27 +7,49 @@ import { AnimatePresence, m } from "motion/react"
 import { Container } from "@/components/layout/container"
 import { StickyBar, useScrollBelowBars } from "@/components/shared/sticky-bar"
 import { Button } from "@/components/ui/button"
-import { FacultyCard } from "@/features/people/components/faculty-card"
-import type { FacultyGroup, FacultyMember } from "@/features/people/types"
-
-type FacultyDirectoryProps = { groups: FacultyGroup[]; members: FacultyMember[] }
+import { cn } from "@/lib/utils"
 
 const ALL = "all"
 
-/** Role filter and search pinned under the header, then every match as a card. */
-export function FacultyDirectory({ groups, members }: FacultyDirectoryProps) {
+/** One card in the directory. The card is rendered on the server; this only filters it. */
+export type DirectoryItem = {
+  key: string
+  /** An option value of the filter. */
+  group: string
+  /** Text the search looks in (name, role and so on). */
+  text: string
+  card: React.ReactNode
+}
+
+export type DirectoryCopy = {
+  filter: { label: string; all: string; ariaLabel: string }
+  search: { label: string; placeholder: string }
+  /** e.g. "faculty members", in "Showing 3 of 33 faculty members". */
+  noun: string
+  empty: { hint: string; reset: string }
+}
+
+type DirectoryProps = {
+  copy: DirectoryCopy
+  /** Filter options, in order. Options no item belongs to are left out. */
+  options: { value: string; label: string }[]
+  items: DirectoryItem[]
+  /** Columns and gaps of the card grid. */
+  gridClassName: string
+}
+
+/** A filter and a search pinned under the header, then every matching card (People pages). */
+export function Directory({ copy, options, items, gridClassName }: DirectoryProps) {
   const [group, setGroup] = useState(ALL)
   const [query, setQuery] = useState("")
   const resultsRef = useRef<HTMLDivElement>(null)
   const scrollBelowBars = useScrollBelowBars()
 
-  // A role with nobody in it would only ever show the empty state.
-  const options = groups.filter(({ key }) => members.some((member) => member.group === key))
+  // An option with nothing in it would only ever show the empty state.
+  const shownOptions = options.filter(({ value }) => items.some((item) => item.group === value))
   const search = query.trim().toLowerCase()
-  const shown = members.filter(
-    (member) =>
-      (group === ALL || member.group === group) &&
-      (!search || `${member.name} ${member.role} ${member.tag}`.toLowerCase().includes(search))
+  const shown = items.filter(
+    (item) => (group === ALL || item.group === group) && (!search || item.text.toLowerCase().includes(search))
   )
 
   // Bring the results back into view when a shorter list leaves them above the bars.
@@ -44,7 +66,7 @@ export function FacultyDirectory({ groups, members }: FacultyDirectoryProps) {
       <StickyBar className="bg-background/96">
         <Container className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-3.5 xl:flex-nowrap">
           <label className="flex w-full items-center gap-3 sm:w-auto">
-            <span className="text-sm font-semibold text-ink-2">Role</span>
+            <span className="text-sm font-semibold text-ink-2">{copy.filter.label}</span>
             <span className="relative flex flex-1 sm:flex-none">
               <select
                 value={group}
@@ -52,12 +74,12 @@ export function FacultyDirectory({ groups, members }: FacultyDirectoryProps) {
                   setGroup(event.target.value)
                   showResults()
                 }}
-                aria-label="Filter faculty by role"
+                aria-label={copy.filter.ariaLabel}
                 className="h-11 w-full min-w-0 cursor-pointer appearance-none rounded-sm border border-line bg-card pr-[46px] pl-4 text-[15px] font-medium text-foreground transition-colors outline-none hover:border-line-strong focus-visible:border-heading focus-visible:ring-[3px] focus-visible:ring-heading/15 sm:min-w-[260px]"
               >
-                <option value={ALL}>All roles</option>
-                {options.map((option) => (
-                  <option key={option.key} value={option.key}>
+                <option value={ALL}>{copy.filter.all}</option>
+                {shownOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
                 ))}
@@ -72,7 +94,7 @@ export function FacultyDirectory({ groups, members }: FacultyDirectoryProps) {
 
           <label className="flex h-11 w-full cursor-text items-center gap-2 rounded-sm border border-line bg-card px-4 transition-colors focus-within:border-heading focus-within:ring-[3px] focus-within:ring-heading/15 xl:w-[280px] xl:shrink-0">
             <Search aria-hidden className="size-[18px] shrink-0 text-subtle" />
-            <span className="sr-only">Search faculty by name</span>
+            <span className="sr-only">{copy.search.label}</span>
             <input
               type="search"
               value={query}
@@ -80,7 +102,7 @@ export function FacultyDirectory({ groups, members }: FacultyDirectoryProps) {
                 setQuery(event.target.value)
                 showResults()
               }}
-              placeholder="Search by name or field"
+              placeholder={copy.search.placeholder}
               className="min-w-0 flex-1 bg-transparent text-[15px] text-foreground outline-none placeholder:text-subtle"
             />
           </label>
@@ -90,16 +112,16 @@ export function FacultyDirectory({ groups, members }: FacultyDirectoryProps) {
       <Container className="pt-7">
         <div ref={resultsRef}>
           <p aria-live="polite" className="text-sm text-muted-foreground">
-            Showing {shown.length} of {members.length} faculty members
+            Showing {shown.length} of {items.length} {copy.noun}
           </p>
         </div>
 
         {shown.length > 0 ? (
-          <ul className="relative mt-6 grid grid-cols-2 gap-x-3.5 gap-y-6 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 xl:grid-cols-4">
+          <ul className={cn("relative mt-6 grid", gridClassName)}>
             <AnimatePresence mode="popLayout" initial={false}>
-              {shown.map((member) => (
+              {shown.map((item) => (
                 <m.li
-                  key={member.id}
+                  key={item.key}
                   layout
                   initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -107,7 +129,7 @@ export function FacultyDirectory({ groups, members }: FacultyDirectoryProps) {
                   transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
                   className="min-w-0"
                 >
-                  <FacultyCard member={member} layout="grid" />
+                  {item.card}
                 </m.li>
               ))}
             </AnimatePresence>
@@ -115,9 +137,9 @@ export function FacultyDirectory({ groups, members }: FacultyDirectoryProps) {
         ) : (
           <div className="mt-8 rounded-md border border-dashed border-line-strong px-6 py-10 text-center">
             <p className="text-lg font-bold break-words text-heading">
-              {search ? `No one matches “${query.trim()}”` : "[PLACEHOLDER] No faculty members to show"}
+              {search ? `No one matches “${query.trim()}”` : `[PLACEHOLDER] No ${copy.noun} to show`}
             </p>
-            <p className="mt-1.5 mb-[18px] text-muted-foreground">Try another name or field, or clear the search.</p>
+            <p className="mt-1.5 mb-[18px] text-muted-foreground">{copy.empty.hint}</p>
             <Button
               type="button"
               variant="outline"
@@ -125,7 +147,7 @@ export function FacultyDirectory({ groups, members }: FacultyDirectoryProps) {
               onClick={clear}
               className="border-heading bg-card text-heading hover:bg-tint-primary hover:text-heading dark:border-line-strong dark:bg-card"
             >
-              Show all faculty
+              {copy.empty.reset}
             </Button>
           </div>
         )}
