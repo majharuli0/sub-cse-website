@@ -20,7 +20,13 @@ export type Program = { level: ProgramLevel; title: string; meta: string; href: 
 export type ResearchCard = { tag: string; title: string; meta: string; href: string }
 
 export type GalleryCategory = "Events" | "Academics" | "Campus life"
-export type GalleryItem = ImageRef & { title: string; category: GalleryCategory; width: number; height: number }
+export type GalleryItem = ImageRef & {
+  title: string
+  category: GalleryCategory
+  album: string
+  width: number
+  height: number
+}
 
 export type FacultyMember = { id: number; name: string; initials: string; role: string; tag: string }
 

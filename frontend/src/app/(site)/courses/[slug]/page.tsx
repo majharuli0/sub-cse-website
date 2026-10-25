@@ -3,16 +3,15 @@ import { notFound } from "next/navigation"
 
 import { AdmissionCta } from "@/components/shared/admission-cta"
 import { JsonLd } from "@/components/shared/json-ld"
-import { SectionHeader } from "@/components/shared/section"
+import { AnchorSection, SectionHeader } from "@/components/shared/section"
 import { CourseAdmission } from "@/features/courses/components/course-admission"
 import { courseBreadcrumbs, CourseHero } from "@/features/courses/components/course-hero"
 import { CourseJourney } from "@/features/courses/components/course-journey"
 import { CourseMap } from "@/features/courses/components/course-map"
 import { CourseOverview } from "@/features/courses/components/course-overview"
-import { CourseSection } from "@/features/courses/components/course-section"
 import { CreditSplit } from "@/features/courses/components/credit-split"
 import { OtherPrograms } from "@/features/courses/components/other-programs"
-import { SectionNav } from "@/features/courses/components/section-nav"
+import { SectionNav } from "@/components/shared/section-nav"
 import { Specializations } from "@/features/courses/components/specializations"
 import { courses, getCourse } from "@/features/courses/data"
 import type { Course, CourseSectionId } from "@/features/courses/types"
@@ -35,16 +34,16 @@ function pageSections(course: Course) {
     overview: overview && <CourseOverview id="overview" overview={overview} />,
     curriculum: credits && <CreditSplit id="curriculum" credits={credits} />,
     courses: (curriculum || courseMap) && (
-      <CourseSection id="courses">
+      <AnchorSection id="courses">
         {curriculum && <CourseJourney curriculum={curriculum} />}
         {courseMap && <CourseMap title={course.shortTitle} map={courseMap} className={cn(curriculum && "mt-12")} />}
-      </CourseSection>
+      </AnchorSection>
     ),
     electives: electives && (
-      <CourseSection id="electives">
+      <AnchorSection id="electives">
         <SectionHeader title={electives.title} subtitle={electives.subtitle} />
         <Specializations electives={electives} />
-      </CourseSection>
+      </AnchorSection>
     ),
     requirements: admission && <CourseAdmission id="requirements" admission={admission} />,
   }

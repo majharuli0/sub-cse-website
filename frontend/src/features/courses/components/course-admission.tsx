@@ -1,6 +1,5 @@
 import { Reveal } from "@/components/shared/reveal"
-import { SectionHeader } from "@/components/shared/section"
-import { CourseSection } from "@/features/courses/components/course-section"
+import { AnchorSection, SectionHeader } from "@/components/shared/section"
 import type { Course } from "@/features/courses/types"
 
 const card = "h-full rounded-xl border border-line p-[22px]"
@@ -10,7 +9,7 @@ export function CourseAdmission({ id, admission }: { id: string; admission: NonN
   const { requirements, contact } = admission
 
   return (
-    <CourseSection id={id}>
+    <AnchorSection id={id}>
       <SectionHeader title={admission.title} subtitle={admission.subtitle} />
       <ul className="grid gap-5 lg:grid-cols-3">
         {requirements.map((item, i) => (
@@ -33,6 +32,6 @@ export function CourseAdmission({ id, admission }: { id: string; admission: NonN
           </div>
         </Reveal>
       </ul>
-    </CourseSection>
+    </AnchorSection>
   )
 }

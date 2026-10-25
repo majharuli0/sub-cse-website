@@ -10,16 +10,16 @@ import { FilterPills } from "@/components/shared/filter-pills"
 import { MoreLink } from "@/components/shared/more-link"
 import { ParallaxImage } from "@/components/shared/parallax"
 import { SectionHeader } from "@/components/shared/section"
-import { links } from "@/config/site"
 import { useImagesLoaded } from "@/hooks/useImagesLoaded"
 import { cn } from "@/lib/utils"
 import { galleryFilters, galleryItems } from "@/features/home/data/gallery"
 import type { GalleryCategory, GalleryItem } from "@/features/home/types"
+import { aboutLinks } from "@/config/site"
 
 const EASE_SWING = [0.65, 0, 0.35, 1] as const
 const EASE_OUT = [0.2, 0.65, 0.3, 1] as const
 /** The card "expands" on a soft spring — quick to start, settles without wobble. */
-const CARD_SPRING: Transition = { type: "spring", stiffness: 210, damping: 28, mass: 0.9 }
+export const CARD_SPRING: Transition = { type: "spring", stiffness: 210, damping: 28, mass: 0.9 }
 
 /** Bento slots for the unfiltered view: 2-column on small screens, 12-column on large. */
 const bentoSlots = [
@@ -33,7 +33,7 @@ const bentoSlots = [
 ]
 
 /** Shared id that lets a tile's card expand into the viewer and shrink back. */
-const cardId = (item: GalleryItem) => `gallery-card-${item.src}`
+export const cardId = (item: GalleryItem) => `gallery-card-${item.src}`
 
 // The <li> is what the in-view observer watches (never clipped — a fully clipped element
 // never reports as visible); its inner layer expands top → bottom (curtain wipe).
@@ -47,7 +47,7 @@ const curtainVariants: Variants = {
   shown: (delay: number) => ({ clipPath: "inset(0% 0% 0% 0%)", transition: { duration: 1.1, ease: EASE_OUT, delay } }),
 }
 
-type Viewer = { origin: number; current: number }
+export type Viewer = { origin: number; current: number }
 
 export function GalleryBrowser() {
   const [filter, setFilter] = useState<"all" | GalleryCategory>("all")
@@ -71,7 +71,7 @@ export function GalleryBrowser() {
               label="Filter photos"
               className="hidden sm:flex"
             />
-            <MoreLink href={links.updates}>Full gallery</MoreLink>
+            <MoreLink href={aboutLinks.gallery}>Full gallery</MoreLink>
           </>
         }
       />
@@ -123,7 +123,7 @@ type GalleryCellProps = {
  * Grid cell: glides to new positions when filtering, fades out when filtered away,
  * and wipes its photo in only once it's in view AND the photo has loaded.
  */
-function GalleryCell({ delay, className, children, ref }: GalleryCellProps) {
+export function GalleryCell({ delay, className, children, ref }: GalleryCellProps) {
   const localRef = useRef<HTMLLIElement>(null)
   const inView = useInView(localRef, { once: true, amount: 0.2 })
   // Start fetching the photo a little before it scrolls in; reveal once in view + loaded.
@@ -153,13 +153,24 @@ function GalleryCell({ delay, className, children, ref }: GalleryCellProps) {
   )
 }
 
-function GalleryTile({ item, expanded, onOpen }: { item: GalleryItem; expanded: boolean; onOpen: () => void }) {
+type GalleryTileProps = {
+  item: GalleryItem
+  expanded: boolean
+  onOpen: () => void
+  /** Album and title over the bottom of the photo (gallery page). */
+  caption?: { tag: string; title: string }
+  radius?: number
+}
+
+/** Photo button whose card expands into the lightbox (shared layoutId with it). */
+export function GalleryTile({ item, expanded, onOpen, caption, radius = 16 }: GalleryTileProps) {
   return (
     <button
       type="button"
       onClick={onOpen}
       aria-label={`Open photo: ${item.title}`}
-      className="group relative block size-full cursor-zoom-in rounded-2xl bg-placeholder text-left"
+      className="group relative block size-full cursor-zoom-in bg-placeholder text-left"
+      style={{ borderRadius: radius }}
     >
       {/* The card itself expands into the viewer; while open, its place stays empty. */}
       {!expanded && (
@@ -167,7 +178,7 @@ function GalleryTile({ item, expanded, onOpen }: { item: GalleryItem; expanded: 
           layoutId={cardId(item)}
           transition={CARD_SPRING}
           className="absolute inset-0 overflow-hidden"
-          style={{ borderRadius: 16 }}
+          style={{ borderRadius: radius }}
         >
           <ParallaxImage strength={7}>
             <Image
@@ -175,10 +186,20 @@ function GalleryTile({ item, expanded, onOpen }: { item: GalleryItem; expanded: 
               alt=""
               fill
               sizes="(min-width: 861px) 50vw, 100vw"
-              className="object-cover"
+              className="object-cover transition-transform duration-700 ease-soft group-hover:scale-105 motion-reduce:group-hover:scale-100"
               style={{ objectPosition: item.position }}
             />
           </ParallaxImage>
+          {caption && (
+            <span className="shade-caption absolute inset-x-0 bottom-0 flex flex-col items-start gap-1.5 px-2.5 pt-7 pb-2.5 sm:px-4 sm:pt-10 sm:pb-3.5">
+              <span className="max-w-full truncate rounded-full bg-white/92 px-2.5 py-[3px] text-[11.5px] font-semibold text-[var(--brand-primary)]">
+                {caption.tag}
+              </span>
+              <span className="line-clamp-2 text-[13px] leading-[1.3] font-semibold text-white sm:text-[15px]">
+                {caption.title}
+              </span>
+            </span>
+          )}
           <span
             aria-hidden
             className="absolute top-3 right-3 hidden size-9 place-items-center rounded-full bg-white text-[var(--brand-primary)] opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 sm:grid"
@@ -205,10 +226,12 @@ type LightboxProps = {
   viewer: Viewer
   onStep: (index: number) => void
   onClose: () => void
+  /** Label above the caption. Defaults to the photo's category. */
+  tagOf?: (item: GalleryItem) => string
 }
 
 /** Full-screen viewer: the tile's card expands here. Arrows/keys browse, Esc or ✕ closes. */
-function Lightbox({ items, viewer, onStep, onClose }: LightboxProps) {
+export function Lightbox({ items, viewer, onStep, onClose, tagOf = (item) => item.category }: LightboxProps) {
   const item = items[viewer.current]
   const origin = items[viewer.origin]
   const [closing, setClosing] = useState(false)
@@ -363,10 +386,10 @@ function Lightbox({ items, viewer, onStep, onClose }: LightboxProps) {
           <ChevronLeft className="size-5" />
         </LightboxArrow>
         <div className="flex min-w-0 flex-col items-center gap-2 text-center">
-          <span className="rounded-full bg-white/92 px-2.5 py-0.5 text-[11.5px] font-semibold text-[var(--brand-primary)]">
-            {item.category}
+          <span className="max-w-full truncate rounded-full bg-white/92 px-2.5 py-0.5 text-[11.5px] font-semibold text-[var(--brand-primary)]">
+            {tagOf(item)}
           </span>
-          <p className="text-[15px]">{item.title}</p>
+          <p className="line-clamp-2 text-[15px]">{item.title}</p>
         </div>
         <LightboxArrow label="Next photo" onClick={() => step(1)} className="sm:hidden">
           <ChevronRight className="size-5" />

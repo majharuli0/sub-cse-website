@@ -279,6 +279,10 @@
       radial-gradient(var(--placeholder-dot) 1.5px, transparent 1.6px) 0 0 / 22px 22px,
       var(--placeholder);
   }
+  /* "Photo needed" slot (components/shared/photo-placeholder.tsx). */
+  .stripe-placeholder {
+    background: repeating-linear-gradient(135deg, var(--surface-2) 0 14px, var(--surface) 14px 28px);
+  }
 }
 
 /*

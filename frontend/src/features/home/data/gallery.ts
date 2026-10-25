@@ -7,7 +7,10 @@ export const galleryFilters: { value: "all" | GalleryCategory; label: string }[]
   { value: "Campus life", label: "Campus life" },
 ]
 
-/** Order matters: the first 7 fill the bento layout (b1–b7). */
+/**
+ * Photos on the home page and /gallery. Order matters: the first 7 fill the home bento
+ * layout (b1–b7). `category` filters the home section, `album` groups the gallery page.
+ */
 export const galleryItems: GalleryItem[] = [
   {
     src: "/images/hero-celebration.jpg",
@@ -15,6 +18,7 @@ export const galleryItems: GalleryItem[] = [
     height: 1280,
     alt: "",
     title: "CSE Tech Carnival on the main field",
+    album: "Tech Carnival",
     category: "Events",
   },
   {
@@ -23,6 +27,7 @@ export const galleryItems: GalleryItem[] = [
     height: 600,
     alt: "",
     title: "Faculty and students in the computer lab",
+    album: "Classes and labs",
     category: "Academics",
   },
   {
@@ -31,6 +36,7 @@ export const galleryItems: GalleryItem[] = [
     height: 1280,
     alt: "",
     title: "Project showcase with faculty",
+    album: "Innovation and projects",
     category: "Academics",
     position: "60% 30%",
   },
@@ -40,6 +46,7 @@ export const galleryItems: GalleryItem[] = [
     height: 800,
     alt: "",
     title: "Colors at the Tech Carnival",
+    album: "Tech Carnival",
     category: "Events",
     position: "45% 65%",
   },
@@ -49,6 +56,7 @@ export const galleryItems: GalleryItem[] = [
     height: 800,
     alt: "",
     title: "Friends on campus",
+    album: "Campus life",
     category: "Campus life",
   },
   {
@@ -57,6 +65,7 @@ export const galleryItems: GalleryItem[] = [
     height: 950,
     alt: "",
     title: "SUB campus, Kanchan",
+    album: "Campus life",
     category: "Campus life",
   },
   {
@@ -65,6 +74,7 @@ export const galleryItems: GalleryItem[] = [
     height: 267,
     alt: "",
     title: "SUB booth at Innovation Hub 2026",
+    album: "Innovation and projects",
     category: "Events",
   },
 ]

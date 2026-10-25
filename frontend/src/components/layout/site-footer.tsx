@@ -19,7 +19,7 @@ const footerLink = "block py-1 transition-colors hover:text-white hover:underlin
 
 export function SiteFooter() {
   return (
-    <footer id="contact" className="scroll-mt-24 bg-panel-deep text-[15px] text-on-panel">
+    <footer className="bg-panel-deep text-[15px] text-on-panel">
       {/* Brand strip */}
       <div className="border-b border-white/12">
         <Container className="flex flex-wrap items-center justify-between gap-7 py-7 lg:py-10">
