@@ -13,24 +13,30 @@ export type CourseType = "core" | "science" | "general" | "elective" | "project"
 export type CurriculumCourse = {
   code: string
   title: string
-  /** 0 means non credit. Theory + lab courses already include the lab credit. */
+  /** In the curriculum's unit. 0 means non credit. Theory + lab courses already include the lab credit. */
   credits: number
   type: CourseType
   /** "with": theory course with a lab. "only": the course is a lab. */
   lab?: "with" | "only"
 }
 
-export type StudyYear = {
-  theme: string
-  /** Three semesters per year, in order. */
-  semesters: CurriculumCourse[][]
+/** One column of the curriculum: a semester, or a group like "Core courses" or "Classes 1 to 5". */
+export type CourseGroup = {
+  name: string
+  /** Label on the group's tab on small screens. */
+  tab: string
+  courses: CurriculumCourse[]
 }
+
+/** A switchable view of the curriculum, e.g. "Year 1". Up to three groups each. */
+export type CurriculumTerm = { label: string; heading: string; groups: CourseGroup[] }
 
 export type CreditShare = { label: string; credits: number; tone: Tone }
 
-export type HighlightIcon = "lab" | "specialize" | "project"
+export type HighlightIcon = "lab" | "specialize" | "project" | "chart" | "people" | "research" | "certificate"
 
-export type SpecializationIcon = "ml" | "data" | "security" | "software" | "network" | "iot" | "games" | "vr"
+export type SpecializationIcon =
+  "ml" | "data" | "security" | "software" | "network" | "iot" | "games" | "vr" | "business"
 
 export type Specialization = {
   key: string
@@ -41,6 +47,14 @@ export type Specialization = {
   courses: { code: string; title: string }[]
 }
 
+export type CourseLink = { label: string; href: string }
+
+export type CourseSectionId = "overview" | "curriculum" | "courses" | "electives" | "requirements"
+
+/**
+ * A program page. The hero fields are required; every section below them is
+ * optional and only rendered (and linked from the section nav) when present.
+ */
 export type Course = {
   slug: string
   title: string
@@ -49,20 +63,42 @@ export type Course = {
   level: string
   summary: string
   image: ImageRef
-  applyUrl: string
-  syllabusUrl: string
+  /** Main action in the hero, section nav and closing band ("Apply now", "Register now"). */
+  apply: CourseLink
+  /** Second hero button, e.g. "Download syllabus". */
+  secondaryAction?: CourseLink
+  /** Up to 5, shown as a strip under the hero. */
   facts: { label: string; value: string }[]
-  overview: {
+  /** Section nav labels that differ from the defaults (Overview, Curriculum, Courses, Electives, Admission). */
+  sectionLabels?: Partial<Record<CourseSectionId, string>>
+  overview?: {
+    /** Defaults to "Program overview". */
+    title?: string
     body: string
-    highlights: { icon: HighlightIcon; title: string; description: string }[]
+    highlights?: { icon: HighlightIcon; title: string; description: string }[]
   }
-  credits: { title: string; subtitle: string; note: string; split: CreditShare[] }
-  years: StudyYear[]
-  courseMap: { image: ImageRef & { width: number; height: number }; pdf: string; description: string }
-  specializations: { subtitle: string; startNote: string; areas: Specialization[] }
-  admission: {
+  /** Bar chart of how the credits (or marks) are split. */
+  credits?: { title: string; subtitle: string; note: string; unit: "credits" | "marks"; split: CreditShare[] }
+  curriculum?: {
+    title: string
+    subtitle: string
+    unit: "credits" | "hours"
+    /** Course types in this program and what to call them. */
+    legend: { type: CourseType; label: string }[]
+    /** A year picker is shown when there is more than one. */
+    terms: CurriculumTerm[]
+  }
+  courseMap?: { image: ImageRef & { width: number; height: number }; pdf: string; description: string }
+  /** Elective areas to pick from, or a plain list of options (e.g. capstone topics). */
+  electives?: { title: string; subtitle: string; note?: string } & (
+    { areas: Specialization[]; options?: never } | { options: { code: string; title: string }[]; areas?: never }
+  )
+  admission?: {
+    title: string
     subtitle: string
     requirements: { title: string; body: string }[]
-    contact: { note: string; email: string; phone: { label: string; href: string } }
+    contact: { title: string; body: string; links: CourseLink[] }
   }
+  /** Closing band. Defaults to the site-wide admission call to action. */
+  cta?: { title: string; subtitle: string }
 }

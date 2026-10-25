@@ -4,16 +4,18 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { m, useMotionValueEvent, useScroll } from "motion/react"
 
 import { Container } from "@/components/layout/container"
+import { SmartLink } from "@/components/shared/smart-link"
 import { Button } from "@/components/ui/button"
+import type { CourseLink } from "@/features/courses/types"
 import { cn } from "@/lib/utils"
 
-type SectionNavProps = { sections: { id: string; label: string }[]; applyUrl: string }
+type SectionNavProps = { sections: { id: string; label: string }[]; apply: CourseLink }
 
 /**
  * "On this page" bar pinned under the site header. It slides up with the header
  * when the header collapses, and underlines the section being read.
  */
-export function SectionNav({ sections, applyUrl }: SectionNavProps) {
+export function SectionNav({ sections, apply }: SectionNavProps) {
   const [active, setActive] = useState<string>()
   const [pinned, setPinned] = useState(false)
   const listRef = useRef<HTMLUListElement>(null)
@@ -100,7 +102,7 @@ export function SectionNav({ sections, applyUrl }: SectionNavProps) {
             </ul>
           </nav>
           <Button asChild variant="brand" size="brand" className="hidden h-10 sm:inline-flex">
-            <a href={applyUrl}>Apply now</a>
+            <SmartLink href={apply.href}>{apply.label}</SmartLink>
           </Button>
         </Container>
       </div>

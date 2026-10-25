@@ -1,14 +1,5 @@
-import type { Course, CourseType, CurriculumCourse } from "@/features/courses/types"
-
-const course = (
-  code: string,
-  title: string,
-  credits: number,
-  type: CourseType,
-  lab?: CurriculumCourse["lab"]
-): CurriculumCourse => ({ code, title, credits, type, ...(lab && { lab }) })
-
-const elective = (n: number) => course(`Elective ${n}`, "Choose from a specialization", 3, "elective")
+import { applyNow, course, degreeAdmission, elective, years } from "@/features/courses/data/shared"
+import type { Course } from "@/features/courses/types"
 
 export const bscCse: Course = {
   slug: "bsc-in-cse",
@@ -22,8 +13,11 @@ export const bscCse: Course = {
     alt: "CSE faculty and students together in a SUB computer lab",
     position: "50% 55%",
   },
-  applyUrl: "http://119.148.8.225:8070/Default.aspx",
-  syllabusUrl: "https://drive.google.com/file/d/11FxHK1vN9Ci6RShKRfnOY5gfa4Kc1qKh/view?usp=sharing",
+  apply: applyNow,
+  secondaryAction: {
+    label: "Download syllabus",
+    href: "https://drive.google.com/file/d/11FxHK1vN9Ci6RShKRfnOY5gfa4Kc1qKh/view?usp=sharing",
+  },
   facts: [
     { label: "Duration", value: "4 years" },
     { label: "Credits", value: "140" },
@@ -53,6 +47,7 @@ export const bscCse: Course = {
   },
   credits: {
     title: "How the 140 credits are split",
+    unit: "credits",
     subtitle: "58 courses: 39 theory, 17 labs and 2 project courses.",
     note: "15 class weeks per semester. Finish in 4 years, or within 8 years at most.",
     split: [
@@ -65,10 +60,19 @@ export const bscCse: Course = {
       { label: "Internship, capstone or thesis", credits: 6, tone: "indigo" },
     ],
   },
-  years: [
-    {
-      theme: "Foundations",
-      semesters: [
+  curriculum: {
+    title: "Your 4 year journey",
+    subtitle: "Pick a year to see the courses in each semester.",
+    unit: "credits",
+    legend: [
+      { type: "core", label: "CSE core" },
+      { type: "science", label: "Science and math" },
+      { type: "general", label: "General" },
+      { type: "elective", label: "Elective" },
+      { type: "project", label: "Project" },
+    ],
+    terms: years(
+      [
         [
           course("CSE-1101", "Discrete Mathematics", 3, "core"),
           course("CSE-1102", "Foundation of Computer Programming", 1, "core", "only"),
@@ -88,11 +92,6 @@ export const bscCse: Course = {
           course("CHE-1101", "Chemistry", 3, "science"),
           course("HUM-1101/1103", "Performing Arts or Public Speaking", 3, "general"),
         ],
-      ],
-    },
-    {
-      theme: "Core programming",
-      semesters: [
         [
           course("CSE-2101", "Object Oriented Programming", 4, "core", "with"),
           course("CSE-2105", "Database Management Systems", 4, "core", "with"),
@@ -109,11 +108,6 @@ export const bscCse: Course = {
           course("MAT-2103", "Numerical Methods and Applied Mathematics", 3, "science"),
           course("HUM-2101", "Financial and Managerial Accounting", 3, "general"),
         ],
-      ],
-    },
-    {
-      theme: "Systems and AI",
-      semesters: [
         [
           course("CSE-3101", "Algorithms", 4, "core", "with"),
           course("CSE-3103", "Computer Networking", 4, "core", "with"),
@@ -130,11 +124,6 @@ export const bscCse: Course = {
           elective(1),
           elective(2),
         ],
-      ],
-    },
-    {
-      theme: "Specialize and graduate",
-      semesters: [
         [
           course("CSE-4100", "Internship, Capstone Project or Thesis, Part I", 3, "project"),
           course("CSE-4101", "Machine Learning", 3, "core"),
@@ -148,8 +137,9 @@ export const bscCse: Course = {
         ],
         [course("HUM-4103", "Professional Ethics and Environment Protection", 3, "general"), elective(5), elective(6)],
       ],
-    },
-  ],
+      ["Foundations", "Core programming", "Systems and AI", "Specialize and graduate"]
+    ),
+  },
   courseMap: {
     image: {
       src: "/images/bsc-cse-course-map.jpg",
@@ -161,9 +151,10 @@ export const bscCse: Course = {
     description:
       "All 12 semesters on one page, with arrows showing which courses lead into the next, from programming basics to machine learning.",
   },
-  specializations: {
+  electives: {
+    title: "Choose your specialization",
     subtitle: "Take any 6 electives in Years 3 and 4. Stay in one area or mix several.",
-    startNote: "Electives start in Semester 9",
+    note: "Electives start in Semester 9",
     areas: [
       {
         key: "ml",
@@ -291,19 +282,5 @@ export const bscCse: Course = {
       },
     ],
   },
-  admission: {
-    subtitle: "Admission is open year round for two intakes: Spring (January to June) and Fall (July to December).",
-    requirements: [
-      { title: "National curriculum", body: "Minimum GPA 2.50 in both SSC and HSC, or equivalent." },
-      {
-        title: "English medium",
-        body: "At least 5 subjects at O level and 2 at A level. Four of these seven need a B grade (GPA 4.0) and the other three a C grade (GPA 3.5).",
-      },
-    ],
-    contact: {
-      note: "The admission office is also open on Fridays and Saturdays.",
-      email: "cse@sub.edu.bd",
-      phone: { label: "09606782338, ext. 212", href: "tel:09606782338" },
-    },
-  },
+  admission: degreeAdmission,
 }

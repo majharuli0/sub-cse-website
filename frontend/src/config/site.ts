@@ -69,13 +69,12 @@ export type NavItem = {
   } & ({ layout: "cards"; items: MegaCard[] } | { layout: "links"; items: MegaLink[] })
 }
 
+// Program pages (/courses/[slug]); the slugs are set in features/courses/data.
 export const programLinks = {
   bscCse: "/courses/bsc-in-cse",
-  bscData:
-    "https://sub.ac.bd/program/B.Sc.%20in%20Data%20Science%20and%20Engineering/bsc-in-data-science-and-engineering",
-  mscData:
-    "https://sub.ac.bd/program/M.Sc.%20in%20Data%20Science%20and%20Machine%20Learning/msc-in-data-science-and-machine-learning",
-  certificate: "https://sub.ac.bd/program/Professional%20Certification%20Course/professional-certification-course",
+  bscData: "/courses/bsc-in-data-science",
+  mscData: "/courses/msc-in-data-science-and-ml",
+  certificate: "/courses/certificate-in-data-analysis",
 }
 
 export const mainNav: NavItem[] = [

@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Container } from "@/components/layout/container"
 import { ParallaxImage } from "@/components/shared/parallax"
 import { Reveal } from "@/components/shared/reveal"
+import { SmartLink } from "@/components/shared/smart-link"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -68,16 +69,18 @@ export function CourseHero({ course }: { course: Course }) {
             </Reveal>
             <Reveal index={3} className="mt-[26px] flex flex-wrap gap-2.5">
               <Button asChild variant="brand" size="brand" className="flex-1 sm:flex-none">
-                <a href={course.applyUrl}>Apply now</a>
+                <SmartLink href={course.apply.href}>{course.apply.label}</SmartLink>
               </Button>
-              <Button
-                asChild
-                variant="outline"
-                size="brand"
-                className="flex-1 border-heading bg-card text-heading hover:bg-tint-primary hover:text-heading sm:flex-none dark:border-line-strong dark:bg-card"
-              >
-                <a href={course.syllabusUrl}>Download syllabus</a>
-              </Button>
+              {course.secondaryAction && (
+                <Button
+                  asChild
+                  variant="outline"
+                  size="brand"
+                  className="flex-1 border-heading bg-card text-heading hover:bg-tint-primary hover:text-heading sm:flex-none dark:border-line-strong dark:bg-card"
+                >
+                  <SmartLink href={course.secondaryAction.href}>{course.secondaryAction.label}</SmartLink>
+                </Button>
+              )}
             </Reveal>
           </div>
 

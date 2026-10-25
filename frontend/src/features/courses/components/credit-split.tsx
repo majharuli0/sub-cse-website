@@ -2,10 +2,10 @@ import { Reveal } from "@/components/shared/reveal"
 import { SectionHeader } from "@/components/shared/section"
 import { CourseSection } from "@/features/courses/components/course-section"
 import { CreditBar } from "@/features/courses/components/credit-bar"
-import { toneStyle } from "@/features/courses/tones"
+import { formatAmount, toneStyle } from "@/features/courses/tones"
 import type { Course } from "@/features/courses/types"
 
-export function CreditSplit({ id, credits }: { id: string; credits: Course["credits"] }) {
+export function CreditSplit({ id, credits }: { id: string; credits: NonNullable<Course["credits"]> }) {
   const total = credits.split.reduce((sum, share) => sum + share.credits, 0)
 
   return (
@@ -25,7 +25,7 @@ export function CreditSplit({ id, credits }: { id: string; credits: Course["cred
             <span>
               <span className="block text-[15px] font-medium text-foreground">{share.label}</span>
               <span className="block text-sm text-muted-foreground">
-                {share.credits} credits, {Math.round((share.credits / total) * 100)}%
+                {formatAmount(share.credits, credits.unit)}, {Math.round((share.credits / total) * 100)}%
               </span>
             </span>
           </Reveal>
