@@ -1,6 +1,7 @@
 import { Container } from "@/components/layout/container"
 import { MegaMenu } from "@/components/layout/mega-menu"
 import { MobileNav } from "@/components/layout/mobile-nav"
+import { StickyHeader } from "@/components/layout/sticky-header"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { Brand } from "@/components/shared/brand"
 import { SmartLink } from "@/components/shared/smart-link"
@@ -15,7 +16,7 @@ const mobileNavItems = mainNav.map((item) => ({
 
 export function SiteHeader() {
   return (
-    <header id="top" className="relative z-40 border-b border-line bg-background">
+    <StickyHeader>
       {/* Utility bar */}
       <div className="hidden border-b border-line bg-surface text-sm text-muted-foreground sm:block">
         <Container className="flex h-11 items-center justify-between">
@@ -38,13 +39,13 @@ export function SiteHeader() {
         <Brand />
         <MegaMenu />
         <div className="flex items-center gap-2.5">
-          <ThemeToggle />
+          <ThemeToggle className="hidden 2xl:grid" />
           <Button asChild variant="brand" size="brand" className="hidden md:inline-flex">
             <a href={links.apply}>Apply now</a>
           </Button>
           <MobileNav items={mobileNavItems} />
         </div>
       </Container>
-    </header>
+    </StickyHeader>
   )
 }

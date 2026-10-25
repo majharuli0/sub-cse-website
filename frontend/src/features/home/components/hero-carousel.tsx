@@ -81,10 +81,7 @@ export function HeroCarousel({ slides, content }: HeroCarouselProps) {
           </div>
         </m.div>
 
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(to_top,rgba(11,26,61,.88)_0%,rgba(11,26,61,.55)_26%,rgba(11,26,61,.12)_48%,rgba(11,26,61,0)_62%)] sm:block"
-        />
+        <div aria-hidden className="shade-bottom pointer-events-none absolute inset-0 hidden sm:block" />
 
         <div
           className="absolute right-3 bottom-3 z-[3] flex gap-0.5 sm:right-8 sm:bottom-6 lg:bottom-[60px] 3xl:right-[calc((100%-1240px)/2+28px)]"
@@ -122,7 +119,7 @@ export function HeroCarousel({ slides, content }: HeroCarouselProps) {
           </p>
           <h1
             aria-label={content.title}
-            className="mt-2 max-w-[780px] text-[32px] leading-[1.08] font-semibold tracking-[-0.02em] text-heading sm:text-[38px] sm:text-white sm:[text-shadow:0_2px_16px_rgba(8,16,40,.45)] xl:text-[44px] 3xl:text-[54px]"
+            className="mt-2 max-w-[780px] text-[32px] leading-[1.08] font-semibold tracking-[-0.02em] text-balance text-heading sm:text-[38px] sm:text-white sm:[text-shadow:0_2px_16px_rgba(8,16,40,.45)] xl:text-[44px] 3xl:text-[54px]"
           >
             {words.map((word, i) => (
               <Fragment key={i}>

@@ -11,15 +11,12 @@ export function Mission() {
     <section
       id="mission"
       aria-labelledby="mission-heading"
-      className="relative isolate mt-16 scroll-mt-6 overflow-hidden bg-panel py-14 text-white sm:mt-24 sm:py-24"
+      className="relative isolate mt-16 scroll-mt-24 overflow-hidden bg-panel py-14 text-white sm:mt-24 sm:py-24"
     >
       <Parallax>
         <Image src="/images/campus.jpg" alt="" fill sizes="100vw" className="object-cover object-[center_40%]" />
       </Parallax>
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(11,26,61,.96)_0%,rgba(11,26,61,.9)_50%,rgba(11,26,61,.8)_100%)]"
-      />
+      <div aria-hidden className="shade-panel absolute inset-0 -z-10" />
 
       <Container className="grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] xl:gap-[72px]">
         <ParallaxLayer speed={30}>
@@ -49,14 +46,14 @@ export function Mission() {
                 as="li"
                 key={title}
                 index={i}
-                className="flex gap-4 rounded-xl border border-white/14 bg-white/6 p-4 sm:px-[22px] sm:py-5"
+                className="flex gap-4 rounded-xl border border-white/18 bg-white/10 p-4 backdrop-blur-[2px] sm:px-[22px] sm:py-5"
               >
                 <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-brand text-brand-foreground">
                   <Icon aria-hidden className="size-[22px]" />
                 </span>
                 <div>
                   <h3 className="text-base font-semibold sm:text-lg">{title}</h3>
-                  <p className="mt-1 text-[15px] text-on-panel">{description}</p>
+                  <p className="mt-1 text-[15px] text-white/85">{description}</p>
                 </div>
               </Reveal>
             ))}

@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 /** Standard page section: consistent top spacing + page container. */
 export function Section({ className, children, ...props }: React.ComponentProps<"section">) {
   return (
-    <section className={cn("scroll-mt-6 pt-16 sm:pt-24", className)} {...props}>
+    <section className={cn("scroll-mt-24 pt-16 sm:pt-24", className)} {...props}>
       <Container>{children}</Container>
     </section>
   )
@@ -16,11 +16,20 @@ type SectionHeaderProps = {
   subtitle?: string
   /** Links, carousel arrows or filter pills shown on the right (wraps below on small screens). */
   actions?: React.ReactNode
+  /** Extra classes for the actions row (e.g. spread it full width on small screens). */
+  actionsClassName?: string
   align?: "start" | "center"
   className?: string
 }
 
-export function SectionHeader({ title, subtitle, actions, align = "start", className }: SectionHeaderProps) {
+export function SectionHeader({
+  title,
+  subtitle,
+  actions,
+  actionsClassName,
+  align = "start",
+  className,
+}: SectionHeaderProps) {
   return (
     <Reveal
       className={cn(
@@ -35,7 +44,7 @@ export function SectionHeader({ title, subtitle, actions, align = "start", class
         </h2>
         {subtitle && <p className="mt-2 max-w-[620px] text-muted-foreground">{subtitle}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-3 sm:gap-5">{actions}</div>}
+      {actions && <div className={cn("flex flex-wrap items-center gap-3 sm:gap-5", actionsClassName)}>{actions}</div>}
     </Reveal>
   )
 }

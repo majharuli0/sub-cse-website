@@ -64,7 +64,13 @@ export function GalleryBrowser() {
         subtitle="Moments from classes, contests and campus life."
         actions={
           <>
-            <FilterPills options={galleryFilters} value={filter} onChange={setFilter} label="Filter photos" />
+            <FilterPills
+              options={galleryFilters}
+              value={filter}
+              onChange={setFilter}
+              label="Filter photos"
+              className="hidden sm:flex"
+            />
             <MoreLink href={links.updates}>Full gallery</MoreLink>
           </>
         }
@@ -173,15 +179,9 @@ function GalleryTile({ item, expanded, onOpen }: { item: GalleryItem; expanded: 
               style={{ objectPosition: item.position }}
             />
           </ParallaxImage>
-          <span className="absolute inset-x-0 bottom-0 flex translate-y-1 flex-col items-start gap-1.5 bg-[linear-gradient(to_top,rgba(10,18,40,.78),rgba(10,18,40,0))] px-2.5 pt-7 pb-2.5 transition-transform duration-500 ease-soft group-hover:translate-y-0 sm:px-4 sm:pt-10 sm:pb-3.5">
-            <span className="rounded-full bg-white/92 px-2.5 py-0.5 text-[11.5px] font-semibold text-[#12285a]">
-              {item.category}
-            </span>
-            <span className="text-[13px] font-semibold text-white sm:text-[15px]">{item.title}</span>
-          </span>
           <span
             aria-hidden
-            className="absolute top-3 right-3 hidden size-9 place-items-center rounded-full bg-white text-[#12285a] opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 sm:grid"
+            className="absolute top-3 right-3 hidden size-9 place-items-center rounded-full bg-white text-[var(--brand-primary)] opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 sm:grid"
           >
             <Maximize2 className="size-4" />
           </span>
@@ -283,7 +283,7 @@ function Lightbox({ items, viewer, onStep, onClose }: LightboxProps) {
     >
       <m.div
         aria-hidden
-        className="absolute inset-0 -z-10 bg-[rgba(8,14,32,.92)] backdrop-blur-sm"
+        className="absolute inset-0 -z-10 bg-panel-deep/92 backdrop-blur-sm"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1, transition: { duration: 0.35 } }}
         exit={{ opacity: 0, transition: { duration: 0.35, delay: 0.05 } }}
@@ -363,7 +363,7 @@ function Lightbox({ items, viewer, onStep, onClose }: LightboxProps) {
           <ChevronLeft className="size-5" />
         </LightboxArrow>
         <div className="flex min-w-0 flex-col items-center gap-2 text-center">
-          <span className="rounded-full bg-white/92 px-2.5 py-0.5 text-[11.5px] font-semibold text-[#12285a]">
+          <span className="rounded-full bg-white/92 px-2.5 py-0.5 text-[11.5px] font-semibold text-[var(--brand-primary)]">
             {item.category}
           </span>
           <p className="text-[15px]">{item.title}</p>

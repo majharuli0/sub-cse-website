@@ -9,7 +9,7 @@ import type { Alumnus } from "@/features/home/types"
 
 // Avatar backgrounds cycle through these (initials until photos exist).
 const avatarGradients = [
-  "bg-[linear-gradient(135deg,#12285a,#2f4c8f)]",
+  "bg-[linear-gradient(135deg,var(--brand-primary),var(--brand-accent))]",
   "bg-[linear-gradient(135deg,#1f6f6a,#2e8f86)]",
   "bg-[linear-gradient(135deg,#3b2f6b,#5b4c9a)]",
   "bg-[linear-gradient(135deg,#8c3b1f,#c2531b)]",
@@ -17,7 +17,7 @@ const avatarGradients = [
 
 export function Alumni() {
   return (
-    <section id="life" className="scroll-mt-6 bg-surface pt-[72px] pb-20 sm:pt-28 sm:pb-[120px]">
+    <section id="life" className="scroll-mt-24 bg-surface pt-[72px] pb-20 sm:pt-28 sm:pb-[120px]">
       <Container>
         <PeopleCarousel
           title="Our alumni"

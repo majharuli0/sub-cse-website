@@ -17,10 +17,7 @@ export function AboutCse() {
       <Parallax>
         <Image src="/images/campus.jpg" alt="" fill sizes="100vw" className="object-cover object-[center_45%]" />
       </Parallax>
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(11,26,61,.45),rgba(11,26,61,0)_60%)]"
-      />
+      <div aria-hidden className="shade-side absolute inset-0 -z-10" />
       {/* Fades the photo into the alumni band above */}
       <div
         aria-hidden
@@ -29,7 +26,7 @@ export function AboutCse() {
 
       <Container>
         <ParallaxLayer speed={70}>
-          <Reveal className="rounded-md bg-card p-[22px] shadow-card sm:p-[30px] lg:max-w-[420px]">
+          <Reveal className="rounded-md bg-card p-[22px] shadow-card sm:p-[30px] md:max-w-[460px] lg:max-w-[420px]">
             <p className="text-sm font-bold text-brand-ink">{aboutCse.eyebrow}</p>
             <h2 id="about-cse-heading" className="mt-1.5 mb-2.5 text-[32px] leading-[1.15] font-bold text-heading">
               {aboutCse.title}

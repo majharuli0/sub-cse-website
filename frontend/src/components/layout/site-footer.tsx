@@ -19,7 +19,7 @@ const footerLink = "block py-1 transition-colors hover:text-white hover:underlin
 
 export function SiteFooter() {
   return (
-    <footer id="contact" className="scroll-mt-6 bg-panel-deep text-[15px] text-on-panel">
+    <footer id="contact" className="scroll-mt-24 bg-panel-deep text-[15px] text-on-panel">
       {/* Brand strip */}
       <div className="border-b border-white/12">
         <Container className="flex flex-wrap items-center justify-between gap-7 py-7 lg:py-10">
@@ -41,7 +41,7 @@ export function SiteFooter() {
       </div>
 
       {/* Link grid */}
-      <Container className="grid grid-cols-2 gap-x-5 gap-y-7 py-8 lg:grid-cols-4 lg:py-12 xl:grid-cols-[1.6fr_repeat(4,1fr)] xl:gap-9">
+      <Container className="grid grid-cols-2 gap-x-5 gap-y-7 py-8 md:grid-cols-4 lg:py-12 xl:grid-cols-[1.6fr_repeat(4,1fr)] xl:gap-9">
         <Reveal className="col-span-full xl:col-span-1">
           <h2 className="mb-3 text-base font-semibold text-white">Contact us</h2>
           <ul className="space-y-2.5">

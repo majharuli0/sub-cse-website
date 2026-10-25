@@ -38,6 +38,7 @@ export function PeopleCarousel({ title, subtitle, more, itemLabel, autoplayMs, s
       <SectionHeader
         title={title}
         subtitle={subtitle}
+        actionsClassName="w-full justify-between lg:w-auto"
         actions={
           <>
             <CarouselArrows label={itemLabel} onPrev={() => api?.scrollPrev()} onNext={() => api?.scrollNext()} />
@@ -46,14 +47,18 @@ export function PeopleCarousel({ title, subtitle, more, itemLabel, autoplayMs, s
         }
       />
       <div>
-        <div ref={viewportRef} className="-mr-[18px] overflow-hidden sm:mr-0" aria-roledescription="carousel">
+        <div
+          ref={viewportRef}
+          className="-mr-[18px] overflow-x-clip [overflow-clip-margin:8px] sm:mr-0"
+          aria-roledescription="carousel"
+        >
           <ul className="-ml-3.5 flex touch-pan-y sm:-ml-5">
             {slides.map((slide, i) => (
               <li
                 key={i}
                 aria-roledescription="slide"
                 aria-label={`${i + 1} of ${slides.length}`}
-                className="min-w-0 shrink-0 grow-0 basis-[78%] pl-3.5 sm:basis-1/2 sm:pl-5 lg:basis-1/3 xl:basis-1/4"
+                className="min-w-0 shrink-0 grow-0 basis-[78%] pl-3.5 sm:basis-1/2 sm:pl-5 md:basis-1/3 xl:basis-1/4"
               >
                 <Reveal index={i % 4} className="h-full">
                   {slide}

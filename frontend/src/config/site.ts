@@ -2,9 +2,14 @@ import {
   Bell,
   BookText,
   Calendar,
+  Clock,
   FlaskConical,
+  FolderCode,
+  GraduationCap,
+  IdCard,
+  Trophy,
+  Users,
   Image as ImageIcon,
-  MessageSquare,
   Monitor,
   Newspaper,
   Phone,
@@ -39,7 +44,6 @@ export type Link = { label: string; href: string }
 
 export const utilityLinks: { left: Link[]; right: Link[] } = {
   left: [
-    { label: "News and events", href: "#news" },
     { label: "Notices", href: "#news" },
     { label: "Academic calendar", href: links.calendar },
   ],
@@ -74,7 +78,6 @@ export const programLinks = {
 }
 
 export const mainNav: NavItem[] = [
-  { label: "Home", href: "#top" },
   {
     label: "About",
     href: "#mission",
@@ -86,13 +89,9 @@ export const mainNav: NavItem[] = [
       layout: "links",
       items: [
         { title: "Mission and vision", meta: "What guides the department", href: "#mission", icon: Target },
-        {
-          title: "Chairman's message",
-          meta: "A welcome from the department head",
-          href: "#about",
-          icon: MessageSquare,
-        },
+        { title: "History", meta: "How the department started and grew", href: "#about", icon: Clock },
         { title: "Facilities", meta: "Labs, classrooms and resources", href: "#about", icon: Monitor },
+        { title: "Gallery", meta: "Photos from campus life", href: "#gallery", icon: ImageIcon },
         { title: "Contact", meta: "Office, email and phone", href: "#contact", icon: Phone },
       ],
     },
@@ -161,8 +160,24 @@ export const mainNav: NavItem[] = [
           href: "#research",
           icon: Sparkles,
         },
-        { title: "Journal of SUB", meta: "Read faculty and student research", href: links.journal, icon: BookText },
         { title: "Labs", meta: "Machine learning, big data and NLP labs", href: "#research", icon: FlaskConical },
+        { title: "Journal of SUB", meta: "Faculty and student research", href: links.journal, icon: BookText },
+        { title: "Student projects", meta: "Thesis and capstone work", href: "#research", icon: FolderCode },
+      ],
+    },
+  },
+  {
+    label: "People",
+    href: "#people",
+    menu: {
+      title: "People",
+      description: "The teachers, staff and graduates of CSE at SUB.",
+      cta: { label: "Meet our faculty", href: "#people" },
+      layout: "links",
+      items: [
+        { title: "Faculty", meta: "Meet our teachers", href: "#people", icon: Users },
+        { title: "Staff", meta: "Officers and lab staff", href: "#people", icon: IdCard },
+        { title: "Alumni", meta: "Where our graduates work", href: "#life", icon: GraduationCap },
       ],
     },
   },
@@ -171,14 +186,14 @@ export const mainNav: NavItem[] = [
     href: "#news",
     menu: {
       title: "Updates",
-      description: "News, events, notices and photos from the department.",
+      description: "News, events and notices from the department.",
       cta: { label: "See all updates", href: "#news" },
       layout: "links",
       items: [
         { title: "News and events", meta: "Stories from the department", href: "#news", icon: Newspaper },
         { title: "Upcoming events", meta: "Contests, seminars and fairs", href: "#upcoming", icon: Calendar },
         { title: "Notices", meta: "Exams, routines and admission", href: "#news", icon: Bell },
-        { title: "Gallery", meta: "Photos from campus life", href: "#gallery", icon: ImageIcon },
+        { title: "Achievements", meta: "Awards and contest results", href: "#news", icon: Trophy },
       ],
     },
   },
@@ -186,10 +201,8 @@ export const mainNav: NavItem[] = [
 
 /** Extra links shown under the groups in the mobile drawer. */
 export const mobileExtraLinks: Link[] = [
-  { label: "News and events", href: "#news" },
   { label: "Notices", href: "#news" },
   { label: "Academic calendar", href: links.calendar },
-  { label: "Alumni", href: links.alumni },
   { label: "Student Portal", href: links.portal },
   { label: "Hotline 16665", href: links.hotline },
 ]

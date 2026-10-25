@@ -39,11 +39,8 @@ export function Glance() {
                 style={{ objectPosition: "45% 72%" }}
               />
             </ParallaxImage>
-            <span
-              aria-hidden
-              className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(11,26,61,.88)_0%,rgba(11,26,61,.35)_55%,rgba(11,26,61,.1)_100%)]"
-            />
-            <span className="grid size-10 place-items-center rounded-full bg-white text-[#1a2238]">
+            <span aria-hidden className="shade-tile absolute inset-0 -z-10" />
+            <span className="grid size-10 place-items-center rounded-full bg-white text-[var(--brand-primary)]">
               <Play aria-hidden className="size-4 fill-current" />
             </span>
             <span>

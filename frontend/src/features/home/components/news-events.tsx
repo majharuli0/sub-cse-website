@@ -65,41 +65,50 @@ export function NewsEvents() {
         </div>
 
         {/* Upcoming events + notices */}
-        <aside id="upcoming" className="scroll-mt-6 lg:border-l lg:border-line lg:pl-10">
-          <AsideHeading>Upcoming events</AsideHeading>
-          <ul>
-            {upcomingEvents.map((event, i) => (
-              <Reveal as="li" key={event.title} index={i}>
-                <SmartLink href={event.href} className="group flex gap-3.5 border-b border-line py-3.5">
-                  <span className="grid size-[52px] shrink-0 place-content-center rounded-lg border border-line-strong text-center text-heading">
-                    <span className="text-base leading-tight font-semibold">{event.day}</span>
-                    <span className="text-[11px] text-muted-foreground">{event.month}</span>
-                  </span>
-                  <span>
-                    <span className="block text-[15px] font-semibold text-foreground group-hover:text-brand-ink">
-                      {event.title}
+        <aside
+          id="upcoming"
+          className="scroll-mt-24 md:grid md:grid-cols-2 md:gap-8 lg:block lg:border-l lg:border-line lg:pl-10"
+        >
+          <div>
+            <AsideHeading>Upcoming events</AsideHeading>
+            <ul>
+              {upcomingEvents.map((event, i) => (
+                <Reveal as="li" key={event.title} index={i}>
+                  <SmartLink href={event.href} className="group flex gap-3.5 border-b border-line py-3.5">
+                    <span className="grid size-[52px] shrink-0 place-content-center rounded-lg border border-line-strong text-center text-heading">
+                      <span className="text-base leading-tight font-semibold">{event.day}</span>
+                      <span className="text-[11px] text-muted-foreground">{event.month}</span>
                     </span>
-                    <span className="block text-[13px] text-subtle">{event.place}</span>
-                  </span>
-                </SmartLink>
-              </Reveal>
-            ))}
-          </ul>
+                    <span>
+                      <span className="block text-[15px] font-semibold text-foreground group-hover:text-brand-ink">
+                        {event.title}
+                      </span>
+                      <span className="block text-[13px] text-subtle">{event.place}</span>
+                    </span>
+                  </SmartLink>
+                </Reveal>
+              ))}
+            </ul>
+          </div>
 
-          <AsideHeading className="mt-7">Notices</AsideHeading>
-          <ul>
-            {notices.map((notice, i) => (
-              <Reveal as="li" key={notice.title} index={i}>
-                <SmartLink href={notice.href} className="group flex flex-col gap-0.5 border-b border-line py-3">
-                  <span className="text-[13px] font-semibold text-brand-ink">{notice.category}</span>
-                  <span className="text-[15px] font-medium text-foreground group-hover:underline">{notice.title}</span>
-                </SmartLink>
-              </Reveal>
-            ))}
-          </ul>
-          <MoreLink href={links.updates} className="mt-3.5 inline-block text-sm">
-            All notices
-          </MoreLink>
+          <div>
+            <AsideHeading className="mt-7 md:mt-0 lg:mt-7">Notices</AsideHeading>
+            <ul>
+              {notices.map((notice, i) => (
+                <Reveal as="li" key={notice.title} index={i}>
+                  <SmartLink href={notice.href} className="group flex flex-col gap-0.5 border-b border-line py-3">
+                    <span className="text-[13px] font-semibold text-brand-ink">{notice.category}</span>
+                    <span className="text-[15px] font-medium text-foreground group-hover:underline">
+                      {notice.title}
+                    </span>
+                  </SmartLink>
+                </Reveal>
+              ))}
+            </ul>
+            <MoreLink href={links.updates} className="mt-3.5 inline-block text-sm">
+              All notices
+            </MoreLink>
+          </div>
         </aside>
       </div>
     </Section>

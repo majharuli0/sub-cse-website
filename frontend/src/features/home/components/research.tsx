@@ -1,4 +1,3 @@
-import { MoreLink } from "@/components/shared/more-link"
 import { Reveal } from "@/components/shared/reveal"
 import { Section, SectionHeader } from "@/components/shared/section"
 import { SmartLink } from "@/components/shared/smart-link"
@@ -12,7 +11,6 @@ export function Research() {
       <SectionHeader
         title="Research and publication"
         subtitle="Students join faculty research through thesis, projects and lab work."
-        actions={<MoreLink href={links.journal}>Journal of SUB</MoreLink>}
       />
 
       {/* Wraps on desktop, scrolls sideways on phones */}
@@ -33,7 +31,7 @@ export function Research() {
             href={researchFeatured.href}
             className="group block h-full overflow-hidden rounded-md border border-line bg-card"
           >
-            <span aria-hidden className="dot-placeholder block h-[190px] sm:h-[300px]" />
+            <span aria-hidden className="dot-placeholder block h-[190px] sm:h-[240px] lg:h-[300px]" />
             <span className="block p-5">
               <span className="block text-[13px] font-semibold text-brand-ink">{researchFeatured.tag}</span>
               <span className="my-1 block text-[19px] leading-[1.3] font-bold text-heading group-hover:underline sm:text-[22px]">
@@ -44,12 +42,12 @@ export function Research() {
           </SmartLink>
         </Reveal>
 
-        <div className="flex flex-col gap-5">
+        <div className="grid gap-5 md:grid-cols-2 lg:flex lg:flex-col">
           {researchCards.map((card, i) => (
             <Reveal key={card.title} index={i + 1}>
               <SmartLink
                 href={card.href}
-                className="group grid grid-cols-[96px_1fr] gap-4 rounded-md border border-line bg-card p-3 sm:grid-cols-[150px_1fr]"
+                className="group grid grid-cols-[96px_1fr] gap-4 rounded-md border border-line bg-card p-3 sm:grid-cols-[110px_1fr] lg:grid-cols-[150px_1fr]"
               >
                 <span
                   aria-hidden
@@ -66,7 +64,7 @@ export function Research() {
             </Reveal>
           ))}
 
-          <Reveal index={3} className="flex-1">
+          <Reveal index={3} className="flex-1 md:col-span-2">
             <div className="flex h-full flex-col justify-between gap-5 rounded-md bg-panel p-[26px] text-white lg:min-h-[180px]">
               <p className="text-2xl leading-tight font-bold">Read research from SUB faculty and students</p>
               <Button asChild variant="white" size="brand" className="self-start">

@@ -25,7 +25,7 @@
  * button below is derived from them, in both light and dark themes.
  */
 :root {
-  --brand-primary: #12285a; /* navy: headings, panels, primary buttons */
+  --brand-primary: #0d3b37; /* deep green: headings, panels, primary buttons */
   --brand-accent: #1f6f6a; /* teal: Apply buttons, tags, badges */
   --brand-highlight: #f7c3a6; /* peach: kickers + highlights on dark panels */
   --brand-warm: #c2531b; /* burnt orange: secondary icon color */
@@ -34,20 +34,20 @@
 /* ── LIGHT THEME (semantic tokens) ───────────────────────────────────────── */
 :root {
   --background: #ffffff;
-  --foreground: #1a2238;
+  --foreground: #1b2a28;
   --heading: var(--brand-primary);
-  --ink-2: #3d4660;
-  --muted-foreground: #5a6378;
-  --subtle: #677087;
+  --ink-2: #3a4d4a;
+  --muted-foreground: #53625f;
+  --subtle: #61716d;
 
-  --surface: #f4f5f8;
-  --surface-2: #f7f8fb;
+  --surface: #f2f6f5;
+  --surface-2: #f7faf9;
   --card: #ffffff;
-  --line: #e2e5ec;
-  --line-strong: #d5dae5;
-  --line-soft: #eef0f4;
-  --placeholder: #e4e8f0;
-  --placeholder-dot: #cdd3e0;
+  --line: #dfe8e5;
+  --line-strong: #cfdcd8;
+  --line-soft: #ebf1ef;
+  --placeholder: #e1eae7;
+  --placeholder-dot: #c5d4cf;
 
   --primary: var(--brand-primary);
   --primary-foreground: #ffffff;
@@ -61,8 +61,8 @@
   /* Always-dark panels (mission, CTA, research card) and footer */
   --panel: var(--brand-primary);
   --panel-deep: color-mix(in oklab, var(--brand-primary) 75%, black);
-  --on-panel: #c9d0e2;
-  --on-panel-muted: #9fb0d6;
+  --on-panel: #cfe2de;
+  --on-panel-muted: #9fc4bd;
 
   /* Soft tints derived from the brand */
   --tint-primary: color-mix(in oklab, var(--brand-primary) 9%, white);
@@ -70,7 +70,7 @@
   --tint-warm: #fdebdd;
   --tint-indigo: #e9eafb;
 
-  --shadow-color: 18 40 90;
+  --shadow-color: 13 59 55;
 
   /* shadcn compatibility */
   --card-foreground: var(--foreground);
@@ -90,36 +90,36 @@
 
 /* ── DARK THEME ──────────────────────────────────────────────────────────── */
 .dark {
-  --background: #0a1120;
-  --foreground: #e3e7f0;
-  --heading: #f3f5fa;
-  --ink-2: #c3cadb;
-  --muted-foreground: #9aa3b8;
-  --subtle: #848ea6;
+  --background: #08120f;
+  --foreground: #e2ece9;
+  --heading: #f2f8f6;
+  --ink-2: #c2d3cf;
+  --muted-foreground: #98aca7;
+  --subtle: #839893;
 
-  --surface: #111a2d;
-  --surface-2: #152036;
-  --card: #0f1828;
-  --line: #233049;
-  --line-strong: #2f3d5a;
-  --line-soft: #1b263d;
-  --placeholder: #1a2540;
-  --placeholder-dot: #2b3856;
+  --surface: #0f1d19;
+  --surface-2: #13231f;
+  --card: #0d1916;
+  --line: #1f342f;
+  --line-strong: #2a453e;
+  --line-soft: #182a25;
+  --placeholder: #162924;
+  --placeholder-dot: #284239;
 
-  --primary: color-mix(in oklab, var(--brand-primary) 55%, #6f8fd8);
+  --primary: color-mix(in oklab, var(--brand-accent) 85%, white);
   --brand-ink: color-mix(in oklab, var(--brand-accent) 45%, white);
   --warm: color-mix(in oklab, var(--brand-warm) 65%, white);
 
-  --panel: color-mix(in oklab, var(--brand-primary) 70%, #0a1120);
-  --panel-deep: #060c18;
+  --panel: color-mix(in oklab, var(--brand-primary) 75%, #08120f);
+  --panel-deep: #050d0b;
 
-  --tint-primary: color-mix(in oklab, var(--brand-primary) 40%, #0a1120);
-  --tint-accent: color-mix(in oklab, var(--brand-accent) 30%, #0a1120);
-  --tint-warm: color-mix(in oklab, var(--brand-warm) 28%, #0a1120);
-  --tint-indigo: color-mix(in oklab, var(--indigo) 28%, #0a1120);
+  --tint-primary: color-mix(in oklab, var(--brand-primary) 55%, #08120f);
+  --tint-accent: color-mix(in oklab, var(--brand-accent) 30%, #08120f);
+  --tint-warm: color-mix(in oklab, var(--brand-warm) 28%, #08120f);
+  --tint-indigo: color-mix(in oklab, var(--indigo) 28%, #08120f);
 
   --shadow-color: 0 0 0;
-  --ring: #8fb0ff;
+  --ring: #7fd1c4;
 }
 
 @theme inline {
@@ -207,6 +207,41 @@
 }
 
 @layer components {
+  /* Photo overlays in the brand's deepest shade (follow the theme, never hardcoded). */
+  .shade-bottom {
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--panel-deep) 88%, transparent) 0%,
+      color-mix(in oklab, var(--panel-deep) 55%, transparent) 26%,
+      color-mix(in oklab, var(--panel-deep) 12%, transparent) 48%,
+      transparent 62%
+    );
+  }
+  .shade-tile {
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--panel-deep) 88%, transparent) 0%,
+      color-mix(in oklab, var(--panel-deep) 35%, transparent) 55%,
+      color-mix(in oklab, var(--panel-deep) 10%, transparent) 100%
+    );
+  }
+  .shade-caption {
+    background: linear-gradient(to top, color-mix(in oklab, var(--panel-deep) 80%, transparent), transparent);
+  }
+  .shade-side {
+    background: linear-gradient(90deg, color-mix(in oklab, var(--panel-deep) 45%, transparent), transparent 60%);
+  }
+  .shade-panel {
+    /* Mostly neutral dark with a hint of the brand, so text reads clearly over the photo. */
+    --shade: color-mix(in oklab, var(--panel-deep) 70%, #0b0f0e);
+    background: linear-gradient(
+      100deg,
+      color-mix(in oklab, var(--shade) 95%, transparent) 0%,
+      color-mix(in oklab, var(--shade) 90%, transparent) 50%,
+      color-mix(in oklab, var(--shade) 84%, transparent) 100%
+    );
+  }
+
   /* Image placeholder used where the design has no photo yet. */
   .dot-placeholder {
     background:
