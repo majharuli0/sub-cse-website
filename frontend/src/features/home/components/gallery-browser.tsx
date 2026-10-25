@@ -10,7 +10,6 @@ import { FilterPills } from "@/components/shared/filter-pills"
 import { MoreLink } from "@/components/shared/more-link"
 import { ParallaxImage } from "@/components/shared/parallax"
 import { SectionHeader } from "@/components/shared/section"
-import { links } from "@/config/site"
 import { useImagesLoaded } from "@/hooks/useImagesLoaded"
 import { cn } from "@/lib/utils"
 import { galleryFilters, galleryItems } from "@/features/home/data/gallery"
@@ -19,7 +18,7 @@ import type { GalleryCategory, GalleryItem } from "@/features/home/types"
 const EASE_SWING = [0.65, 0, 0.35, 1] as const
 const EASE_OUT = [0.2, 0.65, 0.3, 1] as const
 /** The card "expands" on a soft spring — quick to start, settles without wobble. */
-const CARD_SPRING: Transition = { type: "spring", stiffness: 210, damping: 28, mass: 0.9 }
+export const CARD_SPRING: Transition = { type: "spring", stiffness: 210, damping: 28, mass: 0.9 }
 
 /** Bento slots for the unfiltered view: 2-column on small screens, 12-column on large. */
 const bentoSlots = [
@@ -33,7 +32,7 @@ const bentoSlots = [
 ]
 
 /** Shared id that lets a tile's card expand into the viewer and shrink back. */
-const cardId = (item: GalleryItem) => `gallery-card-${item.src}`
+export const cardId = (item: GalleryItem) => `gallery-card-${item.src}`
 
 // The <li> is what the in-view observer watches (never clipped — a fully clipped element
 // never reports as visible); its inner layer expands top → bottom (curtain wipe).
@@ -47,7 +46,7 @@ const curtainVariants: Variants = {
   shown: (delay: number) => ({ clipPath: "inset(0% 0% 0% 0%)", transition: { duration: 1.1, ease: EASE_OUT, delay } }),
 }
 
-type Viewer = { origin: number; current: number }
+export type Viewer = { origin: number; current: number }
 
 export function GalleryBrowser() {
   const [filter, setFilter] = useState<"all" | GalleryCategory>("all")
@@ -71,7 +70,7 @@ export function GalleryBrowser() {
               label="Filter photos"
               className="hidden sm:flex"
             />
-            <MoreLink href={links.updates}>Full gallery</MoreLink>
+            <MoreLink href="/gallery">Full gallery</MoreLink>
           </>
         }
       />
@@ -123,7 +122,7 @@ type GalleryCellProps = {
  * Grid cell: glides to new positions when filtering, fades out when filtered away,
  * and wipes its photo in only once it's in view AND the photo has loaded.
  */
-function GalleryCell({ delay, className, children, ref }: GalleryCellProps) {
+export function GalleryCell({ delay, className, children, ref }: GalleryCellProps) {
   const localRef = useRef<HTMLLIElement>(null)
   const inView = useInView(localRef, { once: true, amount: 0.2 })
   // Start fetching the photo a little before it scrolls in; reveal once in view + loaded.
@@ -205,10 +204,12 @@ type LightboxProps = {
   viewer: Viewer
   onStep: (index: number) => void
   onClose: () => void
+  /** Label above the caption. Defaults to the photo's category. */
+  tagOf?: (item: GalleryItem) => string
 }
 
 /** Full-screen viewer: the tile's card expands here. Arrows/keys browse, Esc or ✕ closes. */
-function Lightbox({ items, viewer, onStep, onClose }: LightboxProps) {
+export function Lightbox({ items, viewer, onStep, onClose, tagOf = (item) => item.category }: LightboxProps) {
   const item = items[viewer.current]
   const origin = items[viewer.origin]
   const [closing, setClosing] = useState(false)
@@ -364,7 +365,7 @@ function Lightbox({ items, viewer, onStep, onClose }: LightboxProps) {
         </LightboxArrow>
         <div className="flex min-w-0 flex-col items-center gap-2 text-center">
           <span className="rounded-full bg-white/92 px-2.5 py-0.5 text-[11.5px] font-semibold text-[var(--brand-primary)]">
-            {item.category}
+            {tagOf(item)}
           </span>
           <p className="text-[15px]">{item.title}</p>
         </div>

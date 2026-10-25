@@ -4,6 +4,7 @@ import { Container } from "@/components/layout/container"
 import { Parallax, ParallaxLayer } from "@/components/shared/parallax"
 import { Kicker } from "@/components/shared/kicker"
 import { Reveal } from "@/components/shared/reveal"
+import { SmartLink } from "@/components/shared/smart-link"
 import { missionPillars, vision } from "@/features/home/data/about"
 
 export function Mission() {
@@ -30,9 +31,9 @@ export function Mission() {
               <span className="text-highlight">{vision.highlight}</span>
               {vision.after}
             </blockquote>
-            <a href={vision.link.href} className="underline underline-offset-4 hover:text-highlight">
+            <SmartLink href={vision.link.href} className="underline underline-offset-4 hover:text-highlight">
               {vision.link.label}
-            </a>
+            </SmartLink>
           </Reveal>
         </ParallaxLayer>
 

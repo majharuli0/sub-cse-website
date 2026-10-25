@@ -56,7 +56,7 @@ export function Glance() {
 
         <Reveal index={3}>
           <Link
-            href="#about"
+            href="/about"
             className={cn(tile, "bg-brand text-brand-foreground transition-opacity hover:opacity-95")}
           >
             <span className="text-xl leading-[1.15] font-bold sm:text-[26px]">Explore the department</span>

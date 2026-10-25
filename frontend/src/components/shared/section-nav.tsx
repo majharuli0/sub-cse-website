@@ -6,10 +6,9 @@ import { m, useMotionValueEvent, useScroll } from "motion/react"
 import { Container } from "@/components/layout/container"
 import { SmartLink } from "@/components/shared/smart-link"
 import { Button } from "@/components/ui/button"
-import type { CourseLink } from "@/features/courses/types"
 import { cn } from "@/lib/utils"
 
-type SectionNavProps = { sections: { id: string; label: string }[]; apply: CourseLink }
+type SectionNavProps = { sections: { id: string; label: string }[]; apply: { label: string; href: string } }
 
 /**
  * "On this page" bar pinned under the site header. It slides up with the header

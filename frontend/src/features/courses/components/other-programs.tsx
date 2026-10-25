@@ -1,9 +1,8 @@
 import Image from "next/image"
 
 import { Reveal } from "@/components/shared/reveal"
-import { SectionHeader } from "@/components/shared/section"
+import { AnchorSection, SectionHeader } from "@/components/shared/section"
 import { SmartLink } from "@/components/shared/smart-link"
-import { CourseSection } from "@/features/courses/components/course-section"
 import { programLevelLabel, programs } from "@/features/home/data/programs"
 
 /** Cards for the department's other programs (the same cards as on the home page). */
@@ -11,7 +10,7 @@ export function OtherPrograms({ id, slug }: { id: string; slug: string }) {
   const others = programs.filter((program) => program.href !== `/courses/${slug}`)
 
   return (
-    <CourseSection id={id}>
+    <AnchorSection id={id}>
       <SectionHeader title="Explore other programs" subtitle="Compare degrees and courses from the CSE department." />
       <ul className="grid gap-5 lg:grid-cols-3">
         {others.map((program, i) => (
@@ -43,6 +42,6 @@ export function OtherPrograms({ id, slug }: { id: string; slug: string }) {
           </Reveal>
         ))}
       </ul>
-    </CourseSection>
+    </AnchorSection>
   )
 }

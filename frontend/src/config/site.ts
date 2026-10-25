@@ -7,6 +7,7 @@ import {
   FolderCode,
   GraduationCap,
   IdCard,
+  Info,
   Trophy,
   Users,
   Image as ImageIcon,
@@ -80,19 +81,20 @@ export const programLinks = {
 export const mainNav: NavItem[] = [
   {
     label: "About",
-    href: "/#mission",
+    href: "/about",
     menu: {
       title: "About CSE",
       description:
         "The Department of Computer Science and Engineering, part of the School of Science and Technology at SUB.",
-      cta: { label: "About the department", href: "/#mission" },
+      cta: { label: "About the department", href: "/about" },
       layout: "links",
       items: [
-        { title: "Mission and vision", meta: "What guides the department", href: "/#mission", icon: Target },
-        { title: "History", meta: "How the department started and grew", href: "/#about", icon: Clock },
-        { title: "Facilities", meta: "Labs, classrooms and resources", href: "/#about", icon: Monitor },
-        { title: "Gallery", meta: "Photos from campus life", href: "/#gallery", icon: ImageIcon },
-        { title: "Contact", meta: "Office, email and phone", href: "/#contact", icon: Phone },
+        { title: "About CSE", meta: "Who we are and what we do", href: "/about", icon: Info },
+        { title: "Mission and vision", meta: "What guides the department", href: "/about#mission", icon: Target },
+        { title: "History", meta: "How the department started and grew", href: "/about#history", icon: Clock },
+        { title: "Facilities", meta: "Labs, classrooms and resources", href: "/facilities", icon: Monitor },
+        { title: "Gallery", meta: "Photos from campus life", href: "/gallery", icon: ImageIcon },
+        { title: "Contact", meta: "Office, email and phone", href: "/about#contact", icon: Phone },
       ],
     },
   },

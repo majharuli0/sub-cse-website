@@ -1,6 +1,5 @@
 import { Reveal } from "@/components/shared/reveal"
-import { SectionHeader } from "@/components/shared/section"
-import { CourseSection } from "@/features/courses/components/course-section"
+import { AnchorSection, SectionHeader } from "@/components/shared/section"
 import { CreditBar } from "@/features/courses/components/credit-bar"
 import { formatAmount, toneStyle } from "@/features/courses/tones"
 import type { Course } from "@/features/courses/types"
@@ -9,7 +8,7 @@ export function CreditSplit({ id, credits }: { id: string; credits: NonNullable<
   const total = credits.split.reduce((sum, share) => sum + share.credits, 0)
 
   return (
-    <CourseSection id={id}>
+    <AnchorSection id={id}>
       <SectionHeader title={credits.title} subtitle={credits.subtitle} />
       <Reveal>
         <CreditBar split={credits.split} />
@@ -32,6 +31,6 @@ export function CreditSplit({ id, credits }: { id: string; credits: NonNullable<
         ))}
       </ul>
       <p className="mt-[22px] text-[15px] text-muted-foreground">{credits.note}</p>
-    </CourseSection>
+    </AnchorSection>
   )
 }

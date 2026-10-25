@@ -11,16 +11,50 @@ export function organizationJsonLd() {
   }
 }
 
-export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
+/** Crumbs without a path (shown as plain text) are left out. */
+export function breadcrumbJsonLd(items: { name: string; path?: string }[]) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: items.map((item, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: item.name,
-      item: absoluteUrl(item.path),
-    })),
+    itemListElement: items
+      .filter((item): item is { name: string; path: string } => Boolean(item.path))
+      .map((item, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: item.name,
+        item: absoluteUrl(item.path),
+      })),
+  }
+}
+
+type PageInput = {
+  /** e.g. "AboutPage", "WebPage", "ImageGallery". */
+  type: string
+  path: string
+  title: string
+  description: string
+  image?: string
+  /** Photos on the page (an image gallery). */
+  images?: { src: string; title: string }[]
+}
+
+/** A content page of the department site (e.g. /about, /facilities, /gallery). */
+export function pageJsonLd({ type, path, title, description, image, images }: PageInput) {
+  return {
+    "@context": "https://schema.org",
+    "@type": type,
+    name: title,
+    description,
+    url: absoluteUrl(path),
+    ...(image && { primaryImageOfPage: absoluteUrl(image) }),
+    ...(images && {
+      associatedMedia: images.map((photo) => ({
+        "@type": "ImageObject",
+        contentUrl: absoluteUrl(photo.src),
+        caption: photo.title,
+      })),
+    }),
+    about: { "@type": "CollegeOrUniversity", name: siteConfig.name, url: siteConfig.url },
   }
 }
 
