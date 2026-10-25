@@ -9,10 +9,17 @@ export type HeroSlide = ImageRef
 
 export type QuickLink = { label: string; meta: string; href: string; icon: LucideIcon; highlight?: boolean }
 
-export type NewsItem = { type: "News" | "Event"; date: string; title: string; href: string }
-export type FeaturedNews = NewsItem & { excerpt: string; image: ImageRef }
-export type UpcomingEvent = { day: string; month: string; title: string; place: string; href: string }
-export type Notice = { category: string; title: string; href: string }
+/** The "News and events" section's picks from the Updates lists (features/updates/data). */
+export type HomeNews = {
+  /** The large story: a news story's slug. */
+  featured: string
+  /** The list under it, in order: stories by slug, events by id. */
+  latest: ({ story: string } | { event: string })[]
+  /** How many of the next upcoming events to show. */
+  upcoming: number
+  /** Notice ids, in order. */
+  notices: string[]
+}
 
 export type ProgramLevel = "ug" | "pg" | "short"
 export type Program = { level: ProgramLevel; title: string; meta: string; href: string; image: ImageRef }
@@ -26,16 +33,6 @@ export type GalleryItem = ImageRef & {
   album: string
   width: number
   height: number
-}
-
-export type Alumnus = {
-  name: string
-  initials: string
-  role: string
-  company: string
-  location: string
-  batch: string
-  logo?: string
 }
 
 export type MissionPillar = { icon: LucideIcon; title: string; description: string }

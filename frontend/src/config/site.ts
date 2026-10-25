@@ -8,7 +8,6 @@ import {
   GraduationCap,
   IdCard,
   Info,
-  Trophy,
   Users,
   Image as ImageIcon,
   Monitor,
@@ -35,10 +34,8 @@ export const links = {
   apply: "https://sub.ac.bd/admission",
   calendar: "https://sub.ac.bd/calender",
   portal: "http://119.148.8.225:8071/apps/",
-  alumni: "https://sub.ac.bd/alumni",
   hotline: "tel:16665",
   journal: "https://sub.edu.bd/journal/index.php/jsub",
-  updates: "https://sub.ac.bd/event",
 } as const
 
 // Header/footer links show on every page, so home sections are linked as "/#id", not "#id".
@@ -46,7 +43,7 @@ export type Link = { label: string; href: string }
 
 export const utilityLinks: { left: Link[]; right: Link[] } = {
   left: [
-    { label: "Notices", href: "/#news" },
+    { label: "Notices", href: "/notices" },
     { label: "Academic calendar", href: links.calendar },
   ],
   right: [
@@ -85,9 +82,18 @@ export const aboutLinks = {
   gallery: "/gallery",
 }
 
-// The People section's pages (app/(site)/faculty). Staff and alumni don't have pages yet.
+// The People section's pages (app/(site)/faculty, staff, alumni).
 export const peopleLinks = {
   faculty: "/faculty",
+  staff: "/staff",
+  alumni: "/alumni",
+}
+
+// The Updates section's pages (app/(site)/news, events, notices). Stories open at /news/[slug].
+export const updateLinks = {
+  news: "/news",
+  events: "/events",
+  notices: "/notices",
 }
 
 export const mainNav: NavItem[] = [
@@ -200,24 +206,23 @@ export const mainNav: NavItem[] = [
       layout: "links",
       items: [
         { title: "Faculty", meta: "Meet our teachers", href: peopleLinks.faculty, icon: Users },
-        { title: "Staff", meta: "Officers and lab staff", href: "/#people", icon: IdCard },
-        { title: "Alumni", meta: "Where our graduates work", href: "/#life", icon: GraduationCap },
+        { title: "Staff", meta: "Officers and lab staff", href: peopleLinks.staff, icon: IdCard },
+        { title: "Alumni", meta: "Where our graduates work", href: peopleLinks.alumni, icon: GraduationCap },
       ],
     },
   },
   {
     label: "Updates",
-    href: "/#news",
+    href: updateLinks.news,
     menu: {
       title: "Updates",
       description: "News, events and notices from the department.",
-      cta: { label: "See all updates", href: "/#news" },
+      cta: { label: "See all news", href: updateLinks.news },
       layout: "links",
       items: [
-        { title: "News and events", meta: "Stories from the department", href: "/#news", icon: Newspaper },
-        { title: "Upcoming events", meta: "Contests, seminars and fairs", href: "/#upcoming", icon: Calendar },
-        { title: "Notices", meta: "Exams, routines and admission", href: "/#news", icon: Bell },
-        { title: "Achievements", meta: "Awards and contest results", href: "/#news", icon: Trophy },
+        { title: "News", meta: "Stories and achievements", href: updateLinks.news, icon: Newspaper },
+        { title: "Events", meta: "Upcoming and past events", href: updateLinks.events, icon: Calendar },
+        { title: "Notices", meta: "Exams, routines and admission", href: updateLinks.notices, icon: Bell },
       ],
     },
   },
@@ -225,7 +230,7 @@ export const mainNav: NavItem[] = [
 
 /** Extra links shown under the groups in the mobile drawer. */
 export const mobileExtraLinks: Link[] = [
-  { label: "Notices", href: "/#news" },
+  { label: "Notices", href: updateLinks.notices },
   { label: "Academic calendar", href: links.calendar },
   { label: "Student Portal", href: links.portal },
   { label: "Hotline 16665", href: links.hotline },
@@ -256,8 +261,8 @@ export const footerColumns: { title: string; links: Link[] }[] = [
     links: [
       { label: "Programs", href: "/#programs" },
       { label: "Curriculum and syllabus", href: `${programLinks.bscCse}#courses` },
-      { label: "Class routine", href: "/#news" },
-      { label: "Exam schedule", href: "/#news" },
+      { label: "Class routine", href: updateLinks.notices },
+      { label: "Exam schedule", href: updateLinks.notices },
       { label: "Academic calendar", href: links.calendar },
     ],
   },
@@ -274,8 +279,8 @@ export const footerColumns: { title: string; links: Link[] }[] = [
     title: "Explore",
     links: [
       { label: "Faculty", href: peopleLinks.faculty },
-      { label: "Staff", href: "/#people" },
-      { label: "Alumni", href: links.alumni },
+      { label: "Staff", href: peopleLinks.staff },
+      { label: "Alumni", href: peopleLinks.alumni },
       { label: "Research areas", href: "/#research" },
       { label: "Publications", href: "/#research" },
     ],
@@ -283,8 +288,9 @@ export const footerColumns: { title: string; links: Link[] }[] = [
   {
     title: "Students",
     links: [
-      { label: "Notices", href: "/#news" },
-      { label: "News and events", href: "/#news" },
+      { label: "Notices", href: updateLinks.notices },
+      { label: "News", href: updateLinks.news },
+      { label: "Events", href: updateLinks.events },
       { label: "Clubs", href: "/#life" },
       { label: "Student Portal", href: links.portal },
       { label: "LMS", href: "http://119.148.8.225:8071/moodle/" },

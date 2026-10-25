@@ -1,9 +1,10 @@
 import { AdmissionCta } from "@/components/shared/admission-cta"
+import { Directory } from "@/components/shared/directory"
 import { JsonLd } from "@/components/shared/json-ld"
 import type { Crumb } from "@/components/shared/page-breadcrumbs"
 import { PanelHero } from "@/components/shared/panel-hero"
 import { peopleLinks } from "@/config/site"
-import { FacultyDirectory } from "@/features/people/components/faculty-directory"
+import { FacultyCard, personGrid } from "@/features/people/components/person-card"
 import { facultyPage, facultyProfileUrl } from "@/features/people/data/faculty"
 import { absoluteUrl, breadcrumbJsonLd, pageJsonLd, peopleJsonLd } from "@/lib/seo/json-ld"
 import { buildMetadata } from "@/lib/seo/metadata"
@@ -44,7 +45,22 @@ export default function FacultyPage() {
         ]}
       />
       <PanelHero titleId="faculty-title" crumbs={crumbs} {...intro} />
-      <FacultyDirectory groups={groups} members={members} />
+      <Directory
+        copy={{
+          filter: { label: "Role", all: "All roles", ariaLabel: "Filter faculty by role" },
+          search: { label: "Search faculty by name", placeholder: "Search by name or field" },
+          noun: "faculty members",
+          empty: { hint: "Try another name or field, or clear the search.", reset: "Show all faculty" },
+        }}
+        options={groups.map((group) => ({ value: group.key, label: group.label }))}
+        items={members.map((member) => ({
+          key: String(member.id),
+          group: member.group,
+          text: `${member.name} ${member.role} ${member.tag}`,
+          card: <FacultyCard member={member} layout="grid" />,
+        }))}
+        gridClassName={personGrid}
+      />
 
       <AdmissionCta className="mt-16 sm:mt-24" copy={cta} />
     </>

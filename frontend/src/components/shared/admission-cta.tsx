@@ -10,12 +10,16 @@ type AdmissionCtaProps = {
   copy?: { title: string; subtitle: string }
   /** Replace the first action ("Apply now"), e.g. with a program's own link. */
   primary?: { label: string; href: string }
+  /** Replace all the actions (the first is the main button), e.g. on the Staff and Alumni pages. */
+  actions?: { label: string; href: string }[]
 }
 
-/** Dark admission band shown at the bottom of the home and program pages. */
-export function AdmissionCta({ className, copy = admissionCta, primary }: AdmissionCtaProps) {
+/** Dark admission band shown at the bottom of the home, program and People pages. */
+export function AdmissionCta({ className, copy = admissionCta, primary, actions: own }: AdmissionCtaProps) {
   const [first, ...rest] = admissionCta.actions
-  const actions = [primary ? { ...first, ...primary } : first, ...rest]
+  const actions = own
+    ? own.map((action, i) => ({ ...action, variant: i === 0 ? first.variant : rest[0].variant }))
+    : [primary ? { ...first, ...primary } : first, ...rest]
 
   return (
     <section aria-labelledby="admission-cta-heading" className={cn("bg-panel py-12 text-white", className)}>

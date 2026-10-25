@@ -6,7 +6,7 @@ import { MoreLink } from "@/components/shared/more-link"
 import type { Crumb } from "@/components/shared/page-breadcrumbs"
 import { Section, SectionHeader } from "@/components/shared/section"
 import { peopleLinks } from "@/config/site"
-import { FacultyCard } from "@/features/people/components/faculty-card"
+import { FacultyCard, personGrid } from "@/features/people/components/person-card"
 import { ProfileHero } from "@/features/people/components/profile-hero"
 import {
   ContactGrid,
@@ -24,6 +24,7 @@ import { facultyProfilePage, getFacultyProfile } from "@/features/people/data/fa
 import type { FacultyProfile } from "@/features/people/types"
 import { absoluteUrl, breadcrumbJsonLd, profileJsonLd } from "@/lib/seo/json-ld"
 import { buildMetadata } from "@/lib/seo/metadata"
+import { cn } from "@/lib/utils"
 
 export const ensureStatic = "navigation"
 
@@ -188,7 +189,7 @@ export default async function FacultyProfilePage({ params }: PageProps<"/faculty
           subtitle={more.subtitle}
           actions={<MoreLink href={peopleLinks.faculty}>{more.link}</MoreLink>}
         />
-        <ul className="grid grid-cols-2 gap-x-3.5 gap-y-6 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 xl:grid-cols-4">
+        <ul className={cn("grid", personGrid)}>
           {moreFaculty(profile).map((member) => (
             <li key={member.id} className="min-w-0">
               <FacultyCard member={member} layout="grid" />
