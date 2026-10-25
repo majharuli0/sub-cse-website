@@ -273,6 +273,21 @@
     );
   }
 
+  /* People pages' hero (components/shared/panel-hero.tsx): dot grid, an accent glow top right
+     and a highlight glow at the bottom over a deep-to-light panel gradient. */
+  .panel-hero {
+    background:
+      radial-gradient(color-mix(in oklab, white 9%, transparent) 1.2px, transparent 1.3px) 0 0 / 22px 22px,
+      radial-gradient(55% 95% at 90% 10%, color-mix(in oklab, var(--brand) 60%, transparent), transparent 70%),
+      radial-gradient(45% 80% at 72% 120%, color-mix(in oklab, var(--highlight) 22%, transparent), transparent 70%),
+      linear-gradient(
+        110deg,
+        var(--panel-deep) 0%,
+        var(--panel) 58%,
+        color-mix(in oklab, var(--panel) 88%, white) 100%
+      );
+  }
+
   /* Image placeholder used where the design has no photo yet. */
   .dot-placeholder {
     background:

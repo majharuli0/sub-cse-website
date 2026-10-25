@@ -28,8 +28,6 @@ export type GalleryItem = ImageRef & {
   height: number
 }
 
-export type FacultyMember = { id: number; name: string; initials: string; role: string; tag: string }
-
 export type Alumnus = {
   name: string
   initials: string
