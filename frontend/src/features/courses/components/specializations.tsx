@@ -2,7 +2,18 @@
 
 import { useRef, useState } from "react"
 import { useLenis } from "lenis/react"
-import { Brain, ChartColumn, Code, Cpu, Gamepad2, Glasses, Network, ShieldCheck, type LucideIcon } from "lucide-react"
+import {
+  Brain,
+  BriefcaseBusiness,
+  ChartColumn,
+  Code,
+  Cpu,
+  Gamepad2,
+  Glasses,
+  Network,
+  ShieldCheck,
+  type LucideIcon,
+} from "lucide-react"
 import { AnimatePresence, m } from "motion/react"
 import { Tabs } from "radix-ui"
 
@@ -10,6 +21,7 @@ import { Reveal } from "@/components/shared/reveal"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { toneStyle } from "@/features/courses/tones"
 import type { Course, Specialization, SpecializationIcon } from "@/features/courses/types"
+import { cn } from "@/lib/utils"
 
 const icons: Record<SpecializationIcon, LucideIcon> = {
   ml: Brain,
@@ -20,22 +32,39 @@ const icons: Record<SpecializationIcon, LucideIcon> = {
   iot: Cpu,
   games: Gamepad2,
   vr: Glasses,
+  business: BriefcaseBusiness,
 }
 
-type SpecializationsProps = { specializations: Course["specializations"] }
+type AreasProps = { areas: Specialization[]; note?: string }
 
 /**
- * Specialization areas and their electives: an accordion (one area open at a time)
- * on phones and tablets, a tab list with a detail panel from `lg`.
+ * The electives: specialization areas, or a plain list of options. Several areas show as
+ * an accordion (one open at a time) on phones and tablets and a tab list with a detail
+ * panel from `lg`; a single area shows just its panel.
  */
-export function Specializations({ specializations }: SpecializationsProps) {
+export function Specializations({ electives }: { electives: NonNullable<Course["electives"]> }) {
+  if (electives.options) return <OptionCards options={electives.options} />
+
+  const { areas, note } = electives
+  if (areas.length === 1)
+    return (
+      <Reveal>
+        <div
+          style={toneStyle(areas[0].tone)}
+          className="overflow-hidden rounded-[14px] border border-t-4 border-line border-t-(--tone) bg-card"
+        >
+          <AreaPanel area={areas[0]} note={note} wide />
+        </div>
+      </Reveal>
+    )
+
   return (
     <>
       <div className="lg:hidden">
-        <AreaAccordion {...specializations} />
+        <AreaAccordion areas={areas} note={note} />
       </div>
       <div className="hidden lg:block">
-        <AreaTabs {...specializations} />
+        <AreaTabs areas={areas} note={note} />
       </div>
     </>
   )
@@ -46,8 +75,24 @@ function AreaIcon({ area, className }: { area: Specialization; className?: strin
   return <Icon aria-hidden className={className} />
 }
 
+/** Options to pick one of, e.g. capstone topics. */
+function OptionCards({ options }: { options: { code: string; title: string }[] }) {
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {options.map((option, i) => (
+        <Reveal as="li" key={option.code} index={i}>
+          <div className="flex h-full flex-col gap-1.5 rounded-[10px] border border-line bg-card p-[18px]">
+            <span className="text-xs font-medium text-brand-ink">{option.code}</span>
+            <span className="text-[17px] leading-[1.4] font-semibold text-heading">{option.title}</span>
+          </div>
+        </Reveal>
+      ))}
+    </ul>
+  )
+}
+
 /** Narrow screens: one area open at a time, like an FAQ. */
-function AreaAccordion({ areas, startNote }: Course["specializations"]) {
+function AreaAccordion({ areas, note }: AreasProps) {
   const lenis = useLenis()
   const items = useRef(new Map<string, HTMLElement>())
 
@@ -73,7 +118,7 @@ function AreaAccordion({ areas, startNote }: Course["specializations"]) {
               if (el) items.current.set(area.key, el)
             }}
             style={toneStyle(area.tone)}
-            className="scroll-mt-[calc(var(--header-h)+64px)] overflow-hidden rounded-xl border border-line bg-card transition-[border-color,box-shadow] duration-300 data-[state=open]:border-(color:--tone)/30 data-[state=open]:shadow-[inset_3px_0_0_var(--tone)]"
+            className="scroll-mt-[calc(var(--header-h)+64px)] overflow-hidden rounded-xl border border-line bg-card transition-[border-color] duration-300 data-[state=open]:border-(color:--tone)/30"
           >
             <AccordionTrigger className="items-center gap-3 rounded-none px-3.5 py-3 hover:no-underline focus-visible:ring-inset [&>svg]:size-5 [&>svg]:text-muted-foreground">
               <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-(color:--tone)/12 text-(--tone)">
@@ -88,7 +133,7 @@ function AreaAccordion({ areas, startNote }: Course["specializations"]) {
             </AccordionTrigger>
             <AccordionContent className="px-3.5 pb-1">
               <div className="text-[15px] text-ink-2">{area.description}</div>
-              <div className="mt-1.5 text-[13px] text-subtle">{startNote}</div>
+              {note && <div className="mt-1.5 text-[13px] text-subtle">{note}</div>}
               <ul className="mt-2.5 border-t border-line-soft sm:grid sm:grid-cols-2 sm:gap-x-6">
                 {area.courses.map((course) => (
                   <li key={course.code} className="flex flex-col border-b border-line-soft py-2.5 last:border-b-0">
@@ -106,7 +151,7 @@ function AreaAccordion({ areas, startNote }: Course["specializations"]) {
 }
 
 /** `lg` and up: area list on the left, the chosen area's electives on the right. */
-function AreaTabs({ areas, startNote }: Course["specializations"]) {
+function AreaTabs({ areas, note }: AreasProps) {
   const [value, setValue] = useState(areas[0].key)
   const area = areas.find((a) => a.key === value) ?? areas[0]
 
@@ -127,7 +172,7 @@ function AreaTabs({ areas, startNote }: Course["specializations"]) {
               key={a.key}
               value={a.key}
               style={toneStyle(a.tone)}
-              className="relative flex min-h-12 w-full items-center gap-3 rounded-lg border border-transparent py-2 pr-3 pl-2 text-left text-[15px] font-medium text-foreground transition-colors hover:bg-surface data-[state=active]:border-(color:--tone)/25 data-[state=active]:bg-(color:--tone)/8 data-[state=active]:shadow-[inset_3px_0_0_var(--tone)]"
+              className="relative flex min-h-12 w-full items-center gap-3 rounded-lg border border-transparent py-2 pr-3 pl-2 text-left text-[15px] font-medium text-foreground transition-colors hover:bg-surface data-[state=active]:border-(color:--tone)/25 data-[state=active]:bg-(color:--tone)/8"
             >
               <span className="grid size-9 shrink-0 place-items-center rounded-[9px] bg-(color:--tone)/12 text-(--tone)">
                 <AreaIcon area={a} className="size-5" />
@@ -157,34 +202,48 @@ function AreaTabs({ areas, startNote }: Course["specializations"]) {
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.22, ease: "easeOut" }}
             >
-              <div className="flex items-center gap-4 bg-linear-to-r from-(color:--tone)/8 to-transparent px-6 py-[22px]">
-                <span className="grid size-[52px] shrink-0 place-items-center rounded-xl bg-(--tone) text-background">
-                  <AreaIcon area={area} className="size-7" />
-                </span>
-                <div>
-                  <h3 className="text-[22px] leading-tight font-semibold text-heading">{area.name}</h3>
-                  <p className="mt-1 text-[15px] text-ink-2">{area.description}</p>
-                </div>
-              </div>
-              <p className="flex flex-wrap justify-between gap-3 border-t border-line-soft px-6 pt-3.5 pb-2.5 text-[13px] font-semibold text-muted-foreground">
-                <span>{area.courses.length} courses in this area</span>
-                <span className="font-medium text-subtle">{startNote}</span>
-              </p>
-              <ul className="grid grid-cols-2 gap-3 px-6 pb-6">
-                {area.courses.map((course) => (
-                  <li
-                    key={course.code}
-                    className="flex flex-col gap-0.5 rounded-lg border border-line bg-card px-4 py-3.5 transition-[border-color,translate] duration-200 hover:-translate-y-0.5 hover:border-line-strong"
-                  >
-                    <span className="text-xs font-medium text-(--tone)">{course.code}</span>
-                    <span className="text-[15px] leading-[1.4] font-medium text-foreground">{course.title}</span>
-                  </li>
-                ))}
-              </ul>
+              <AreaPanel area={area} note={note} />
             </m.div>
           </AnimatePresence>
         </Tabs.Content>
       </Reveal>
     </Tabs.Root>
+  )
+}
+
+/** One area's header and electives. Expects `--tone` to be set by a parent. `wide`: the panel spans the page. */
+function AreaPanel({ area, note, wide }: { area: Specialization; note?: string; wide?: boolean }) {
+  return (
+    <>
+      <div className="flex items-center gap-4 bg-linear-to-r from-(color:--tone)/8 to-transparent p-[18px] sm:px-6 sm:py-[22px]">
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-(--tone) text-background sm:size-[52px]">
+          <AreaIcon area={area} className="size-6 sm:size-7" />
+        </span>
+        <div>
+          <h3 className="text-[19px] leading-tight font-semibold text-heading sm:text-[22px]">{area.name}</h3>
+          <p className="mt-1 text-[15px] text-ink-2">{area.description}</p>
+        </div>
+      </div>
+      <p className="flex flex-wrap justify-between gap-3 border-t border-line-soft px-[18px] pt-3 pb-2 text-[13px] font-semibold text-muted-foreground sm:px-6 sm:pt-3.5 sm:pb-2.5">
+        <span>{area.courses.length} courses in this area</span>
+        {note && <span className="font-medium text-subtle">{note}</span>}
+      </p>
+      <ul
+        className={cn(
+          "grid gap-3 px-[18px] pb-[18px] sm:px-6 sm:pb-6",
+          wide ? "sm:grid-cols-2 xl:grid-cols-3" : "grid-cols-2"
+        )}
+      >
+        {area.courses.map((course) => (
+          <li
+            key={course.code}
+            className="flex flex-col gap-0.5 rounded-lg border border-line bg-card px-4 py-3.5 transition-[border-color,translate] duration-200 hover:-translate-y-0.5 hover:border-line-strong"
+          >
+            <span className="text-xs font-medium text-(--tone)">{course.code}</span>
+            <span className="text-[15px] leading-[1.4] font-medium text-foreground">{course.title}</span>
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }

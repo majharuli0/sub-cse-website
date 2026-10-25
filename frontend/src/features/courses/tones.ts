@@ -30,3 +30,7 @@ export const courseTypes: Record<CourseType, { label: string; tone: Tone }> = {
 }
 
 export const sumCredits = (list: CurriculumCourse[]) => list.reduce((total, course) => total + course.credits, 0)
+
+/** "3 credits", "1 credit", "2 hours", "45 marks". 0 credits reads "Non credit". */
+export const formatAmount = (amount: number, unit: string) =>
+  amount === 0 && unit === "credits" ? "Non credit" : `${amount} ${amount === 1 ? unit.replace(/s$/, "") : unit}`

@@ -4,20 +4,31 @@ import { Button } from "@/components/ui/button"
 import { admissionCta } from "@/config/site"
 import { cn } from "@/lib/utils"
 
+type AdmissionCtaProps = {
+  className?: string
+  /** Replace the title and subtitle, e.g. for a short course. */
+  copy?: { title: string; subtitle: string }
+  /** Replace the first action ("Apply now"), e.g. with a program's own link. */
+  primary?: { label: string; href: string }
+}
+
 /** Dark admission band shown at the bottom of the home and program pages. */
-export function AdmissionCta({ className }: { className?: string }) {
+export function AdmissionCta({ className, copy = admissionCta, primary }: AdmissionCtaProps) {
+  const [first, ...rest] = admissionCta.actions
+  const actions = [primary ? { ...first, ...primary } : first, ...rest]
+
   return (
     <section aria-labelledby="admission-cta-heading" className={cn("bg-panel py-12 text-white", className)}>
       <Container>
         <Reveal className="flex flex-wrap items-center justify-between gap-6">
           <div>
             <h2 id="admission-cta-heading" className="text-[28px] leading-tight font-bold sm:text-[32px]">
-              {admissionCta.title}
+              {copy.title}
             </h2>
-            <p className="mt-1 opacity-80">{admissionCta.subtitle}</p>
+            <p className="mt-1 opacity-80">{copy.subtitle}</p>
           </div>
           <div className="flex flex-wrap gap-2.5">
-            {admissionCta.actions.map((action) => (
+            {actions.map((action) => (
               <Button key={action.label} asChild variant={action.variant} size="brand">
                 <a href={action.href}>{action.label}</a>
               </Button>

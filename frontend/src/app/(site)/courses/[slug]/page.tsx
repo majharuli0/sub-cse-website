@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import { notFound } from "next/navigation"
 
 import { AdmissionCta } from "@/components/shared/admission-cta"
@@ -10,19 +11,48 @@ import { CourseMap } from "@/features/courses/components/course-map"
 import { CourseOverview } from "@/features/courses/components/course-overview"
 import { CourseSection } from "@/features/courses/components/course-section"
 import { CreditSplit } from "@/features/courses/components/credit-split"
+import { OtherPrograms } from "@/features/courses/components/other-programs"
 import { SectionNav } from "@/features/courses/components/section-nav"
 import { Specializations } from "@/features/courses/components/specializations"
 import { courses, getCourse } from "@/features/courses/data"
+import type { Course, CourseSectionId } from "@/features/courses/types"
 import { breadcrumbJsonLd, programJsonLd } from "@/lib/seo/json-ld"
 import { buildMetadata } from "@/lib/seo/metadata"
+import { cn } from "@/lib/utils"
 
-const sections = [
-  { id: "overview", label: "Overview" },
-  { id: "curriculum", label: "Curriculum" },
-  { id: "courses", label: "Courses" },
-  { id: "electives", label: "Electives" },
-  { id: "requirements", label: "Admission" },
-]
+const defaultLabels: Record<CourseSectionId, string> = {
+  overview: "Overview",
+  curriculum: "Curriculum",
+  courses: "Courses",
+  electives: "Electives",
+  requirements: "Admission",
+}
+
+/** The page's sections in order. A section, and its section nav link, only appears when the program has its data. */
+function pageSections(course: Course) {
+  const { overview, credits, curriculum, courseMap, electives, admission } = course
+  const content: Record<CourseSectionId, React.ReactNode> = {
+    overview: overview && <CourseOverview id="overview" overview={overview} />,
+    curriculum: credits && <CreditSplit id="curriculum" credits={credits} />,
+    courses: (curriculum || courseMap) && (
+      <CourseSection id="courses">
+        {curriculum && <CourseJourney curriculum={curriculum} />}
+        {courseMap && <CourseMap title={course.shortTitle} map={courseMap} className={cn(curriculum && "mt-12")} />}
+      </CourseSection>
+    ),
+    electives: electives && (
+      <CourseSection id="electives">
+        <SectionHeader title={electives.title} subtitle={electives.subtitle} />
+        <Specializations electives={electives} />
+      </CourseSection>
+    ),
+    requirements: admission && <CourseAdmission id="requirements" admission={admission} />,
+  }
+
+  return (Object.keys(defaultLabels) as CourseSectionId[])
+    .filter((id) => content[id])
+    .map((id) => ({ id, label: course.sectionLabels?.[id] ?? defaultLabels[id], content: content[id] }))
+}
 
 export function generateStaticParams() {
   return courses.map((course) => ({ slug: course.slug }))
@@ -43,26 +73,22 @@ export async function generateMetadata({ params }: PageProps<"/courses/[slug]">)
 export default async function CourseDetailsPage({ params }: PageProps<"/courses/[slug]">) {
   const course = getCourse((await params).slug)
   if (!course) notFound()
+  const sections = pageSections(course)
 
   return (
     <>
       <JsonLd data={[programJsonLd(course), breadcrumbJsonLd(courseBreadcrumbs(course))]} />
       <CourseHero course={course} />
-      <SectionNav sections={sections} applyUrl={course.applyUrl} />
+      {sections.length > 0 && (
+        <SectionNav sections={sections.map(({ id, label }) => ({ id, label }))} apply={course.apply} />
+      )}
 
-      <CourseOverview id="overview" overview={course.overview} />
-      <CreditSplit id="curriculum" credits={course.credits} />
-      <CourseSection id="courses">
-        <CourseJourney years={course.years} />
-        <CourseMap title={course.shortTitle} map={course.courseMap} />
-      </CourseSection>
-      <CourseSection id="electives">
-        <SectionHeader title="Choose your specialization" subtitle={course.specializations.subtitle} />
-        <Specializations specializations={course.specializations} />
-      </CourseSection>
-      <CourseAdmission id="requirements" admission={course.admission} />
+      {sections.map((section) => (
+        <Fragment key={section.id}>{section.content}</Fragment>
+      ))}
+      <OtherPrograms id="more" slug={course.slug} />
 
-      <AdmissionCta className="mt-16 sm:mt-24" />
+      <AdmissionCta className="mt-16 sm:mt-24" copy={course.cta} primary={course.apply} />
     </>
   )
 }

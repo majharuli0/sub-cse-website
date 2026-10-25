@@ -9,16 +9,22 @@ import { Dialog } from "radix-ui"
 import { Reveal } from "@/components/shared/reveal"
 import { Button } from "@/components/ui/button"
 import type { Course } from "@/features/courses/types"
+import { cn } from "@/lib/utils"
 
-type CourseMapProps = { title: string; map: Course["courseMap"] }
+type CourseMapProps = { title: string; map: NonNullable<Course["courseMap"]>; className?: string }
 
 /** Preview card for the course map; opens the full-size map in a scrollable lightbox. */
-export function CourseMap({ title, map }: CourseMapProps) {
+export function CourseMap({ title, map, className }: CourseMapProps) {
   const [open, setOpen] = useState(false)
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Reveal className="mt-12 grid items-center gap-[18px] rounded-[14px] border border-line bg-surface-2 p-3.5 sm:p-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-8">
+      <Reveal
+        className={cn(
+          "grid items-center gap-[18px] rounded-[14px] border border-line bg-surface-2 p-3.5 sm:p-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-8",
+          className
+        )}
+      >
         <div style={{ aspectRatio: `${map.image.width} / ${map.image.height}` }}>
           <Reveal variant="image" className="h-full overflow-hidden rounded-lg border border-line bg-white">
             <Dialog.Trigger className="group absolute inset-0 cursor-zoom-in" aria-label="Open the full course map">
