@@ -3,6 +3,9 @@ import { Eyebrow } from "@/components/shared/eyebrow"
 import { Reveal } from "@/components/shared/reveal"
 import { cn } from "@/lib/utils"
 
+/** Style of a section's <h2>. */
+export const sectionTitle = "text-[29px] leading-[1.15] font-semibold tracking-[-0.015em] text-heading sm:text-[34px]"
+
 /** Standard page section: consistent top spacing + page container. */
 export function Section({ className, children, ...props }: React.ComponentProps<"section">) {
   return (
@@ -49,9 +52,7 @@ export function SectionHeader({
     >
       <div className={cn(align === "center" && "w-full")}>
         {eyebrow && <Eyebrow className="mb-3">{eyebrow}</Eyebrow>}
-        <h2 className="text-[29px] leading-[1.15] font-semibold tracking-[-0.015em] text-heading sm:text-[34px]">
-          {title}
-        </h2>
+        <h2 className={sectionTitle}>{title}</h2>
         {subtitle && <p className="mt-2 max-w-[620px] text-muted-foreground">{subtitle}</p>}
       </div>
       {actions && <div className={cn("flex flex-wrap items-center gap-3 sm:gap-5", actionsClassName)}>{actions}</div>}

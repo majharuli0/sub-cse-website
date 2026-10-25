@@ -1,5 +1,6 @@
 import { course } from "@/features/courses/data/shared"
 import type { Course } from "@/features/courses/types"
+import { contact } from "@/config/site"
 
 export const certificateDataAnalysis: Course = {
   slug: "certificate-in-data-analysis",
@@ -13,7 +14,7 @@ export const certificateDataAnalysis: Course = {
     label: "Register now",
     href: "https://sub.ac.bd/program/Professional%20Certification%20Course/professional-certification-course",
   },
-  secondaryAction: { label: "Ask on WhatsApp", href: "https://wa.me/8801766662992" },
+  secondaryAction: { label: "Ask on WhatsApp", href: contact.whatsapp.href },
   facts: [
     { label: "Duration", value: "4 months" },
     { label: "2 hours each", value: "15 classes" },
@@ -137,7 +138,7 @@ export const certificateDataAnalysis: Course = {
       body: "Pay the fee, then fill in the registration form. Your ID number is confirmed within 24 hours.",
       links: [
         { label: "01766-663563", href: "tel:01766663563" },
-        { label: "WhatsApp 01766662992", href: "https://wa.me/8801766662992" },
+        { label: `WhatsApp ${contact.whatsapp.number}`, href: contact.whatsapp.href },
       ],
     },
   },

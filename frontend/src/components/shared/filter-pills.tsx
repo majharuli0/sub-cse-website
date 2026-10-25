@@ -21,7 +21,7 @@ export function FilterPills<T extends string>({ options, value, onChange, label,
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "h-[42px] rounded-sm border px-3.5 text-[15px] font-medium transition-colors sm:h-[46px] sm:px-[18px]",
+              "h-[42px] max-w-full truncate rounded-sm border px-3.5 text-[15px] font-medium transition-colors sm:h-[46px] sm:px-[18px]",
               active
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-line bg-surface text-foreground hover:border-line-strong"

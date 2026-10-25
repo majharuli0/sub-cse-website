@@ -1,7 +1,7 @@
 import { Award, BookOpen, ChartColumn, Monitor, PencilRuler, Sparkles, Users, type LucideIcon } from "lucide-react"
 
 import { Reveal } from "@/components/shared/reveal"
-import { AnchorSection } from "@/components/shared/section"
+import { AnchorSection, sectionTitle } from "@/components/shared/section"
 import type { Course, HighlightIcon } from "@/features/courses/types"
 import { cn } from "@/lib/utils"
 
@@ -22,10 +22,7 @@ export function CourseOverview({ id, overview }: { id: string; overview: NonNull
     <AnchorSection id={id} aria-labelledby={`${id}-heading`}>
       <div className={cn("grid items-start gap-7 lg:gap-14", highlights?.length && "lg:grid-cols-2")}>
         <Reveal className={cn(!highlights?.length && "max-w-[760px]")}>
-          <h2
-            id={`${id}-heading`}
-            className="text-[29px] leading-[1.15] font-semibold tracking-[-0.015em] text-heading sm:text-[34px]"
-          >
+          <h2 id={`${id}-heading`} className={sectionTitle}>
             {overview.title ?? "Program overview"}
           </h2>
           <p className="mt-3.5 text-[17px] leading-[1.7] text-ink-2">{overview.body}</p>

@@ -39,16 +39,17 @@ export type HighlightIcon = "lab" | "specialize" | "project"
 
 export type ContactIcon = "mail" | "phone" | "pin" | "clock"
 
+/** Sections below the hero are optional: a missing one is left out of the page and its section nav. */
 export type AboutPage = {
   intro: PageIntro
   /** Button in the section nav. */
   apply: PageLink
-  overview: Feature & { highlights: { icon: HighlightIcon; title: string; description: string }[] }
-  mission: {
+  overview?: Feature & { highlights: { icon: HighlightIcon; title: string; description: string }[] }
+  mission?: {
     vision: { label: string; before: string; highlight: string; after: string; note: string }
     mission: { label: string; items: string[] }
   }
-  chairman: {
+  chairman?: {
     eyebrow: string
     photo: Media
     quote: string
@@ -56,13 +57,13 @@ export type AboutPage = {
     name: string
     role: string
   }
-  history: {
+  history?: {
     title: string
     subtitle: string
     milestones: { year: string; title: string; body: string; media?: Media }[]
     note?: string
   }
-  contact: {
+  contact?: {
     title: string
     subtitle: string
     rows: { icon: ContactIcon; label: string; lines: TextLine[] }[]
@@ -73,20 +74,21 @@ export type AboutPage = {
 
 // ── /facilities ─────────────────────────────────────────────────────────────
 
+/** Sections below the hero are optional, as on AboutPage. */
 export type FacilitiesPage = {
   intro: PageIntro
   apply: PageLink
-  labs: Feature & { labs: string[]; photos: Media[] }
-  classrooms: Feature & { features: string[] }
-  library: Feature & {
+  labs?: Feature & { labs: string[]; photos: Media[] }
+  classrooms?: Feature & { features: string[] }
+  library?: Feature & {
     stats: { value: string; label: string }[]
     hours: { days: string; time: string }[]
     link: PageLink
   }
-  transport: Feature & { routes: string[]; note: { text: string; link: PageLink }; link: PageLink }
-  accommodation: Feature & { features: string[]; note: { text: string; link: PageLink } }
-  campus: { eyebrow: string; title: string; spaces: { title: string; description: string; media: Media }[] }
-  comingSoon: {
+  transport?: Feature & { routes: string[]; note: { text: string; link: PageLink }; link: PageLink }
+  accommodation?: Feature & { features: string[]; note: { text: string; link: PageLink } }
+  campus?: { eyebrow: string; title: string; spaces: { title: string; description: string; media: Media }[] }
+  comingSoon?: {
     eyebrow: string
     title: string
     subtitle: string
@@ -99,6 +101,7 @@ export type FacilitiesPage = {
 
 // ── /gallery ────────────────────────────────────────────────────────────────
 
+/** `cover` defaults to the album's first photo. */
 export type GalleryAlbum = { name: string; cover?: ImageRef }
 
 export type GalleryPage = {

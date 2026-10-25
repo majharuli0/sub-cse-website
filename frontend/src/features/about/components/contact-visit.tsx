@@ -10,7 +10,7 @@ import type { AboutPage, ContactIcon } from "@/features/about/types"
 const icons: Record<ContactIcon, LucideIcon> = { mail: Mail, phone: Phone, pin: MapPin, clock: Clock }
 
 /** Contact details and directions beside a map (or campus photo). */
-export function ContactVisit({ id, contact }: { id: string; contact: AboutPage["contact"] }) {
+export function ContactVisit({ id, contact }: { id: string; contact: NonNullable<AboutPage["contact"]> }) {
   return (
     <AnchorSection id={id}>
       <SectionHeader title={contact.title} subtitle={contact.subtitle} />
@@ -23,7 +23,7 @@ export function ContactVisit({ id, contact }: { id: string; contact: AboutPage["
               return (
                 <div key={row.label} className="flex items-start gap-3.5 border-b border-line-soft py-3">
                   <Icon aria-hidden className="mt-[3px] size-5 shrink-0 text-heading" />
-                  <div className="flex flex-col text-[15px]">
+                  <div className="flex min-w-0 flex-col text-[15px] [overflow-wrap:anywhere]">
                     <b className="font-semibold text-heading">{row.label}</b>
                     {row.lines.map((line) =>
                       line.href ? (

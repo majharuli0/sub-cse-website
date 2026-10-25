@@ -2,21 +2,24 @@ import { AdmissionCta } from "@/components/shared/admission-cta"
 import { JsonLd } from "@/components/shared/json-ld"
 import { PageHero, type Crumb } from "@/components/shared/page-hero"
 import { Section } from "@/components/shared/section"
+import { aboutLinks } from "@/config/site"
 import { GalleryAlbums } from "@/features/about/components/gallery-albums"
 import { GalleryFilterProvider } from "@/features/about/components/gallery-filter"
 import { GalleryGrid } from "@/features/about/components/gallery-grid"
 import { galleryPage } from "@/features/about/data/gallery"
+import { buildAlbums } from "@/features/about/gallery"
 import { galleryItems } from "@/features/home/data/gallery"
 import { breadcrumbJsonLd, pageJsonLd } from "@/lib/seo/json-ld"
 import { buildMetadata } from "@/lib/seo/metadata"
 
 export const ensureStatic = "navigation"
 
-const path = "/gallery"
+const path = aboutLinks.gallery
 const { intro } = galleryPage
+const albums = buildAlbums(galleryPage, galleryItems)
 const crumbs: Crumb[] = [
   { name: "Home", path: "/" },
-  { name: "About", path: "/about" },
+  { name: "About", path: aboutLinks.about },
   { name: "Gallery", path },
 ]
 
@@ -44,10 +47,10 @@ export default function GalleryPage() {
       />
       <GalleryFilterProvider>
         <PageHero titleId="gallery-title" crumbs={crumbs} className="pb-10" {...intro}>
-          <GalleryAlbums albums={galleryPage.albums} />
+          <GalleryAlbums albums={albums} />
         </PageHero>
         <Section id="gallery">
-          <GalleryGrid albums={galleryPage.albums} placeholders={galleryPage.placeholders} note={galleryPage.note} />
+          <GalleryGrid albums={albums} note={galleryPage.note} />
         </Section>
       </GalleryFilterProvider>
 

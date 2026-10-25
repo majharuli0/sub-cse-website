@@ -1,6 +1,7 @@
 import { Globe, Lightbulb, Sparkles } from "lucide-react"
 
 import type { MissionPillar, ResearchCard } from "@/features/home/types"
+import { aboutLinks } from "@/config/site"
 
 export const glanceStats = [
   { value: "800+", label: "Current students", tone: "warm" },
@@ -41,7 +42,7 @@ export const vision = {
   before: "To play a leading role in higher education by producing ",
   highlight: "intelligent, skilled global citizens",
   after: " with an agile mindset and cutting edge knowledge.",
-  link: { label: "Read the full vision and mission", href: "/about#mission" },
+  link: { label: "Read the full vision and mission", href: `${aboutLinks.about}#mission` },
 }
 
 export const missionPillars: MissionPillar[] = [
@@ -67,9 +68,9 @@ export const aboutCse = {
   title: "More about CSE",
   body: "One of the major academic units of State University of Bangladesh. Classes focus on hands-on training, with labs for machine learning, data analytics, big data and cloud computing.",
   links: [
-    { label: "Mission and vision", href: "/about#mission" },
-    { label: "Chairman's message", href: "/about#chairman" },
-    { label: "History", href: "/about#history" },
-    { label: "Facilities", href: "/facilities" },
+    { label: "Mission and vision", href: `${aboutLinks.about}#mission` },
+    { label: "Chairman's message", href: `${aboutLinks.about}#chairman` },
+    { label: "History", href: `${aboutLinks.about}#history` },
+    { label: "Facilities", href: aboutLinks.facilities },
   ],
 }

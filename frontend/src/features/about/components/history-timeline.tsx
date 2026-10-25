@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
  * Milestones on a vertical line. Year | dot | text | photo from `lg`; the photo drops
  * under the text below that, and on phones the year moves above the text too.
  */
-export function HistoryTimeline({ id, history }: { id: string; history: AboutPage["history"] }) {
+export function HistoryTimeline({ id, history }: { id: string; history: NonNullable<AboutPage["history"]> }) {
   return (
     <AnchorSection id={id}>
       <SectionHeader title={history.title} subtitle={history.subtitle} />

@@ -132,7 +132,7 @@ export const aboutPage: AboutPage = {
       {
         icon: "phone",
         label: "Admission hotline",
-        lines: [{ text: "16665", href: links.hotline }, { text: "WhatsApp: 01766662992" }],
+        lines: [{ text: "16665", href: links.hotline }, { text: `WhatsApp: ${contact.whatsapp.number}` }],
       },
       {
         icon: "pin",

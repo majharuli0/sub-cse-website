@@ -78,23 +78,40 @@ export const programLinks = {
   certificate: "/courses/certificate-in-data-analysis",
 }
 
+// The About section's pages (app/(site)/about, facilities, gallery).
+export const aboutLinks = {
+  about: "/about",
+  facilities: "/facilities",
+  gallery: "/gallery",
+}
+
 export const mainNav: NavItem[] = [
   {
     label: "About",
-    href: "/about",
+    href: aboutLinks.about,
     menu: {
       title: "About CSE",
       description:
         "The Department of Computer Science and Engineering, part of the School of Science and Technology at SUB.",
-      cta: { label: "About the department", href: "/about" },
+      cta: { label: "About the department", href: aboutLinks.about },
       layout: "links",
       items: [
-        { title: "About CSE", meta: "Who we are and what we do", href: "/about", icon: Info },
-        { title: "Mission and vision", meta: "What guides the department", href: "/about#mission", icon: Target },
-        { title: "History", meta: "How the department started and grew", href: "/about#history", icon: Clock },
-        { title: "Facilities", meta: "Labs, classrooms and resources", href: "/facilities", icon: Monitor },
-        { title: "Gallery", meta: "Photos from campus life", href: "/gallery", icon: ImageIcon },
-        { title: "Contact", meta: "Office, email and phone", href: "/about#contact", icon: Phone },
+        { title: "About CSE", meta: "Who we are and what we do", href: aboutLinks.about, icon: Info },
+        {
+          title: "Mission and vision",
+          meta: "What guides the department",
+          href: `${aboutLinks.about}#mission`,
+          icon: Target,
+        },
+        {
+          title: "History",
+          meta: "How the department started and grew",
+          href: `${aboutLinks.about}#history`,
+          icon: Clock,
+        },
+        { title: "Facilities", meta: "Labs, classrooms and resources", href: aboutLinks.facilities, icon: Monitor },
+        { title: "Gallery", meta: "Photos from campus life", href: aboutLinks.gallery, icon: ImageIcon },
+        { title: "Contact", meta: "Office, email and phone", href: `${aboutLinks.about}#contact`, icon: Phone },
       ],
     },
   },
@@ -218,6 +235,7 @@ export const contact = {
   officeEmail: "cse@sub.edu.bd",
   officePhone: "09606782338 ext. 212",
   mapsUrl: "https://maps.google.com/?q=State+University+of+Bangladesh",
+  whatsapp: { number: "01766662992", href: "https://wa.me/8801766662992" },
 }
 
 export const socials = {
@@ -276,7 +294,7 @@ export const admissionCta = {
   subtitle: "Questions about admission? Talk to us directly.",
   actions: [
     { label: "Apply now", href: links.apply, variant: "white" },
-    { label: "WhatsApp", href: "https://wa.me/8801766662992", variant: "outline-light" },
+    { label: "WhatsApp", href: contact.whatsapp.href, variant: "outline-light" },
     { label: "Call 16665", href: links.hotline, variant: "outline-light" },
   ],
 } as const

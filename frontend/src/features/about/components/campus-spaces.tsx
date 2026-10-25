@@ -4,7 +4,7 @@ import { MediaFrame } from "@/features/about/components/feature-split"
 import type { FacilitiesPage } from "@/features/about/types"
 
 /** Grid of campus spaces, each a photo with a title and a line of text. */
-export function CampusSpaces({ id, campus }: { id: string; campus: FacilitiesPage["campus"] }) {
+export function CampusSpaces({ id, campus }: { id: string; campus: NonNullable<FacilitiesPage["campus"]> }) {
   return (
     <AnchorSection id={id}>
       <SectionHeader eyebrow={campus.eyebrow} title={campus.title} />

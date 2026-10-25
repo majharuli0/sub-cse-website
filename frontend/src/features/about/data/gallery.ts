@@ -8,11 +8,12 @@ export const galleryPage: GalleryPage = {
     title: "Life at CSE, in pictures",
     summary: "Moments from classes, contests, fairs and campus life.",
   },
+  // Display order. Covers default to each album's first photo.
   albums: [
-    { name: "Tech Carnival", cover: { src: "/images/hero-celebration.jpg", alt: "" } },
-    { name: "Classes and labs", cover: { src: "/images/lab.jpg", alt: "" } },
-    { name: "Innovation and projects", cover: { src: "/images/project-showcase.jpg", alt: "", position: "60% 30%" } },
-    { name: "Campus life", cover: { src: "/images/friends.jpg", alt: "" } },
+    { name: "Tech Carnival" },
+    { name: "Classes and labs" },
+    { name: "Innovation and projects" },
+    { name: "Campus life" },
     { name: "IUPC 2026" },
   ],
   placeholders: [

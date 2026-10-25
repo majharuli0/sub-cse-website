@@ -14,6 +14,7 @@ import { useImagesLoaded } from "@/hooks/useImagesLoaded"
 import { cn } from "@/lib/utils"
 import { galleryFilters, galleryItems } from "@/features/home/data/gallery"
 import type { GalleryCategory, GalleryItem } from "@/features/home/types"
+import { aboutLinks } from "@/config/site"
 
 const EASE_SWING = [0.65, 0, 0.35, 1] as const
 const EASE_OUT = [0.2, 0.65, 0.3, 1] as const
@@ -70,7 +71,7 @@ export function GalleryBrowser() {
               label="Filter photos"
               className="hidden sm:flex"
             />
-            <MoreLink href="/gallery">Full gallery</MoreLink>
+            <MoreLink href={aboutLinks.gallery}>Full gallery</MoreLink>
           </>
         }
       />
@@ -152,13 +153,24 @@ export function GalleryCell({ delay, className, children, ref }: GalleryCellProp
   )
 }
 
-function GalleryTile({ item, expanded, onOpen }: { item: GalleryItem; expanded: boolean; onOpen: () => void }) {
+type GalleryTileProps = {
+  item: GalleryItem
+  expanded: boolean
+  onOpen: () => void
+  /** Album and title over the bottom of the photo (gallery page). */
+  caption?: { tag: string; title: string }
+  radius?: number
+}
+
+/** Photo button whose card expands into the lightbox (shared layoutId with it). */
+export function GalleryTile({ item, expanded, onOpen, caption, radius = 16 }: GalleryTileProps) {
   return (
     <button
       type="button"
       onClick={onOpen}
       aria-label={`Open photo: ${item.title}`}
-      className="group relative block size-full cursor-zoom-in rounded-2xl bg-placeholder text-left"
+      className="group relative block size-full cursor-zoom-in bg-placeholder text-left"
+      style={{ borderRadius: radius }}
     >
       {/* The card itself expands into the viewer; while open, its place stays empty. */}
       {!expanded && (
@@ -166,7 +178,7 @@ function GalleryTile({ item, expanded, onOpen }: { item: GalleryItem; expanded: 
           layoutId={cardId(item)}
           transition={CARD_SPRING}
           className="absolute inset-0 overflow-hidden"
-          style={{ borderRadius: 16 }}
+          style={{ borderRadius: radius }}
         >
           <ParallaxImage strength={7}>
             <Image
@@ -174,10 +186,20 @@ function GalleryTile({ item, expanded, onOpen }: { item: GalleryItem; expanded: 
               alt=""
               fill
               sizes="(min-width: 861px) 50vw, 100vw"
-              className="object-cover"
+              className="object-cover transition-transform duration-700 ease-soft group-hover:scale-105 motion-reduce:group-hover:scale-100"
               style={{ objectPosition: item.position }}
             />
           </ParallaxImage>
+          {caption && (
+            <span className="shade-caption absolute inset-x-0 bottom-0 flex flex-col items-start gap-1.5 px-2.5 pt-7 pb-2.5 sm:px-4 sm:pt-10 sm:pb-3.5">
+              <span className="max-w-full truncate rounded-full bg-white/92 px-2.5 py-[3px] text-[11.5px] font-semibold text-[var(--brand-primary)]">
+                {caption.tag}
+              </span>
+              <span className="line-clamp-2 text-[13px] leading-[1.3] font-semibold text-white sm:text-[15px]">
+                {caption.title}
+              </span>
+            </span>
+          )}
           <span
             aria-hidden
             className="absolute top-3 right-3 hidden size-9 place-items-center rounded-full bg-white text-[var(--brand-primary)] opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 sm:grid"
@@ -364,10 +386,10 @@ export function Lightbox({ items, viewer, onStep, onClose, tagOf = (item) => ite
           <ChevronLeft className="size-5" />
         </LightboxArrow>
         <div className="flex min-w-0 flex-col items-center gap-2 text-center">
-          <span className="rounded-full bg-white/92 px-2.5 py-0.5 text-[11.5px] font-semibold text-[var(--brand-primary)]">
+          <span className="max-w-full truncate rounded-full bg-white/92 px-2.5 py-0.5 text-[11.5px] font-semibold text-[var(--brand-primary)]">
             {tagOf(item)}
           </span>
-          <p className="text-[15px]">{item.title}</p>
+          <p className="line-clamp-2 text-[15px]">{item.title}</p>
         </div>
         <LightboxArrow label="Next photo" onClick={() => step(1)} className="sm:hidden">
           <ChevronRight className="size-5" />

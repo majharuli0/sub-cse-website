@@ -8,7 +8,7 @@ import type { AboutPage, HighlightIcon } from "@/features/about/types"
 const icons: Record<HighlightIcon, LucideIcon> = { lab: Monitor, specialize: Sparkles, project: Pencil }
 
 /** "Who we are": text beside a photo, with three highlights underneath. */
-export function AboutOverview({ id, overview }: { id: string; overview: AboutPage["overview"] }) {
+export function AboutOverview({ id, overview }: { id: string; overview: NonNullable<AboutPage["overview"]> }) {
   return (
     <AnchorSection id={id} aria-labelledby={`${id}-heading`}>
       <FeatureSplit media={overview.media}>

@@ -4,6 +4,7 @@ import { Eyebrow } from "@/components/shared/eyebrow"
 import { ParallaxImage } from "@/components/shared/parallax"
 import { PhotoPlaceholder } from "@/components/shared/photo-placeholder"
 import { Reveal } from "@/components/shared/reveal"
+import { sectionTitle } from "@/components/shared/section"
 import type { Feature, Media } from "@/features/about/types"
 import { cn } from "@/lib/utils"
 
@@ -49,7 +50,6 @@ export function MediaFrame({
   )
 }
 
-export const featureTitle = "text-[29px] leading-[1.15] font-semibold tracking-[-0.015em] text-heading sm:text-[34px]"
 export const featureBody = "mt-3.5 text-[17px] leading-[1.75] text-ink-2"
 
 /** Eyebrow, heading and paragraphs of a feature. */
@@ -63,7 +63,7 @@ export function FeatureText({
   return (
     <>
       <Eyebrow className="mb-3">{feature.eyebrow}</Eyebrow>
-      <h2 id={id} className={featureTitle}>
+      <h2 id={id} className={sectionTitle}>
         {feature.title}
       </h2>
       {feature.paragraphs.map((paragraph) => (

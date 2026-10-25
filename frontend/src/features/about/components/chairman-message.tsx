@@ -5,7 +5,7 @@ import { featureBody, MediaFrame } from "@/features/about/components/feature-spl
 import type { AboutPage } from "@/features/about/types"
 import { cn } from "@/lib/utils"
 
-export function ChairmanMessage({ id, chairman }: { id: string; chairman: AboutPage["chairman"] }) {
+export function ChairmanMessage({ id, chairman }: { id: string; chairman: NonNullable<AboutPage["chairman"]> }) {
   return (
     <AnchorSection id={id} aria-labelledby={`${id}-heading`}>
       <div className="grid items-center gap-7 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-14">

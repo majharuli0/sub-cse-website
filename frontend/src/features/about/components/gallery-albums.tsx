@@ -5,16 +5,12 @@ import { Camera } from "lucide-react"
 
 import { Reveal } from "@/components/shared/reveal"
 import { useGalleryFilter } from "@/features/about/components/gallery-filter"
-import type { GalleryAlbum } from "@/features/about/types"
-import { galleryItems } from "@/features/home/data/gallery"
+import type { Album } from "@/features/about/gallery"
 
-const photoCount = (album: string) => {
-  const n = galleryItems.filter((item) => item.album === album).length
-  return n ? `${n} ${n === 1 ? "photo" : "photos"}` : "[Count] photos"
-}
+const photoCount = (n: number) => (n ? `${n} ${n === 1 ? "photo" : "photos"}` : "[Count] photos")
 
 /** Album cards under the gallery title. Picking one filters the grid; picking it again shows all. */
-export function GalleryAlbums({ albums }: { albums: GalleryAlbum[] }) {
+export function GalleryAlbums({ albums }: { albums: Album[] }) {
   const { album: current, setAlbum } = useGalleryFilter()
 
   return (
@@ -49,8 +45,10 @@ export function GalleryAlbums({ albums }: { albums: GalleryAlbum[] }) {
                   </span>
                 )}
               </span>
-              <span className="mt-2.5 text-[15px] leading-[1.3] font-semibold text-heading">{album.name}</span>
-              <span className="mt-0.5 text-[13px] text-muted-foreground">{photoCount(album.name)}</span>
+              <span className="mt-2.5 line-clamp-2 text-[15px] leading-[1.3] font-semibold text-heading">
+                {album.name}
+              </span>
+              <span className="mt-0.5 text-[13px] text-muted-foreground">{photoCount(album.photos.length)}</span>
             </button>
           </Reveal>
         )

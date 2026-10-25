@@ -5,7 +5,7 @@ import type { AboutPage } from "@/features/about/types"
 const label = "block text-[13px] font-semibold tracking-[0.06em] text-highlight uppercase"
 
 /** Dark panel: the vision on the left, the numbered mission points on the right. */
-export function VisionMission({ id, mission: content }: { id: string; mission: AboutPage["mission"] }) {
+export function VisionMission({ id, mission: content }: { id: string; mission: NonNullable<AboutPage["mission"]> }) {
   const { vision, mission } = content
 
   return (

@@ -8,7 +8,7 @@ import type { FacilitiesPage, PageLink } from "@/features/about/types"
 
 // The text-beside-photo sections of /facilities, in page order.
 
-type SectionProps<K extends keyof FacilitiesPage> = { id: string; content: FacilitiesPage[K] }
+type SectionProps<K extends keyof FacilitiesPage> = { id: string; content: NonNullable<FacilitiesPage[K]> }
 
 const list = "mt-[18px] grid gap-x-6 gap-y-2.5 sm:grid-cols-2"
 
@@ -119,7 +119,9 @@ export function TransportSection({ id, content }: SectionProps<"transport">) {
               className="flex items-center gap-2 rounded-[10px] border border-line bg-card px-2.5 py-2 text-sm text-foreground"
             >
               <b className="text-xs font-semibold text-brand-ink">{String(i + 1).padStart(2, "0")}</b>
-              {route}
+              <span className="min-w-0 truncate" title={route}>
+                {route}
+              </span>
             </li>
           ))}
         </ol>

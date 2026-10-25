@@ -59,9 +59,9 @@ export function PageHero({
             {crumbs.map((crumb, i) => (
               <Fragment key={crumb.name}>
                 {i > 0 && <BreadcrumbSeparator>/</BreadcrumbSeparator>}
-                <BreadcrumbItem>
+                <BreadcrumbItem className="min-w-0">
                   {i === crumbs.length - 1 ? (
-                    <BreadcrumbPage className="font-medium text-heading">{crumb.name}</BreadcrumbPage>
+                    <BreadcrumbPage className="truncate font-medium text-heading">{crumb.name}</BreadcrumbPage>
                   ) : crumb.path ? (
                     <BreadcrumbLink asChild className="hover:text-heading hover:underline">
                       <Link href={crumb.path}>{crumb.name}</Link>
@@ -100,12 +100,12 @@ export function PageHero({
               <Reveal index={3} className="mt-[26px] flex flex-wrap gap-2.5">
                 {actions.map((action, i) =>
                   i === 0 ? (
-                    <Button key={action.href} asChild variant="brand" size="brand" className="flex-1 sm:flex-none">
+                    <Button key={action.label} asChild variant="brand" size="brand" className="flex-1 sm:flex-none">
                       <SmartLink href={action.href}>{action.label}</SmartLink>
                     </Button>
                   ) : (
                     <Button
-                      key={action.href}
+                      key={action.label}
                       asChild
                       variant="outline"
                       size="brand"
@@ -139,14 +139,18 @@ export function PageHero({
 
         {facts && facts.length > 0 && (
           <Reveal index={2}>
-            <dl className="grid grid-cols-2 overflow-hidden rounded-xl border border-line bg-card shadow-soft sm:grid-cols-3 xl:grid-cols-5">
+            {/* 2 per row on phones (an odd last one spans the row), 3 from `sm`, all in one row from `xl`. */}
+            <dl className="grid grid-cols-2 overflow-hidden rounded-xl border border-line bg-card shadow-soft sm:grid-cols-3 xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none">
               {facts.map((fact) => (
                 <div
                   key={fact.label}
-                  className="flex flex-col justify-center gap-[3px] px-4 py-3.5 last:col-span-full sm:px-[22px] sm:py-[18px] sm:last:col-span-1 xl:border-l xl:border-line xl:first:border-l-0"
+                  className={cn(
+                    "flex flex-col justify-center gap-[3px] px-4 py-3.5 sm:px-[22px] sm:py-[18px] xl:border-l xl:border-line xl:first:border-l-0",
+                    facts.length % 2 === 1 && "last:col-span-full sm:last:col-span-1"
+                  )}
                 >
                   <dt className="text-[13px] text-muted-foreground">{fact.label}</dt>
-                  <dd className="text-[17px] font-semibold text-heading sm:text-[19px]">{fact.value}</dd>
+                  <dd className="text-[17px] font-semibold break-words text-heading sm:text-[19px]">{fact.value}</dd>
                 </div>
               ))}
             </dl>

@@ -4,7 +4,7 @@ import { MediaFrame } from "@/features/about/components/feature-split"
 import type { FacilitiesPage } from "@/features/about/types"
 
 /** Planned facilities: a photo or render beside a grid of tagged cards. */
-export function ComingSoon({ id, content }: { id: string; content: FacilitiesPage["comingSoon"] }) {
+export function ComingSoon({ id, content }: { id: string; content: NonNullable<FacilitiesPage["comingSoon"]> }) {
   return (
     <AnchorSection id={id}>
       <SectionHeader eyebrow={content.eyebrow} title={content.title} subtitle={content.subtitle} />

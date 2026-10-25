@@ -8,6 +8,7 @@ import { Reveal } from "@/components/shared/reveal"
 import { Section, SectionHeader } from "@/components/shared/section"
 import { cn } from "@/lib/utils"
 import { glanceStats } from "@/features/home/data/about"
+import { aboutLinks } from "@/config/site"
 
 const tile = "flex h-[150px] flex-col justify-between rounded-md p-4 sm:h-[190px] sm:p-[22px]"
 
@@ -56,7 +57,7 @@ export function Glance() {
 
         <Reveal index={3}>
           <Link
-            href="/about"
+            href={aboutLinks.about}
             className={cn(tile, "bg-brand text-brand-foreground transition-opacity hover:opacity-95")}
           >
             <span className="text-xl leading-[1.15] font-bold sm:text-[26px]">Explore the department</span>

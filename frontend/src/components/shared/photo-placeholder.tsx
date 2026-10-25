@@ -15,7 +15,7 @@ export function PhotoPlaceholder({ caption, className }: { caption: string; clas
     >
       <Camera aria-hidden strokeWidth={1.6} className="size-7 text-subtle" />
       <b className="text-sm font-semibold text-ink-2">Photo needed</b>
-      <span className="max-w-[240px] text-[13px] leading-[1.4]">{caption}</span>
+      <span className="line-clamp-3 max-w-[240px] text-[13px] leading-[1.4]">{caption}</span>
     </div>
   )
 }
