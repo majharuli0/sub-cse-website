@@ -51,6 +51,13 @@ export function MegaMenu() {
       className="hidden self-stretch 2xl:flex"
       onMouseLeave={scheduleClose}
       onMouseEnter={() => clearTimeout(closeTimer.current)}
+      // Following a link closes the panel. The pointer is still over the menu afterwards, but
+      // no new mouseenter fires, so it stays closed until the next hover.
+      onClick={(e) => {
+        if (!(e.target as HTMLElement).closest("a")) return
+        clearTimeout(closeTimer.current)
+        setActive(null)
+      }}
       onKeyDown={(e) => {
         if (e.key === "Escape") setActive(null)
         if (e.key === "ArrowDown" && menu) {
