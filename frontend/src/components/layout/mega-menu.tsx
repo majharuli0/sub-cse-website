@@ -151,7 +151,9 @@ function AutoHeight({ children }: { children: React.ReactNode }) {
   }, [])
 
   return (
-    <m.div className="overflow-hidden" animate={{ height }} transition={{ duration: 0.3, ease: EASE }}>
+    // `relative`: the outgoing content is positioned absolutely while it slides out (popLayout), and
+    // only a positioned box clips it; otherwise it pokes past the window and a sideways scrollbar flashes.
+    <m.div className="relative overflow-hidden" animate={{ height }} transition={{ duration: 0.3, ease: EASE }}>
       <div ref={innerRef}>{children}</div>
     </m.div>
   )
