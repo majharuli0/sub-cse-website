@@ -15,18 +15,9 @@ export function Section({ className, children, ...props }: React.ComponentProps<
   )
 }
 
-/**
- * A page section that #anchor links land on just below the site header and section nav. Jumping
- * slides the header's utility bar away (44px, from `sm`), so it lands below the main nav, the
- * section nav (52px, 60px from `sm`) and an 8px gap.
- */
+/** A page section that #anchor links land on just below the site header and section nav. */
 export function AnchorSection({ className, ...props }: React.ComponentProps<typeof Section> & { id: string }) {
-  return (
-    <Section
-      className={cn("scroll-mt-[calc(var(--header-h)+60px)] sm:scroll-mt-[calc(var(--header-h)+24px)]", className)}
-      {...props}
-    />
-  )
+  return <Section className={cn("scroll-mt-[calc(var(--header-h)+8px)]", className)} {...props} />
 }
 
 type SectionHeaderProps = {
