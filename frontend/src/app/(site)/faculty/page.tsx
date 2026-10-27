@@ -47,15 +47,22 @@ export default function FacultyPage() {
       <PanelHero titleId="faculty-title" crumbs={crumbs} {...intro} />
       <Directory
         copy={{
-          filter: { label: "Role", all: "All roles", ariaLabel: "Filter faculty by role" },
           search: { label: "Search faculty by name", placeholder: "Search by name or field" },
           noun: "faculty members",
           empty: { hint: "Try another name or field, or clear the search.", reset: "Show all faculty" },
         }}
-        options={groups.map((group) => ({ value: group.key, label: group.label }))}
+        filters={[
+          {
+            key: "role",
+            label: "Role",
+            all: "All roles",
+            ariaLabel: "Filter faculty by role",
+            options: groups.map((group) => ({ value: group.key, label: group.label })),
+          },
+        ]}
         items={members.map((member) => ({
           key: String(member.id),
-          group: member.group,
+          groups: { role: member.group },
           text: `${member.name} ${member.role} ${member.tag}`,
           card: <FacultyCard member={member} layout="grid" />,
         }))}

@@ -1,4 +1,5 @@
 import { BackToTop } from "@/components/layout/back-to-top"
+import { ScrollToTop } from "@/components/layout/scroll-to-top"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { SiteHeader } from "@/components/layout/site-header"
 import { MotionProvider } from "@/components/providers/motion-provider"
@@ -12,6 +13,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
     <QueryProvider>
       <MotionProvider>
         <SmoothScroll />
+        <ScrollToTop />
         <JsonLd data={organizationJsonLd()} />
         <a
           href="#main"

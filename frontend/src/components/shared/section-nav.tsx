@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { m, useMotionValueEvent, useScroll } from "motion/react"
 
 import { Container } from "@/components/layout/container"
+import { holdHeader } from "@/components/layout/sticky-header"
 import { SmartLink } from "@/components/shared/smart-link"
 import { StickyBar } from "@/components/shared/sticky-bar"
 import { Button } from "@/components/ui/button"
@@ -59,6 +60,8 @@ export function SectionNav({ sections, apply }: SectionNavProps) {
                   <a
                     href={`#${section.id}`}
                     aria-current={current ? "location" : undefined}
+                    // Jumping up to an earlier section shouldn't bring the site header back.
+                    onClick={holdHeader}
                     className={cn(
                       "block py-3.5 transition-colors hover:text-heading",
                       current ? "text-heading" : "text-ink-2"

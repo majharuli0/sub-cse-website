@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { useLenis } from "lenis/react"
 import { useMotionValueEvent, useScroll } from "motion/react"
 
+import { holdHeader } from "@/components/layout/sticky-header"
 import { cn } from "@/lib/utils"
 
 /**
@@ -61,13 +62,15 @@ export function useScrollBelowBars() {
     (element: HTMLElement | null) => {
       requestAnimationFrame(() => {
         if (!element) return
-        // Scrolling up brings the header back, so leave room for it as well as the bar.
-        const header = document.querySelector("header")?.offsetHeight ?? 0
+        // The header stays as it is (shown or hidden) during this scroll; the bar sits under it.
+        // Measured by size: a list that just got shorter can push the bar itself out of view.
+        const header = Math.max(0, document.querySelector("header")?.getBoundingClientRect().bottom ?? 0)
         const bar = document.querySelector("[data-section-nav]")?.getBoundingClientRect().height ?? 0
         const offset = header + bar + 8
         const top = element.getBoundingClientRect().top
         if (top >= offset) return
         const target = window.scrollY + top - offset
+        holdHeader()
         if (lenis) lenis.scrollTo(target)
         else window.scrollTo({ top: target })
       })
