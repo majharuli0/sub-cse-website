@@ -42,15 +42,22 @@ export default function AlumniPage() {
       <PanelHero titleId="alumni-title" crumbs={crumbs} {...intro} />
       <Directory
         copy={{
-          filter: { label: "Country", all: "All countries", ariaLabel: "Filter alumni by country" },
           search: { label: "Search alumni", placeholder: "Search by name, company or role" },
           noun: "alumni",
           empty: { hint: "Try another name, company or country, or clear the search.", reset: "Show all alumni" },
         }}
-        options={countries}
+        filters={[
+          {
+            key: "country",
+            label: "Country",
+            all: "All countries",
+            ariaLabel: "Filter alumni by country",
+            options: countries,
+          },
+        ]}
         items={alumni.map((person, i) => ({
           key: person.id,
-          group: person.location,
+          groups: { country: person.location },
           text: `${person.name} ${person.role} ${person.company} ${person.location}`,
           card: <AlumniCard person={person} index={i} layout="grid" />,
         }))}

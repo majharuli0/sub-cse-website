@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next"
 
-import { aboutLinks, peopleLinks, siteConfig, updateLinks } from "@/config/site"
+import { aboutLinks, peopleLinks, researchLinks, siteConfig, updateLinks } from "@/config/site"
 import { courses } from "@/features/courses/data"
 import { facultyPage } from "@/features/people/data/faculty"
+import { areaPath } from "@/features/research/components/area-card"
+import { researchAreasPage } from "@/features/research/data/areas"
 import { storyPath } from "@/features/updates/components/news-card"
 import { newsPage } from "@/features/updates/data/news"
 import { absoluteUrl } from "@/lib/seo/json-ld"
@@ -24,6 +26,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: absoluteUrl(`${peopleLinks.faculty}/${member.slug}`),
       changeFrequency: "monthly" as const,
       priority: 0.5,
+    })),
+    ...Object.values(researchLinks).map((path) => ({
+      url: absoluteUrl(path),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+    ...researchAreasPage.areas.map((area) => ({
+      url: absoluteUrl(areaPath(area)),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
     })),
     ...Object.values(updateLinks).map((path) => ({
       url: absoluteUrl(path),

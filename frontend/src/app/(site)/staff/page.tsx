@@ -37,15 +37,14 @@ export default function StaffPage() {
       <PanelHero titleId="staff-title" crumbs={crumbs} {...intro} />
       <Directory
         copy={{
-          filter: { label: "Team", all: "All teams", ariaLabel: "Filter staff by team" },
           search: { label: "Search staff by name", placeholder: "Search by name or role" },
           noun: "staff members",
           empty: { hint: "Try another name or team, or clear the search.", reset: "Show all staff" },
         }}
-        options={teams}
+        filters={[{ key: "team", label: "Team", all: "All teams", ariaLabel: "Filter staff by team", options: teams }]}
         items={members.map((member) => ({
           key: member.id,
-          group: member.team,
+          groups: { team: member.team },
           text: `${member.name} ${member.role} ${member.tag}`,
           card: <PersonCard {...member} layout="grid" />,
         }))}

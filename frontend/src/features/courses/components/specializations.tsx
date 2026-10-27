@@ -2,38 +2,15 @@
 
 import { useRef, useState } from "react"
 import { useLenis } from "lenis/react"
-import {
-  Brain,
-  BriefcaseBusiness,
-  ChartColumn,
-  Code,
-  Cpu,
-  Gamepad2,
-  Glasses,
-  Network,
-  ShieldCheck,
-  type LucideIcon,
-} from "lucide-react"
 import { AnimatePresence, m } from "motion/react"
 import { Tabs } from "radix-ui"
 
 import { Reveal } from "@/components/shared/reveal"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { areaIcons } from "@/features/courses/icons"
 import { toneStyle } from "@/features/courses/tones"
-import type { Course, Specialization, SpecializationIcon } from "@/features/courses/types"
+import type { Course, Specialization } from "@/features/courses/types"
 import { cn } from "@/lib/utils"
-
-const icons: Record<SpecializationIcon, LucideIcon> = {
-  ml: Brain,
-  data: ChartColumn,
-  security: ShieldCheck,
-  software: Code,
-  network: Network,
-  iot: Cpu,
-  games: Gamepad2,
-  vr: Glasses,
-  business: BriefcaseBusiness,
-}
 
 type AreasProps = { areas: Specialization[]; note?: string }
 
@@ -71,7 +48,7 @@ export function Specializations({ electives }: { electives: NonNullable<Course["
 }
 
 function AreaIcon({ area, className }: { area: Specialization; className?: string }) {
-  const Icon = icons[area.icon]
+  const Icon = areaIcons[area.icon]
   return <Icon aria-hidden className={className} />
 }
 

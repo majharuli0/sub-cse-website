@@ -2,8 +2,9 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
+import { ToneBadge } from "@/components/shared/tone-badge"
 import { updateLinks } from "@/config/site"
-import { UpdateBadge, UpdateDate, UpdateMeta } from "@/features/updates/components/update-meta"
+import { UpdateDate, UpdateMeta } from "@/features/updates/components/update-meta"
 import type { ImageRef, NewsCategory, NewsStory } from "@/features/updates/types"
 import { cn } from "@/lib/utils"
 
@@ -41,7 +42,7 @@ export function StoryPhoto({ image, sizes, priority, className }: StoryPhotoProp
 function StoryMeta({ story, category }: { story: NewsStory; category: NewsCategory }) {
   return (
     <UpdateMeta>
-      <UpdateBadge tone={category.tone}>{category.badge ?? category.label}</UpdateBadge>
+      <ToneBadge tone={category.tone}>{category.badge ?? category.label}</ToneBadge>
       <UpdateDate date={story.date} />
     </UpdateMeta>
   )

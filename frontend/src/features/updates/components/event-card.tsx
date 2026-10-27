@@ -2,7 +2,8 @@ import { ArrowRight, Calendar, FileText, MapPin } from "lucide-react"
 
 import { SmartLink } from "@/components/shared/smart-link"
 import { Button } from "@/components/ui/button"
-import { UpdateBadge, UpdateDate, UpdateMeta } from "@/features/updates/components/update-meta"
+import { ToneBadge } from "@/components/shared/tone-badge"
+import { UpdateDate, UpdateMeta } from "@/features/updates/components/update-meta"
 import { dateTile, formatDate } from "@/features/updates/dates"
 import type { EventDate, UpdateEvent } from "@/features/updates/types"
 import { cn } from "@/lib/utils"
@@ -50,8 +51,8 @@ export function EventCard({ event, typeLabel, upcoming }: EventCardProps) {
 
       <div className="flex min-w-0 flex-col gap-2">
         <UpdateMeta>
-          <UpdateBadge>{typeLabel}</UpdateBadge>
-          {open && <UpdateBadge className="bg-brand text-brand-foreground">Open now</UpdateBadge>}
+          <ToneBadge>{typeLabel}</ToneBadge>
+          {open && <ToneBadge className="bg-brand text-brand-foreground">Open now</ToneBadge>}
         </UpdateMeta>
         <h2 className="text-lg leading-[1.3] font-semibold break-words text-heading sm:text-[22px]">{event.title}</h2>
         <p className="text-[15px] leading-[1.55] text-ink-2 sm:text-base">{event.text}</p>

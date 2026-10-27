@@ -14,49 +14,62 @@ const ALL = "all"
 /** One card in the directory. The card is rendered on the server; this only filters it. */
 export type DirectoryItem = {
   key: string
-  /** An option value of the filter. */
-  group: string
+  /** The item's option value for each filter, by filter key. */
+  groups: Record<string, string>
   /** Text the search looks in (name, role and so on). */
   text: string
   card: React.ReactNode
 }
 
+/** A select in the bar, e.g. "Role [All roles]". */
+export type DirectoryFilter = {
+  key: string
+  label: string
+  /** The first option, which shows everything. */
+  all: string
+  ariaLabel: string
+  /** In order. Options no item belongs to are left out. */
+  options: { value: string; label: string }[]
+}
+
 export type DirectoryCopy = {
-  filter: { label: string; all: string; ariaLabel: string }
   search: { label: string; placeholder: string }
   /** e.g. "faculty members", in "Showing 3 of 33 faculty members". */
   noun: string
-  empty: { hint: string; reset: string }
+  /** `noMatch` starts the message when a search finds nothing (default "No one matches"). */
+  empty: { hint: string; reset: string; noMatch?: string }
 }
 
 type DirectoryProps = {
   copy: DirectoryCopy
-  /** Filter options, in order. Options no item belongs to are left out. */
-  options: { value: string; label: string }[]
+  filters: DirectoryFilter[]
   items: DirectoryItem[]
   /** Columns and gaps of the card grid. */
   gridClassName: string
 }
 
-/** A filter and a search pinned under the header, then every matching card (People pages). */
-export function Directory({ copy, options, items, gridClassName }: DirectoryProps) {
-  const [group, setGroup] = useState(ALL)
+const showAll = (filters: DirectoryFilter[]) => Object.fromEntries(filters.map(({ key }) => [key, ALL]))
+
+/** Filters and a search pinned under the header, then every matching card (People and Research pages). */
+export function Directory({ copy, filters, items, gridClassName }: DirectoryProps) {
+  const [chosen, setChosen] = useState<Record<string, string>>(() => showAll(filters))
   const [query, setQuery] = useState("")
   const resultsRef = useRef<HTMLDivElement>(null)
   const scrollBelowBars = useScrollBelowBars()
 
-  // An option with nothing in it would only ever show the empty state.
-  const shownOptions = options.filter(({ value }) => items.some((item) => item.group === value))
   const search = query.trim().toLowerCase()
+  const filtered = Object.values(chosen).some((value) => value !== ALL)
   const shown = items.filter(
-    (item) => (group === ALL || item.group === group) && (!search || item.text.toLowerCase().includes(search))
+    (item) =>
+      filters.every(({ key }) => chosen[key] === ALL || item.groups[key] === chosen[key]) &&
+      (!search || item.text.toLowerCase().includes(search))
   )
 
   // Bring the results back into view when a shorter list leaves them above the bars.
   const showResults = () => scrollBelowBars(resultsRef.current)
 
   function clear() {
-    setGroup(ALL)
+    setChosen(showAll(filters))
     setQuery("")
     showResults()
   }
@@ -65,32 +78,39 @@ export function Directory({ copy, options, items, gridClassName }: DirectoryProp
     <>
       <StickyBar className="bg-background/96">
         <Container className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-3.5 xl:flex-nowrap">
-          <label className="flex w-full items-center gap-3 sm:w-auto">
-            <span className="text-sm font-semibold text-ink-2">{copy.filter.label}</span>
-            <span className="relative flex flex-1 sm:flex-none">
-              <select
-                value={group}
-                onChange={(event) => {
-                  setGroup(event.target.value)
-                  showResults()
-                }}
-                aria-label={copy.filter.ariaLabel}
-                className="h-11 w-full min-w-0 cursor-pointer appearance-none rounded-sm border border-line bg-card pr-[46px] pl-4 text-[15px] font-medium text-foreground transition-colors outline-none hover:border-line-strong focus-visible:border-heading focus-visible:ring-[3px] focus-visible:ring-heading/15 sm:min-w-[260px]"
-              >
-                <option value={ALL}>{copy.filter.all}</option>
-                {shownOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                aria-hidden
-                strokeWidth={2.2}
-                className="pointer-events-none absolute top-1/2 right-4 size-[18px] -translate-y-1/2 text-heading"
-              />
-            </span>
-          </label>
+          <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+            {filters.map((filter) => (
+              <label key={filter.key} className="flex w-full items-center gap-3 sm:w-auto">
+                <span className="shrink-0 text-sm font-semibold text-ink-2">{filter.label}</span>
+                <span className="relative flex min-w-0 flex-1 sm:flex-none">
+                  <select
+                    value={chosen[filter.key]}
+                    onChange={(event) => {
+                      setChosen({ ...chosen, [filter.key]: event.target.value })
+                      showResults()
+                    }}
+                    aria-label={filter.ariaLabel}
+                    className="h-11 w-full min-w-0 cursor-pointer appearance-none truncate rounded-sm border border-line bg-card pr-[46px] pl-4 text-[15px] font-medium text-foreground transition-colors outline-none hover:border-line-strong focus-visible:border-heading focus-visible:ring-[3px] focus-visible:ring-heading/15 sm:min-w-[260px]"
+                  >
+                    <option value={ALL}>{filter.all}</option>
+                    {/* An option with nothing in it would only ever show the empty state. */}
+                    {filter.options
+                      .filter(({ value }) => items.some((item) => item.groups[filter.key] === value))
+                      .map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                  </select>
+                  <ChevronDown
+                    aria-hidden
+                    strokeWidth={2.2}
+                    className="pointer-events-none absolute top-1/2 right-4 size-[18px] -translate-y-1/2 text-heading"
+                  />
+                </span>
+              </label>
+            ))}
+          </div>
 
           <label className="flex h-11 w-full cursor-text items-center gap-2 rounded-sm border border-line bg-card px-4 transition-colors focus-within:border-heading focus-within:ring-[3px] focus-within:ring-heading/15 xl:w-[280px] xl:shrink-0">
             <Search aria-hidden className="size-[18px] shrink-0 text-subtle" />
@@ -137,7 +157,11 @@ export function Directory({ copy, options, items, gridClassName }: DirectoryProp
         ) : (
           <div className="mt-8 rounded-md border border-dashed border-line-strong px-6 py-10 text-center">
             <p className="text-lg font-bold break-words text-heading">
-              {search ? `No one matches “${query.trim()}”` : `[PLACEHOLDER] No ${copy.noun} to show`}
+              {search
+                ? `${copy.empty.noMatch ?? "No one matches"} “${query.trim()}”`
+                : filtered
+                  ? `No ${copy.noun} match your filters`
+                  : `[PLACEHOLDER] No ${copy.noun} to show`}
             </p>
             <p className="mt-1.5 mb-[18px] text-muted-foreground">{copy.empty.hint}</p>
             <Button
