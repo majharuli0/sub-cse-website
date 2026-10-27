@@ -8,9 +8,10 @@ import { holdHeader } from "@/components/layout/sticky-header"
 import { cn } from "@/lib/utils"
 
 /**
- * A page's own bar (section nav, filters) pinned under the site header. Once it is pinned,
- * scrolling down hides the site header (see sticky-header.tsx, which looks for
- * [data-section-nav]) and this bar moves up to the top of the screen in step with it.
+ * A page's own bar (section nav, filters) pinned under the site header. Scrolling down slides the
+ * header's utility bar away as on every page, and this bar moves up in step with it, staying right
+ * under the main nav. Once pinned it takes over the header's shadow (see sticky-header.tsx, which
+ * looks for [data-section-nav]).
  */
 export function StickyBar({ className, children }: { className?: string; children: React.ReactNode }) {
   const [pinned, setPinned] = useState(false)
@@ -39,9 +40,10 @@ export function StickyBar({ className, children }: { className?: string; childre
         data-pinned={pinned}
         className={cn(
           "sticky top-(--header-h) z-30 border-b border-line bg-background",
-          // It takes over the header's shadow while the header is hidden.
           "transition-[translate,box-shadow] duration-300 ease-soft",
-          "data-[pinned=true]:[header[data-compact=true]~main_&]:-translate-y-(--header-h) data-[pinned=true]:[header[data-compact=true]~main_&]:shadow-[0_6px_20px_rgb(var(--shadow-color)/0.08)]",
+          "data-[pinned=true]:shadow-[0_6px_20px_rgb(var(--shadow-color)/0.08)]",
+          // The 44px utility bar (from `sm`) is what slides away.
+          "sm:data-[pinned=true]:[header[data-compact=true]~main_&]:-translate-y-11",
           className
         )}
       >
