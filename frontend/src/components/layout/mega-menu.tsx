@@ -51,6 +51,13 @@ export function MegaMenu() {
       className="hidden self-stretch 2xl:flex"
       onMouseLeave={scheduleClose}
       onMouseEnter={() => clearTimeout(closeTimer.current)}
+      // Following a link closes the panel. The pointer is still over the menu afterwards, but
+      // no new mouseenter fires, so it stays closed until the next hover.
+      onClick={(e) => {
+        if (!(e.target as HTMLElement).closest("a")) return
+        clearTimeout(closeTimer.current)
+        setActive(null)
+      }}
       onKeyDown={(e) => {
         if (e.key === "Escape") setActive(null)
         if (e.key === "ArrowDown" && menu) {
@@ -144,7 +151,9 @@ function AutoHeight({ children }: { children: React.ReactNode }) {
   }, [])
 
   return (
-    <m.div className="overflow-hidden" animate={{ height }} transition={{ duration: 0.3, ease: EASE }}>
+    // `relative`: the outgoing content is positioned absolutely while it slides out (popLayout), and
+    // only a positioned box clips it; otherwise it pokes past the window and a sideways scrollbar flashes.
+    <m.div className="relative overflow-hidden" animate={{ height }} transition={{ duration: 0.3, ease: EASE }}>
       <div ref={innerRef}>{children}</div>
     </m.div>
   )

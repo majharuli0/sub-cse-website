@@ -1,26 +1,19 @@
 import { Globe, Lightbulb, Sparkles } from "lucide-react"
 
 import type { MissionPillar, ResearchCard } from "@/features/home/types"
-import { aboutLinks } from "@/config/site"
+import { aboutLinks, peopleLinks, programLinks } from "@/config/site"
 
 export const glanceStats = [
   { value: "800+", label: "Current students", tone: "warm" },
   { value: "2,000+", label: "Graduates", tone: "indigo" },
 ] as const
 
-export const researchAreas = [
-  "AI and machine learning",
-  "Cybersecurity and blockchain",
-  "Data science and bioinformatics",
-  "Internet of things",
-  "Software engineering",
-]
-
+// The research topics above the cards are the research areas (features/research/data/areas.ts).
 export const researchFeatured: ResearchCard = {
   tag: "Research focus",
   title: "Computer vision and large language models",
   meta: "Led by Muhammad Masud Tarek, Associate Professor and Chairman (Acting), with work in data analysis and deep learning.",
-  href: "https://sub.ac.bd/faculty/44",
+  href: `${peopleLinks.faculty}/muhammad-masud-tarek`,
 }
 
 export const researchCards: ResearchCard[] = [
@@ -28,13 +21,13 @@ export const researchCards: ResearchCard[] = [
     tag: "Research focus",
     title: "Blockchain and network security",
     meta: "Dr. Md. Shohidul Islam",
-    href: "https://sub.ac.bd/faculty/436",
+    href: `${peopleLinks.faculty}/md-shohidul-islam`,
   },
   {
     tag: "Labs",
     title: "Machine learning, big data and NLP labs",
     meta: "One computer for every student",
-    href: "https://sub.ac.bd/program/M.Sc.%20in%20Data%20Science%20and%20Machine%20Learning/msc-in-data-science-and-machine-learning",
+    href: programLinks.mscData,
   },
 ]
 

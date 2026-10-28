@@ -3,7 +3,6 @@ import {
   BookText,
   Calendar,
   Clock,
-  FlaskConical,
   FolderCode,
   GraduationCap,
   IdCard,
@@ -96,6 +95,12 @@ export const updateLinks = {
   notices: "/notices",
 }
 
+// The Research section's pages (app/(site)/research). Areas open at /research/[slug].
+export const researchLinks = {
+  areas: "/research",
+  projects: "/research/projects",
+}
+
 export const mainNav: NavItem[] = [
   {
     label: "About",
@@ -177,22 +182,21 @@ export const mainNav: NavItem[] = [
   },
   {
     label: "Research",
-    href: "/#research",
+    href: researchLinks.areas,
     menu: {
       title: "Research",
       description: "Faculty and students work on AI, security, data science and IoT.",
-      cta: { label: "Explore research", href: "/#research" },
+      cta: { label: "Explore research", href: researchLinks.areas },
       layout: "links",
       items: [
         {
           title: "Research areas",
           meta: "AI, security, data science, IoT and more",
-          href: "/#research",
+          href: researchLinks.areas,
           icon: Sparkles,
         },
-        { title: "Labs", meta: "Machine learning, big data and NLP labs", href: "/#research", icon: FlaskConical },
         { title: "Journal of SUB", meta: "Faculty and student research", href: links.journal, icon: BookText },
-        { title: "Student projects", meta: "Thesis and capstone work", href: "/#research", icon: FolderCode },
+        { title: "Student projects", meta: "Thesis and capstone work", href: researchLinks.projects, icon: FolderCode },
       ],
     },
   },
@@ -281,8 +285,8 @@ export const footerColumns: { title: string; links: Link[] }[] = [
       { label: "Faculty", href: peopleLinks.faculty },
       { label: "Staff", href: peopleLinks.staff },
       { label: "Alumni", href: peopleLinks.alumni },
-      { label: "Research areas", href: "/#research" },
-      { label: "Publications", href: "/#research" },
+      { label: "Research areas", href: researchLinks.areas },
+      { label: "Student projects", href: researchLinks.projects },
     ],
   },
   {

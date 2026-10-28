@@ -1,39 +1,16 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { useLenis } from "lenis/react"
-import {
-  Brain,
-  BriefcaseBusiness,
-  ChartColumn,
-  Code,
-  Cpu,
-  Gamepad2,
-  Glasses,
-  Network,
-  ShieldCheck,
-  type LucideIcon,
-} from "lucide-react"
 import { AnimatePresence, m } from "motion/react"
 import { Tabs } from "radix-ui"
 
 import { Reveal } from "@/components/shared/reveal"
+import { useScrollBelowBars } from "@/components/shared/sticky-bar"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { areaIcons } from "@/features/courses/icons"
 import { toneStyle } from "@/features/courses/tones"
-import type { Course, Specialization, SpecializationIcon } from "@/features/courses/types"
+import type { Course, Specialization } from "@/features/courses/types"
 import { cn } from "@/lib/utils"
-
-const icons: Record<SpecializationIcon, LucideIcon> = {
-  ml: Brain,
-  data: ChartColumn,
-  security: ShieldCheck,
-  software: Code,
-  network: Network,
-  iot: Cpu,
-  games: Gamepad2,
-  vr: Glasses,
-  business: BriefcaseBusiness,
-}
 
 type AreasProps = { areas: Specialization[]; note?: string }
 
@@ -71,7 +48,7 @@ export function Specializations({ electives }: { electives: NonNullable<Course["
 }
 
 function AreaIcon({ area, className }: { area: Specialization; className?: string }) {
-  const Icon = icons[area.icon]
+  const Icon = areaIcons[area.icon]
   return <Icon aria-hidden className={className} />
 }
 
@@ -93,19 +70,14 @@ function OptionCards({ options }: { options: { code: string; title: string }[] }
 
 /** Narrow screens: one area open at a time, like an FAQ. */
 function AreaAccordion({ areas, note }: AreasProps) {
-  const lenis = useLenis()
+  const scrollBelowBars = useScrollBelowBars()
   const items = useRef(new Map<string, HTMLElement>())
 
   // Opening an area closes the one above it, which can push the new header off-screen.
   // Once the panels have settled, bring it back into view (only if it went above the bars).
   const onOpen = (key: string) => {
     if (!key) return
-    setTimeout(() => {
-      const el = items.current.get(key)
-      if (!el || el.getBoundingClientRect().top >= 130) return
-      if (lenis) lenis.scrollTo(el)
-      else el.scrollIntoView({ behavior: "smooth" })
-    }, 260)
+    setTimeout(() => scrollBelowBars(items.current.get(key) ?? null), 260)
   }
 
   return (
@@ -118,7 +90,7 @@ function AreaAccordion({ areas, note }: AreasProps) {
               if (el) items.current.set(area.key, el)
             }}
             style={toneStyle(area.tone)}
-            className="scroll-mt-[calc(var(--header-h)+64px)] overflow-hidden rounded-xl border border-line bg-card transition-[border-color] duration-300 data-[state=open]:border-(color:--tone)/30"
+            className="overflow-hidden rounded-xl border border-line bg-card transition-[border-color] duration-300 data-[state=open]:border-(color:--tone)/30"
           >
             <AccordionTrigger className="items-center gap-3 rounded-none px-3.5 py-3 hover:no-underline focus-visible:ring-inset [&>svg]:size-5 [&>svg]:text-muted-foreground">
               <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-(color:--tone)/12 text-(--tone)">

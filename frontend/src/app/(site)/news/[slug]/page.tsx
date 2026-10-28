@@ -7,9 +7,10 @@ import { PageBreadcrumbs, type Crumb } from "@/components/shared/page-breadcrumb
 import { Reveal } from "@/components/shared/reveal"
 import { Section, SectionHeader } from "@/components/shared/section"
 import { FacebookIcon, LinkedinIcon } from "@/components/shared/social-icons"
+import { ToneBadge } from "@/components/shared/tone-badge"
 import { updateLinks } from "@/config/site"
 import { NewsCard, StoryPhoto, storyPath } from "@/features/updates/components/news-card"
-import { UpdateBadge, UpdateDate, UpdateMeta } from "@/features/updates/components/update-meta"
+import { UpdateDate, UpdateMeta } from "@/features/updates/components/update-meta"
 import { getNewsStory, newsPage } from "@/features/updates/data/news"
 import type { NewsStory } from "@/features/updates/types"
 import { absoluteUrl, breadcrumbJsonLd, newsArticleJsonLd } from "@/lib/seo/json-ld"
@@ -91,7 +92,7 @@ export default async function NewsStoryPage({ params }: PageProps<"/news/[slug]"
             <PageBreadcrumbs crumbs={crumbs} />
             <Reveal className="mt-7">
               <UpdateMeta>
-                <UpdateBadge tone={category.tone}>{category.badge ?? category.label}</UpdateBadge>
+                <ToneBadge tone={category.tone}>{category.badge ?? category.label}</ToneBadge>
                 <UpdateDate date={story.date} />
               </UpdateMeta>
             </Reveal>

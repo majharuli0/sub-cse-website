@@ -7,9 +7,10 @@ import { AnimatePresence, m } from "motion/react"
 import { Container } from "@/components/layout/container"
 import { StickyBar, useScrollBelowBars } from "@/components/shared/sticky-bar"
 import { Button } from "@/components/ui/button"
+import { ToneBadge } from "@/components/shared/tone-badge"
 import { FilterEmpty, FilterSelect, SearchField } from "@/features/updates/components/filter-controls"
 import { NoticeViewer } from "@/features/updates/components/notice-viewer"
-import { UpdateBadge, UpdateDate } from "@/features/updates/components/update-meta"
+import { UpdateDate } from "@/features/updates/components/update-meta"
 import { sortNotices } from "@/features/updates/dates"
 import type { Notice, NoticesPage } from "@/features/updates/types"
 import { cn } from "@/lib/utils"
@@ -194,12 +195,12 @@ function NoticeRow({ notice, categoryLabel, onOpen }: NoticeRowProps) {
         <span className="flex min-w-0 flex-col items-start gap-2">
           <span className="flex flex-wrap gap-2">
             {notice.pinned && (
-              <UpdateBadge tone="warm">
+              <ToneBadge tone="warm">
                 <Pin aria-hidden strokeWidth={2.2} className="size-3.5" />
                 Pinned
-              </UpdateBadge>
+              </ToneBadge>
             )}
-            <UpdateBadge>{categoryLabel}</UpdateBadge>
+            <ToneBadge>{categoryLabel}</ToneBadge>
           </span>
           <span className="text-[17px] leading-[1.4] font-semibold break-words text-heading group-hover:underline group-hover:underline-offset-4 sm:text-lg">
             {notice.title}
