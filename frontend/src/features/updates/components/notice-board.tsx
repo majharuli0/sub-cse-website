@@ -1,7 +1,7 @@
 "use client"
 
-import { useRef, useState, useSyncExternalStore } from "react"
-import { FileText, Pin } from "lucide-react"
+import { useRef, useState } from "react"
+import { ExternalLink, FileText, Pin } from "lucide-react"
 import { AnimatePresence, m } from "motion/react"
 
 import { Container } from "@/components/layout/container"
@@ -9,37 +9,19 @@ import { StickyBar, useScrollBelowBars } from "@/components/shared/sticky-bar"
 import { Button } from "@/components/ui/button"
 import { ToneBadge } from "@/components/shared/tone-badge"
 import { FilterEmpty, FilterSelect, SearchField } from "@/features/updates/components/filter-controls"
-import { NoticeViewer } from "@/features/updates/components/notice-viewer"
 import { UpdateDate } from "@/features/updates/components/update-meta"
 import { sortNotices } from "@/features/updates/dates"
 import type { Notice, NoticesPage } from "@/features/updates/types"
 import { cn } from "@/lib/utils"
 
-type NoticeBoardProps = Pick<NoticesPage, "categories" | "notices" | "help" | "preview">
+type NoticeBoardProps = Pick<NoticesPage, "categories" | "notices" | "help">
 
 const ALL = "all"
 
-function subscribeHash(onChange: () => void) {
-  window.addEventListener("hashchange", onChange)
-  return () => window.removeEventListener("hashchange", onChange)
-}
-/** The URL's #fragment: a link to /notices#id opens that notice. */
-function useHash() {
-  return useSyncExternalStore(
-    subscribeHash,
-    () => decodeURIComponent(window.location.hash.slice(1)),
-    () => ""
-  )
-}
-
-/** Category filter and search pinned under the header, the notices (pinned first) and a viewer for each PDF. */
-export function NoticeBoard({ categories, notices, help, preview }: NoticeBoardProps) {
+/** Category filter and search pinned under the header, then the notices (pinned first). */
+export function NoticeBoard({ categories, notices, help }: NoticeBoardProps) {
   const [category, setCategory] = useState(ALL)
   const [query, setQuery] = useState("")
-  // The open notice is the one in the URL's #id: opening one writes it there, so it can be shared.
-  const hash = useHash()
-  const [, rerender] = useState(0)
-  const lastOpened = useRef<string | null>(null)
   const resultsRef = useRef<HTMLDivElement>(null)
   const scrollBelowBars = useScrollBelowBars()
 
@@ -49,29 +31,8 @@ export function NoticeBoard({ categories, notices, help, preview }: NoticeBoardP
   const shown = sorted.filter(
     (notice) =>
       (category === ALL || notice.category === category) &&
-      (!search || `${notice.title} ${labelOf(notice)}`.toLowerCase().includes(search))
+      (!search || `${notice.title} ${notice.description ?? ""} ${labelOf(notice)}`.toLowerCase().includes(search))
   )
-  const current = notices.find((notice) => notice.id === hash) ?? null
-
-  // replaceState doesn't fire "hashchange", so re-render to read the new hash.
-  function setHash(id: string | null) {
-    const { pathname, search: params } = window.location
-    window.history.replaceState(window.history.state, "", id ? `#${id}` : `${pathname}${params}`)
-    rerender((n) => n + 1)
-  }
-
-  function open(notice: Notice) {
-    lastOpened.current = notice.id
-    setHash(notice.id)
-  }
-
-  // Back to the notice's row (it may have opened from a link, with no row focused before).
-  function restoreFocus(event: Event) {
-    const row = document.querySelector<HTMLElement>(`[data-notice="${lastOpened.current ?? current?.id}"]`)
-    if (!row) return
-    event.preventDefault()
-    row.focus()
-  }
 
   const showResults = () => scrollBelowBars(resultsRef.current)
 
@@ -126,7 +87,7 @@ export function NoticeBoard({ categories, notices, help, preview }: NoticeBoardP
                   transition={{ duration: 0.2 }}
                   className="border-t border-line first:border-t-0"
                 >
-                  <NoticeRow notice={notice} categoryLabel={labelOf(notice)} onOpen={() => open(notice)} />
+                  <NoticeRow notice={notice} categoryLabel={labelOf(notice)} />
                 </m.li>
               ))}
             </AnimatePresence>
@@ -161,56 +122,81 @@ export function NoticeBoard({ categories, notices, help, preview }: NoticeBoardP
           </Button>
         </div>
       </Container>
-
-      <NoticeViewer
-        notice={current}
-        categoryLabel={current ? labelOf(current) : ""}
-        preview={preview}
-        onClose={() => setHash(null)}
-        onCloseAutoFocus={restoreFocus}
-      />
     </>
   )
 }
 
-type NoticeRowProps = { notice: Notice; categoryLabel: string; onOpen: () => void }
+type NoticeRowProps = { notice: Notice; categoryLabel: string }
 
-/** One notice: date, tags and title, opening the viewer. */
-function NoticeRow({ notice, categoryLabel, onOpen }: NoticeRowProps) {
+const ACTION =
+  "inline-flex h-9 items-center gap-1.5 rounded-sm border px-3 text-sm font-semibold whitespace-nowrap transition-colors"
+
+/**
+ * One notice: date, tags, title and description as plain text (it can be selected and copied), with
+ * a button for each thing it has: its PDF and its web page, both opening in a new tab. /notices#id
+ * scrolls to the notice.
+ */
+function NoticeRow({ notice, categoryLabel }: NoticeRowProps) {
+  const hasActions = !!(notice.file || notice.link)
+
   return (
-    <button
-      type="button"
-      data-notice={notice.id}
-      aria-haspopup="dialog"
-      onClick={onOpen}
+    <div
+      id={notice.id}
       className={cn(
-        "group block min-h-11 w-full p-4 text-left transition-colors sm:px-6 sm:py-5",
-        notice.pinned ? "bg-tint-warm/40 hover:bg-tint-warm/65" : "hover:bg-surface-2"
+        "grid scroll-mt-40 items-center gap-2 p-4 sm:px-6 sm:py-5",
+        hasActions && "sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4 lg:grid-cols-[140px_minmax(0,1fr)_auto] lg:gap-6",
+        !hasActions && "lg:grid-cols-[140px_minmax(0,1fr)] lg:gap-6",
+        notice.pinned && "bg-tint-warm/40"
       )}
     >
-      <span className="grid items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4 lg:grid-cols-[140px_minmax(0,1fr)_auto] lg:gap-6">
-        <span className="text-sm font-medium text-muted-foreground sm:col-span-full lg:col-span-1 lg:text-[15px]">
-          <UpdateDate date={notice.date} />
-        </span>
-        <span className="flex min-w-0 flex-col items-start gap-2">
-          <span className="flex flex-wrap gap-2">
-            {notice.pinned && (
-              <ToneBadge tone="warm">
-                <Pin aria-hidden strokeWidth={2.2} className="size-3.5" />
-                Pinned
-              </ToneBadge>
-            )}
-            <ToneBadge>{categoryLabel}</ToneBadge>
-          </span>
-          <span className="text-[17px] leading-[1.4] font-semibold break-words text-heading group-hover:underline group-hover:underline-offset-4 sm:text-lg">
-            {notice.title}
-          </span>
-        </span>
-        <span className="inline-flex h-9 items-center gap-1.5 justify-self-start rounded-sm border border-warm/25 bg-tint-warm/40 px-3 text-sm font-semibold whitespace-nowrap text-warm-ink">
-          <FileText aria-hidden className="size-4" />
-          PDF
-        </span>
-      </span>
-    </button>
+      <p className="text-sm font-medium text-muted-foreground sm:col-span-full lg:col-span-1 lg:text-[15px]">
+        <UpdateDate date={notice.date} />
+      </p>
+      <div className="flex min-w-0 flex-col items-start gap-2">
+        <div className="flex flex-wrap gap-2">
+          {notice.pinned && (
+            <ToneBadge tone="warm">
+              <Pin aria-hidden strokeWidth={2.2} className="size-3.5" />
+              Pinned
+            </ToneBadge>
+          )}
+          <ToneBadge>{categoryLabel}</ToneBadge>
+        </div>
+        <h3 className="text-[17px] leading-[1.4] font-semibold break-words text-heading sm:text-lg">{notice.title}</h3>
+        {notice.description && (
+          <p className="text-[15px] leading-[1.6] break-words whitespace-pre-line text-muted-foreground">
+            {notice.description}
+          </p>
+        )}
+      </div>
+      {hasActions && (
+        <div className="flex flex-wrap gap-2 justify-self-start">
+          {notice.file && (
+            <a
+              href={notice.file}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open PDF: ${notice.title} (opens in a new tab)`}
+              className={cn(ACTION, "border-warm/25 bg-tint-warm/40 text-warm-ink hover:bg-tint-warm/70")}
+            >
+              <FileText aria-hidden className="size-4" />
+              PDF
+            </a>
+          )}
+          {notice.link && (
+            <a
+              href={notice.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open link: ${notice.title} (opens in a new tab)`}
+              className={cn(ACTION, "border-line-strong bg-card text-heading hover:bg-surface-2")}
+            >
+              <ExternalLink aria-hidden className="size-4" />
+              Open link
+            </a>
+          )}
+        </div>
+      )}
+    </div>
   )
 }

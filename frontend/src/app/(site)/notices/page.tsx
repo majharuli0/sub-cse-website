@@ -1,3 +1,4 @@
+import { getCachedNotices } from "@/api/cached"
 import { AdmissionCta } from "@/components/shared/admission-cta"
 import { JsonLd } from "@/components/shared/json-ld"
 import type { Crumb } from "@/components/shared/page-breadcrumbs"
@@ -11,12 +12,15 @@ import { buildMetadata } from "@/lib/seo/metadata"
 export const ensureStatic = "navigation"
 
 const path = updateLinks.notices
-const { intro, categories, notices, help, preview, cta } = noticesPage
+// The notices come from Laravel; the page's text around them stays in the static file.
+const { intro, help, cta } = noticesPage
 const crumbs: Crumb[] = [{ name: "Home", path: "/" }, { name: "Updates" }, { name: "Notices", path }]
 
 export const metadata = buildMetadata({ title: intro.title, description: intro.summary, path, image: intro.image?.src })
 
-export default function NoticesPage() {
+export default async function NoticesPage() {
+  const { notices, categories } = await getCachedNotices()
+
   return (
     <>
       <JsonLd
@@ -32,7 +36,7 @@ export default function NoticesPage() {
         ]}
       />
       <PanelHero titleId="notices-title" crumbs={crumbs} {...intro} />
-      <NoticeBoard categories={categories} notices={notices} help={help} preview={preview} />
+      <NoticeBoard categories={categories} notices={notices} help={help} />
 
       {/* The design's band here is the admission one. */}
       <AdmissionCta className="mt-16 sm:mt-24" copy={cta} primary={cta?.primary} />

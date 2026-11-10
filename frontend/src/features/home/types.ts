@@ -17,8 +17,8 @@ export type HomeNews = {
   latest: ({ story: string } | { event: string })[]
   /** How many of the next upcoming events to show. */
   upcoming: number
-  /** Notice ids, in order. */
-  notices: string[]
+  /** How many notices to show: the first ones from the notices list (from Laravel), pinned first. */
+  notices: number
 }
 
 export type ProgramLevel = "ug" | "pg" | "short"

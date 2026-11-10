@@ -1,5 +1,6 @@
 import Image from "next/image"
 
+import { getCachedNotices } from "@/api/cached"
 import { MoreLink } from "@/components/shared/more-link"
 import { ParallaxImage } from "@/components/shared/parallax"
 import { Reveal } from "@/components/shared/reveal"
@@ -8,10 +9,9 @@ import { SmartLink } from "@/components/shared/smart-link"
 import { updateLinks } from "@/config/site"
 import { homeNews } from "@/features/home/data/news"
 import { StoryPhoto, storyPath } from "@/features/updates/components/news-card"
-import { dateTile, formatDate, upcomingEvents } from "@/features/updates/dates"
+import { dateTile, formatDate, sortNotices, upcomingEvents } from "@/features/updates/dates"
 import { eventsPage } from "@/features/updates/data/events"
 import { newsPage } from "@/features/updates/data/news"
-import { noticesPage } from "@/features/updates/data/notices"
 import { getToday } from "@/features/updates/data/today"
 import type { UpdateEvent } from "@/features/updates/types"
 
@@ -35,19 +35,26 @@ function homeItems(today: string) {
     return [{ type: "Event", date, title: event.title, href: eventHref(event) }]
   })
   const upcoming = upcomingEvents(eventsPage.events, today).slice(0, homeNews.upcoming)
-  const notices = homeNews.notices.flatMap((id) => {
-    const notice = noticesPage.notices.find((item) => item.id === id)
-    if (!notice) return []
-    const category = noticesPage.categories.find(({ key }) => key === notice.category)
-    // A notice with a web page links there; the others open in the notices page's viewer.
-    const href = notice.link ?? `${updateLinks.notices}#${notice.id}`
-    return [{ id, category: category?.label ?? notice.category, title: notice.title, href }]
-  })
-  return { featured, latest, upcoming, notices }
+  return { featured, latest, upcoming }
+}
+
+/** The first notices from the notices page's list (pinned first). */
+async function homeNotices() {
+  const { notices, categories } = await getCachedNotices()
+  return sortNotices(notices)
+    .slice(0, homeNews.notices)
+    .map((notice) => ({
+      id: notice.id,
+      category: categories.find(({ key }) => key === notice.category)?.label ?? notice.category,
+      title: notice.title,
+      // A notice with a web page links there; the others scroll to it on the notices page.
+      href: notice.link ?? `${updateLinks.notices}#${notice.id}`,
+    }))
 }
 
 export async function NewsEvents() {
-  const { featured, latest, upcoming, notices } = homeItems(await getToday())
+  const { featured, latest, upcoming } = homeItems(await getToday())
+  const notices = await homeNotices()
 
   return (
     <Section id="news" className="sm:pt-[88px] lg:pt-28">

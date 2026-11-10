@@ -1,9 +1,8 @@
 import { contact, links } from "@/config/site"
 import type { NoticesPage } from "@/features/updates/types"
 
-// Static content until the Laravel endpoint exists; it should return this same NoticesPage shape.
-// The one list of notices: the home page's "Notices" picks from it (features/home/data/news.ts).
-// Every notice is a PDF; `file` stays null until the PDF is uploaded.
+// The notices themselves come from Laravel (GET /v1/website/notices, see api/notices.ts); the list
+// below only shows if Laravel can't be reached. The rest (intro, help box) is static.
 export const noticesPage: NoticesPage = {
   intro: {
     eyebrow: "Updates",
@@ -71,11 +70,5 @@ export const noticesPage: NoticesPage = {
     title: "Can’t find a notice?",
     text: "Ask the CSE office. The admission office is also open on Fridays and Saturdays.",
     link: { label: contact.officeEmail, href: `mailto:${contact.officeEmail}` },
-  },
-  preview: {
-    reference: "[Reference number]",
-    text: "[The notice text from the PDF shows here. This preview stands in for the real file until it is uploaded.]",
-    signatory: "[Name of signatory]",
-    designation: "[Designation], Department of CSE",
   },
 }

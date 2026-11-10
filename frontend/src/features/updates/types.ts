@@ -120,9 +120,11 @@ export type Notice = {
   title: string
   /** Pinned notices stay on top. */
   pinned?: boolean
-  /** The notice's PDF. Null until it is uploaded; the viewer shows a stand-in page meanwhile. */
+  /** The notice's PDF, or null when it has none (no PDF button then). */
   file: string | null
-  /** A web page with the same news (e.g. the admission page). The home page links there instead of the PDF. */
+  /** Plain-text description under the title (new lines kept). */
+  description?: string
+  /** A web page with the same news (e.g. the admission page). Opened from a notice without a PDF. */
   link?: string
 }
 
@@ -133,7 +135,5 @@ export type NoticesPage = {
   notices: Notice[]
   /** The box under the list. */
   help: { title: string; text: string; link: PageLink }
-  /** The stand-in page shown in the viewer while a notice's PDF is missing. */
-  preview: { reference: string; text: string; signatory: string; designation: string }
   cta?: UpdatesCta
 }
