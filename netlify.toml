@@ -6,6 +6,11 @@
   command = "bun run build"
   publish = ".next"
 
+# Production builds call the live Laravel API. (Local dev uses frontend/.env.local, which isn't in git.)
+# Secrets such as REVALIDATE_SECRET go in the Netlify dashboard, never here.
+[build.environment]
+  NEXT_PUBLIC_API_URL = "https://subcseapi.atikur.dev/api"
+
 # Netlify's Next.js runtime: server-rendered pages, images and caching.
 [[plugins]]
   package = "@netlify/plugin-nextjs"

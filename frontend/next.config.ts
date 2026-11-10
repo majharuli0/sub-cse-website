@@ -1,4 +1,5 @@
 import type { NextConfig } from "next"
+import { PHASE_PRODUCTION_BUILD } from "next/constants"
 
 // Hosts allowed for next/image: the API host plus any CDN listed in IMAGE_HOSTS (comma-separated).
 const imageHosts = [
@@ -28,6 +29,16 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  env: {
+    // The site's own address (SEO tags, sitemap). On Netlify, builds get it as URL when it isn't set.
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL ?? process.env.URL ?? "",
+  },
 }
 
-export default nextConfig
+export default function config(phase: string): NextConfig {
+  // A production build without the API would quietly ship the static placeholder content.
+  if (phase === PHASE_PRODUCTION_BUILD && !process.env.NEXT_PUBLIC_API_URL) {
+    throw new Error("NEXT_PUBLIC_API_URL is not set: production builds need the Laravel API URL (see netlify.toml).")
+  }
+  return nextConfig
+}
