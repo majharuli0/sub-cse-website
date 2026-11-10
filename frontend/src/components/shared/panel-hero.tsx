@@ -16,10 +16,12 @@ type PanelHeroProps = {
   /** Faded into the right side of the panel, behind the text. */
   image?: { src: string; position?: string }
   className?: string
+  /** Shown under the summary, e.g. a search box or stats. */
+  children?: React.ReactNode
 }
 
 /** Dark hero with a dot grid and a faded photo: breadcrumb, kicker, title and summary. Used by the People pages. */
-export function PanelHero({ titleId, crumbs, eyebrow, title, summary, image, className }: PanelHeroProps) {
+export function PanelHero({ titleId, crumbs, eyebrow, title, summary, image, className, children }: PanelHeroProps) {
   return (
     <section
       aria-labelledby={titleId}
@@ -62,6 +64,7 @@ export function PanelHero({ titleId, crumbs, eyebrow, title, summary, image, cla
         <Reveal index={3}>
           <p className="max-w-[620px] text-base text-on-panel sm:text-[17px]">{summary}</p>
         </Reveal>
+        {children}
       </Container>
     </section>
   )

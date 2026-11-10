@@ -72,6 +72,123 @@ export type StudentProject = {
   image?: ImageRef
 }
 
+// ── /research/labs and /research/labs/[slug] ───────────────────────────────
+// One record per lab. The super admin creates it and assigns the lab head; the lab head edits every
+// field. Counts, filter counts, the SDG mapping and the "managed by" line are worked out from it.
+
+/** Icon keys a lab head picks from (see features/research/lab-icons.ts). */
+export type LabIcon =
+  | "shield"
+  | "brain"
+  | "chart"
+  | "chip"
+  | "code"
+  | "radar"
+  | "blocks"
+  | "lock"
+  | "image"
+  | "scan"
+  | "text"
+  | "eye"
+  | "dna"
+  | "trend"
+  | "scatter"
+  | "robot"
+  | "wind"
+  | "layers"
+  | "phone"
+  | "calendar"
+  | "check"
+  | "database"
+  | "monitor"
+  | "book"
+
+/** UN Sustainable Development Goal number, 1 to 17. */
+export type SdgNumber = number
+
+export type LabTopic = { title: string; text: string; icon: LabIcon }
+
+/** A student researcher, or (with `now`) a previous one, kept on the page after they leave. */
+export type LabStudent = { name: string; meta: string; now?: string }
+
+export type LabProject = {
+  /** "Ongoing", "Published", "Completed", or anything else (shown in the warm color). */
+  status: string
+  title: string
+  summary: string
+  team: string
+  link?: PageLink
+  sdgs: SdgNumber[]
+}
+
+/** Bracketed text ("[Paper title]") marks a placeholder: shown, but not counted. */
+export type LabPaper = {
+  title: string
+  /** Authors, venue and year. */
+  cite: string
+  /** Journal category: quartile and index. */
+  category: string
+  link?: string
+  sdgs: SdgNumber[]
+}
+
+export type LabResource = {
+  type: "Dataset" | "Code" | "Equipment" | "Guide"
+  icon: LabIcon
+  title: string
+  text: string
+  action: PageLink
+}
+
+export type ResearchLab = {
+  /** Lab page: /research/labs/[slug]. */
+  slug: string
+  name: string
+  /** One line, on the card and under the title. */
+  summary: string
+  /** Theme filter keys (LabsPage.themes) the lab shows under. */
+  themes: string[]
+  icon: LabIcon
+  tone: Tone
+  /** Cover photo; the icon emblem on the lab's color shows until there is one. */
+  cover?: ImageRef
+  /** The lab head's open or closed switch. */
+  recruiting: boolean
+  established: string
+  room: string
+  email: string
+  hours: string
+  /** Last updated, as shown. */
+  updated: string
+  overview: string
+  mission: string
+  vision: string
+  approach: string
+  /** Faculty member ids (FacultyMember.id): the head, then the other faculty. */
+  head: number
+  headInterests: string
+  faculty: number[]
+  students: LabStudent[]
+  alumni: LabStudent[]
+  areas: LabTopic[]
+  projects: LabProject[]
+  papers: LabPaper[]
+  resources: LabResource[]
+  /** Google Scholar or similar, under the publications. */
+  scholar?: string
+}
+
+export type LabsPage = {
+  intro: ResearchIntro & { search: string }
+  /** Theme filter chips, in order ("all" first). */
+  themes: { key: string; label: string }[]
+  labs: ResearchLab[]
+  join: { title: string; text: string; steps: { title: string; text: string }[] }
+  journal: { label: string; title: string; text: string; link: PageLink }
+  projects: { label: string; title: string; text: string; link: PageLink }
+  cta: ResearchCta
+}
+
 export type ProjectsPage = {
   intro: ResearchIntro
   /** Type filter options, in order. Contest and paper projects get the warm badge. */

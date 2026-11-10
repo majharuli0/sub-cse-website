@@ -3,6 +3,7 @@ import {
   BookText,
   Calendar,
   Clock,
+  FlaskConical,
   FolderCode,
   GraduationCap,
   IdCard,
@@ -12,7 +13,6 @@ import {
   Monitor,
   Newspaper,
   Phone,
-  Sparkles,
   Target,
   type LucideIcon,
 } from "lucide-react"
@@ -95,8 +95,10 @@ export const updateLinks = {
   notices: "/notices",
 }
 
-// The Research section's pages (app/(site)/research). Areas open at /research/[slug].
+// The Research section's pages (app/(site)/research). Areas open at /research/[slug], labs at
+// /research/labs/[slug].
 export const researchLinks = {
+  labs: "/research/labs",
   areas: "/research",
   projects: "/research/projects",
 }
@@ -182,18 +184,18 @@ export const mainNav: NavItem[] = [
   },
   {
     label: "Research",
-    href: researchLinks.areas,
+    href: researchLinks.labs,
     menu: {
       title: "Research",
-      description: "Faculty and students work on AI, security, data science and IoT.",
-      cta: { label: "Explore research", href: researchLinks.areas },
+      description: "Labs where CSE faculty and students work on AI, security, data science, IoT and software.",
+      cta: { label: "Explore research labs", href: researchLinks.labs },
       layout: "links",
       items: [
         {
-          title: "Research areas",
-          meta: "AI, security, data science, IoT and more",
-          href: researchLinks.areas,
-          icon: Sparkles,
+          title: "Research labs",
+          meta: "Labs, their people and projects",
+          href: researchLinks.labs,
+          icon: FlaskConical,
         },
         { title: "Journal of SUB", meta: "Faculty and student research", href: links.journal, icon: BookText },
         { title: "Student projects", meta: "Thesis and capstone work", href: researchLinks.projects, icon: FolderCode },
@@ -285,7 +287,7 @@ export const footerColumns: { title: string; links: Link[] }[] = [
       { label: "Faculty", href: peopleLinks.faculty },
       { label: "Staff", href: peopleLinks.staff },
       { label: "Alumni", href: peopleLinks.alumni },
-      { label: "Research areas", href: researchLinks.areas },
+      { label: "Research labs", href: researchLinks.labs },
       { label: "Student projects", href: researchLinks.projects },
     ],
   },
