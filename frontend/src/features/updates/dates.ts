@@ -17,10 +17,10 @@ export function formatDate(date: IsoDate) {
   return `${day} ${month} ${year}`
 }
 
-/** The two lines of an event's date tile: "14" and "Oct 2026". */
+/** The two lines of an event's date tile: "14" and "Oct 2026", or "TBA" while there's no date. */
 export function dateTile(event: UpdateEvent) {
   if (event.registrationOpen) return { day: "Open", month: "Now" }
-  if (!event.date) return { day: "[DD]", month: "[Mon]" }
+  if (!event.date) return { day: "TBA", month: "Date to come" }
   const { year, month, day } = parts(event.date)
   return { day: String(day), month: `${month} ${year}` }
 }

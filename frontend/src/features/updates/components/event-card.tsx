@@ -10,6 +10,9 @@ import { cn } from "@/lib/utils"
 
 type EventCardProps = { event: UpdateEvent; typeLabel: string; upcoming: boolean }
 
+/** Links that leave the site (register on another site, a form) open in a new tab. */
+const isExternal = (href: string) => /^https?:\/\//i.test(href)
+
 /**
  * An event: a date tile, what and where, its dates and attachments, and a button when it has an
  * action (register, the course page). Without an action it shows information only.
@@ -51,18 +54,22 @@ export function EventCard({ event, typeLabel, upcoming }: EventCardProps) {
 
       <div className="flex min-w-0 flex-col gap-2">
         <UpdateMeta>
-          <ToneBadge>{typeLabel}</ToneBadge>
+          {typeLabel && <ToneBadge>{typeLabel}</ToneBadge>}
           {open && <ToneBadge className="bg-brand text-brand-foreground">Open now</ToneBadge>}
         </UpdateMeta>
         <h2 className="text-lg leading-[1.3] font-semibold break-words text-heading sm:text-[22px]">{event.title}</h2>
-        <p className="text-[15px] leading-[1.55] text-ink-2 sm:text-base">{event.text}</p>
+        {event.text && (
+          <p className="text-[15px] leading-[1.55] whitespace-pre-line text-ink-2 sm:text-base">{event.text}</p>
+        )}
         <ul className="mt-0.5 flex flex-col gap-1.5 text-sm text-muted-foreground sm:flex-row sm:flex-wrap sm:gap-x-5 sm:gap-y-2">
-          <li className="flex items-center gap-1.5">
-            <MapPin aria-hidden className="size-4 shrink-0 text-subtle" />
-            {event.venue}
-          </li>
-          {dates.map((row) => (
-            <li key={row.label} className="flex items-center gap-1.5">
+          {event.venue && (
+            <li className="flex items-center gap-1.5">
+              <MapPin aria-hidden className="size-4 shrink-0 text-subtle" />
+              {event.venue}
+            </li>
+          )}
+          {dates.map((row, index) => (
+            <li key={`${index}-${row.label}`} className="flex items-center gap-1.5">
               <Calendar aria-hidden className="size-4 shrink-0 text-subtle" />
               <span>
                 <b className="mr-1 font-semibold text-foreground">{row.label}</b>
@@ -92,7 +99,10 @@ export function EventCard({ event, typeLabel, upcoming }: EventCardProps) {
               "border-heading bg-card text-heading hover:bg-tint-primary hover:text-heading dark:border-line-strong dark:bg-card"
           )}
         >
-          <SmartLink href={event.action.href}>
+          <SmartLink
+            href={event.action.href}
+            {...(isExternal(event.action.href) && { target: "_blank", rel: "noopener noreferrer" })}
+          >
             {event.action.label}
             <ArrowRight aria-hidden strokeWidth={2.2} className="size-[18px]" />
           </SmartLink>
@@ -117,7 +127,12 @@ function Attachment({ name, href }: { name: string; href: string | null }) {
     )
   }
   return (
-    <a href={href} target="_blank" rel="noopener" className={cn(chip, "transition-colors hover:border-heading")}>
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn(chip, "transition-colors hover:border-heading")}
+    >
       {icon}
       {name}
     </a>

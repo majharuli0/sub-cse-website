@@ -1,6 +1,6 @@
 import Image from "next/image"
 
-import { getCachedNotices } from "@/api/cached"
+import { getCachedEvents, getCachedNotices } from "@/api/cached"
 import { MoreLink } from "@/components/shared/more-link"
 import { ParallaxImage } from "@/components/shared/parallax"
 import { Reveal } from "@/components/shared/reveal"
@@ -10,7 +10,6 @@ import { updateLinks } from "@/config/site"
 import { homeNews } from "@/features/home/data/news"
 import { StoryPhoto, storyPath } from "@/features/updates/components/news-card"
 import { dateTile, formatDate, sortNotices, upcomingEvents } from "@/features/updates/dates"
-import { eventsPage } from "@/features/updates/data/events"
 import { newsPage } from "@/features/updates/data/news"
 import { getToday } from "@/features/updates/data/today"
 import type { UpdateEvent } from "@/features/updates/types"
@@ -22,19 +21,19 @@ const story = (slug: string) => newsPage.stories.find((item) => item.slug === sl
 const eventHref = (event: UpdateEvent) => event.action?.href ?? updateLinks.events
 
 /** The picks in features/home/data/news.ts, from the Updates lists. Picks that no longer exist are skipped. */
-function homeItems(today: string) {
+function homeItems(today: string, events: UpdateEvent[]) {
   const featured = story(homeNews.featured)
   const latest = homeNews.latest.flatMap((pick): Item[] => {
     if ("story" in pick) {
       const item = story(pick.story)
       return item ? [{ type: "News", date: formatDate(item.date), title: item.title, href: storyPath(item) }] : []
     }
-    const event = eventsPage.events.find((item) => item.id === pick.event)
+    const event = events.find((item) => item.id === pick.event)
     if (!event) return []
-    const date = event.registrationOpen ? "Registration open" : formatDate(event.date)
+    const date = event.registrationOpen ? "Registration open" : event.date ? formatDate(event.date) : "Date TBA"
     return [{ type: "Event", date, title: event.title, href: eventHref(event) }]
   })
-  const upcoming = upcomingEvents(eventsPage.events, today).slice(0, homeNews.upcoming)
+  const upcoming = upcomingEvents(events, today).slice(0, homeNews.upcoming)
   return { featured, latest, upcoming }
 }
 
@@ -53,8 +52,8 @@ async function homeNotices() {
 }
 
 export async function NewsEvents() {
-  const { featured, latest, upcoming } = homeItems(await getToday())
-  const notices = await homeNotices()
+  const [today, { events }, notices] = await Promise.all([getToday(), getCachedEvents(), homeNotices()])
+  const { featured, latest, upcoming } = homeItems(today, events)
 
   return (
     <Section id="news" className="sm:pt-[88px] lg:pt-28">
@@ -141,7 +140,7 @@ export async function NewsEvents() {
                           <span className="line-clamp-2 block text-[15px] font-semibold text-foreground group-hover:text-brand-ink">
                             {event.title}
                           </span>
-                          <span className="block text-[13px] text-subtle">{event.venue}</span>
+                          {event.venue && <span className="block text-[13px] text-subtle">{event.venue}</span>}
                         </span>
                       </SmartLink>
                     </Reveal>

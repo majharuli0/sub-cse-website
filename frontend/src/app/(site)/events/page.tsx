@@ -1,3 +1,4 @@
+import { getCachedEvents } from "@/api/cached"
 import { AdmissionCta } from "@/components/shared/admission-cta"
 import { JsonLd } from "@/components/shared/json-ld"
 import type { Crumb } from "@/components/shared/page-breadcrumbs"
@@ -12,13 +13,14 @@ import { buildMetadata } from "@/lib/seo/metadata"
 export const ensureStatic = "navigation"
 
 const path = updateLinks.events
-const { intro, types, events, cta } = eventsPage
+// The events come from Laravel; the page's text around them stays in the static file.
+const { intro, cta } = eventsPage
 const crumbs: Crumb[] = [{ name: "Home", path: "/" }, { name: "Updates" }, { name: "Events", path }]
 
 export const metadata = buildMetadata({ title: intro.title, description: intro.summary, path, image: intro.image?.src })
 
 export default async function EventsPage() {
-  const today = await getToday()
+  const [today, { events, types }] = await Promise.all([getToday(), getCachedEvents()])
 
   return (
     <>

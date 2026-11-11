@@ -63,23 +63,25 @@ export function SearchField({ label, placeholder, value, onChange }: SearchField
   )
 }
 
-type FilterEmptyProps = { title: string; text: string; action: string; onAction: () => void }
+type FilterEmptyProps = { title: string; text: string; action?: string; onAction?: () => void }
 
-/** Shown in place of the results when nothing matches. */
+/** Shown in place of the results when nothing matches, with a button when there's something to do. */
 export function FilterEmpty({ title, text, action, onAction }: FilterEmptyProps) {
   return (
     <div className="mt-8 rounded-md border border-dashed border-line-strong px-6 py-10 text-center">
       <p className="text-lg font-bold break-words text-heading">{title}</p>
-      <p className="mt-1.5 mb-[18px] text-muted-foreground">{text}</p>
-      <Button
-        type="button"
-        variant="outline"
-        size="brand"
-        onClick={onAction}
-        className="border-heading bg-card text-heading hover:bg-tint-primary hover:text-heading dark:border-line-strong dark:bg-card"
-      >
-        {action}
-      </Button>
+      <p className={cn("mt-1.5 text-muted-foreground", action && onAction && "mb-[18px]")}>{text}</p>
+      {action && onAction && (
+        <Button
+          type="button"
+          variant="outline"
+          size="brand"
+          onClick={onAction}
+          className="border-heading bg-card text-heading hover:bg-tint-primary hover:text-heading dark:border-line-strong dark:bg-card"
+        >
+          {action}
+        </Button>
+      )}
     </div>
   )
 }

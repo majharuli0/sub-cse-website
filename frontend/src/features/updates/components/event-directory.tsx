@@ -7,7 +7,7 @@ import { Container } from "@/components/layout/container"
 import { StickyBar, useScrollBelowBars } from "@/components/shared/sticky-bar"
 import { EventCard } from "@/features/updates/components/event-card"
 import { FilterEmpty, FilterSelect, SearchField } from "@/features/updates/components/filter-controls"
-import { isoToday, pastEvents, upcomingEvents } from "@/features/updates/dates"
+import { isoToday, isUpcoming, pastEvents, upcomingEvents } from "@/features/updates/dates"
 import type { FilterOption, UpdateEvent } from "@/features/updates/types"
 
 type EventDirectoryProps = {
@@ -17,10 +17,11 @@ type EventDirectoryProps = {
   today: string
 }
 
-type When = "up" | "past"
+type When = "all" | "up" | "past"
 
 const ALL = "all"
 const WHEN: FilterOption[] = [
+  { key: "all", label: "All events" },
   { key: "up", label: "Upcoming events" },
   { key: "past", label: "Past events" },
 ]
@@ -43,14 +44,17 @@ export function EventDirectory({ types, events, today: buildDate }: EventDirecto
   const scrollBelowBars = useScrollBelowBars()
   const today = useToday(buildDate)
 
-  const pool = when === "up" ? upcomingEvents(events, today) : pastEvents(events, today)
+  // "All" lists upcoming events (soonest first), then past ones (newest first).
+  const upcoming = upcomingEvents(events, today)
+  const past = pastEvents(events, today)
+  const pool = when === "up" ? upcoming : when === "past" ? past : [...upcoming, ...past]
   const search = query.trim().toLowerCase()
   const shown = pool.filter(
     (event) =>
       (type === ALL || event.type === type) &&
       (!search || `${event.title} ${event.text} ${event.venue}`.toLowerCase().includes(search))
   )
-  const typeLabel = (event: UpdateEvent) => types.find(({ key }) => key === event.type)?.label ?? event.type
+  const typeLabel = (event: UpdateEvent) => types.find(({ key }) => key === event.type)?.label ?? ""
 
   // Bring the results back into view when a shorter list leaves them above the bars.
   const showResults = () => scrollBelowBars(resultsRef.current)
@@ -78,16 +82,19 @@ export function EventDirectory({ types, events, today: buildDate }: EventDirecto
               options={WHEN}
               onChange={(value) => show(value as When)}
             />
-            <FilterSelect
-              label="Type"
-              ariaLabel="Filter events by type"
-              value={type}
-              options={[{ key: ALL, label: "All types" }, ...types]}
-              onChange={(value) => {
-                setType(value)
-                showResults()
-              }}
-            />
+            {/* Types are the event categories in use, so there's no filter until events have one. */}
+            {types.length > 0 && (
+              <FilterSelect
+                label="Type"
+                ariaLabel="Filter events by type"
+                value={type}
+                options={[{ key: ALL, label: "All types" }, ...types]}
+                onChange={(value) => {
+                  setType(value)
+                  showResults()
+                }}
+              />
+            )}
           </div>
           <SearchField
             label="Search events"
@@ -104,7 +111,8 @@ export function EventDirectory({ types, events, today: buildDate }: EventDirecto
       <Container className="pt-7">
         <div ref={resultsRef}>
           <p aria-live="polite" className="text-sm text-muted-foreground">
-            Showing {shown.length} of {pool.length} {when === "up" ? "upcoming" : "past"} events
+            Showing {shown.length} of {pool.length} {when === "up" ? "upcoming " : when === "past" ? "past " : ""}
+            events
           </p>
         </div>
 
@@ -120,14 +128,16 @@ export function EventDirectory({ types, events, today: buildDate }: EventDirecto
                   exit={{ opacity: 0, y: -12 }}
                   transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
                 >
-                  <EventCard event={event} typeLabel={typeLabel(event)} upcoming={when === "up"} />
+                  <EventCard event={event} typeLabel={typeLabel(event)} upcoming={isUpcoming(event, today)} />
                 </m.li>
               ))}
             </AnimatePresence>
           </ul>
         ) : pool.length === 0 ? (
           // Nothing at all on this side (e.g. no upcoming events right now): offer the other side.
-          when === "up" ? (
+          when === "all" ? (
+            <FilterEmpty title="No events yet" text="Contests, seminars and fairs are posted here." />
+          ) : when === "up" ? (
             <FilterEmpty
               title="No upcoming events right now"
               text="New contests, seminars and fairs are posted here. Meanwhile, look back at what happened."
