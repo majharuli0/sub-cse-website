@@ -11,10 +11,8 @@ export type QuickLink = { label: string; meta: string; href: string; icon: Lucid
 
 /** The "News and events" section's picks from the Updates lists (features/updates/data). */
 export type HomeNews = {
-  /** The large story: a news story's slug. */
-  featured: string
-  /** The list under it, in order: stories by slug, events by id. */
-  latest: ({ story: string } | { event: string })[]
+  /** How many stories to list under the large one (featured stories first, then the newest). */
+  latest: number
   /** How many of the next upcoming events to show. */
   upcoming: number
   /** How many notices to show: the first ones from the notices list (from Laravel), pinned first. */

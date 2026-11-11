@@ -1,13 +1,18 @@
 import type { NextConfig } from "next"
-import { PHASE_PRODUCTION_BUILD } from "next/constants"
+import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from "next/constants"
 
-// Hosts allowed for next/image: the API host plus any CDN listed in IMAGE_HOSTS (comma-separated).
-const imageHosts = [
-  process.env.NEXT_PUBLIC_API_URL && new URL(process.env.NEXT_PUBLIC_API_URL).hostname,
-  ...(process.env.IMAGE_HOSTS?.split(",") ?? []),
+// Hosts allowed for next/image: the API host (over its own protocol, so http://localhost works in
+// dev) plus any CDN listed in IMAGE_HOSTS (comma-separated, https).
+const apiUrl = process.env.NEXT_PUBLIC_API_URL ? new URL(process.env.NEXT_PUBLIC_API_URL) : null
+const imagePatterns = [
+  ...(apiUrl
+    ? [{ protocol: apiUrl.protocol === "http:" ? ("http" as const) : ("https" as const), hostname: apiUrl.hostname }]
+    : []),
+  ...(process.env.IMAGE_HOSTS?.split(",") ?? [])
+    .map((host) => host.trim())
+    .filter(Boolean)
+    .map((hostname) => ({ protocol: "https" as const, hostname })),
 ]
-  .map((host) => host && host.trim())
-  .filter((host): host is string => Boolean(host))
 
 const nextConfig: NextConfig = {
   // Dev only: let phones/other computers on the local network load the dev server
@@ -19,7 +24,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
-    remotePatterns: imageHosts.map((hostname) => ({ protocol: "https" as const, hostname })),
+    remotePatterns: imagePatterns,
   },
   turbopack: {
     rules: {
@@ -39,6 +44,10 @@ export default function config(phase: string): NextConfig {
   // A production build without the API would quietly ship the static placeholder content.
   if (phase === PHASE_PRODUCTION_BUILD && !process.env.NEXT_PUBLIC_API_URL) {
     throw new Error("NEXT_PUBLIC_API_URL is not set: production builds need the Laravel API URL (see netlify.toml).")
+  }
+  // `next dev` against a local Laravel: allow its photos (localhost). Never in production builds.
+  if (phase === PHASE_DEVELOPMENT_SERVER && apiUrl && ["localhost", "127.0.0.1"].includes(apiUrl.hostname)) {
+    return { ...nextConfig, images: { ...nextConfig.images, dangerouslyAllowLocalIP: true } }
   }
   return nextConfig
 }

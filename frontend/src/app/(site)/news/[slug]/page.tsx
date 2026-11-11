@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation"
 
+import { getCachedNews, getCachedNewsStory } from "@/api/cached"
 import { Container } from "@/components/layout/container"
 import { AdmissionCta } from "@/components/shared/admission-cta"
 import { JsonLd } from "@/components/shared/json-ld"
@@ -10,22 +11,21 @@ import { FacebookIcon, LinkedinIcon } from "@/components/shared/social-icons"
 import { ToneBadge } from "@/components/shared/tone-badge"
 import { updateLinks } from "@/config/site"
 import { NewsCard, StoryPhoto, storyPath } from "@/features/updates/components/news-card"
+import { StoryGallery } from "@/features/updates/components/story-gallery"
 import { UpdateDate, UpdateMeta } from "@/features/updates/components/update-meta"
-import { getNewsStory, newsPage } from "@/features/updates/data/news"
-import type { NewsStory } from "@/features/updates/types"
+import { newsPage } from "@/features/updates/data/news"
+import type { NewsCategory, NewsStory } from "@/features/updates/types"
 import { absoluteUrl, breadcrumbJsonLd, newsArticleJsonLd } from "@/lib/seo/json-ld"
 import { buildMetadata } from "@/lib/seo/metadata"
-import { cn } from "@/lib/utils"
 
 export const ensureStatic = "navigation"
 
-const { categories, stories, placeholders: ph, cta } = newsPage
-const categoryOf = (story: NewsStory) => categories.find(({ key }) => key === story.category) ?? categories[0]
+const { cta } = newsPage
+/** Stands in for the story list while there are no stories, which a build with Cache Components needs. */
+const NO_STORIES = "__no-stories__"
 
-/** Up to 3 other stories, newest first. Placeholder stories (no source yet) are left out. */
-function moreStories(story: NewsStory) {
-  return stories.filter((other) => other.slug !== story.slug && other.source).slice(0, 3)
-}
+const categoryOf = (categories: NewsCategory[], story: NewsStory): NewsCategory =>
+  categories.find(({ key }) => key === story.category) ?? { key: story.category, label: "", tone: "primary" }
 
 function shareLinks(url: string) {
   const encoded = encodeURIComponent(url)
@@ -39,12 +39,18 @@ function shareLinks(url: string) {
   ]
 }
 
-export function generateStaticParams() {
-  return stories.map((story) => ({ slug: story.slug }))
+/** Stories published later are rendered on their first visit, then cached like the rest. */
+export async function generateStaticParams() {
+  const { stories } = await getCachedNews()
+  return stories.length > 0 ? stories.map((story) => ({ slug: story.slug })) : [{ slug: NO_STORIES }]
+}
+
+async function storyFor(slug: string) {
+  return slug === NO_STORIES ? null : getCachedNewsStory(slug)
 }
 
 export async function generateMetadata({ params }: PageProps<"/news/[slug]">) {
-  const story = getNewsStory((await params).slug)
+  const story = await storyFor((await params).slug)
   if (!story) return buildMetadata({ title: "Story not found", noIndex: true })
 
   return buildMetadata({
@@ -56,15 +62,15 @@ export async function generateMetadata({ params }: PageProps<"/news/[slug]">) {
 }
 
 export default async function NewsStoryPage({ params }: PageProps<"/news/[slug]">) {
-  const story = getNewsStory((await params).slug)
+  const [story, { stories, categories }] = await Promise.all([storyFor((await params).slug), getCachedNews()])
   if (!story) notFound()
 
   const path = storyPath(story)
-  const category = categoryOf(story)
-  const body = story.body ?? ph.body
-  // Real photos, else the design's empty slots.
-  const gallery = story.gallery ?? Array.from({ length: ph.gallery }, () => undefined)
-  const more = moreStories(story)
+  const category = categoryOf(categories, story)
+  const body = story.body ?? []
+  const gallery = story.gallery ?? []
+  // Up to 3 other stories, newest first.
+  const more = stories.filter((other) => other.slug !== story.slug).slice(0, 3)
   const crumbs: Crumb[] = [
     { name: "Home", path: "/" },
     { name: "News", path: updateLinks.news },
@@ -81,7 +87,6 @@ export default async function NewsStoryPage({ params }: PageProps<"/news/[slug]"
             description: story.excerpt,
             image: story.image?.src,
             datePublished: story.date,
-            sameAs: story.source,
           }),
           breadcrumbJsonLd(crumbs),
         ]}
@@ -92,7 +97,9 @@ export default async function NewsStoryPage({ params }: PageProps<"/news/[slug]"
             <PageBreadcrumbs crumbs={crumbs} />
             <Reveal className="mt-7">
               <UpdateMeta>
-                <ToneBadge tone={category.tone}>{category.badge ?? category.label}</ToneBadge>
+                {(category.badge || category.label) && (
+                  <ToneBadge tone={category.tone}>{category.badge ?? category.label}</ToneBadge>
+                )}
                 <UpdateDate date={story.date} />
               </UpdateMeta>
             </Reveal>
@@ -111,44 +118,35 @@ export default async function NewsStoryPage({ params }: PageProps<"/news/[slug]"
         </header>
 
         <Container className="max-w-[880px]">
-          <Reveal className="mt-6 sm:mt-9">
-            <StoryPhoto
-              image={story.image}
-              priority
-              sizes="(min-width: 881px) 800px, 100vw"
-              className="aspect-video rounded-md"
-            />
-          </Reveal>
+          {story.image && (
+            <Reveal className="mt-6 sm:mt-9">
+              <StoryPhoto
+                image={story.image}
+                priority
+                sizes="(min-width: 881px) 800px, 100vw"
+                className="aspect-video rounded-md"
+              />
+            </Reveal>
+          )}
 
-          <Reveal className="mt-8">
-            {body.map((paragraph) => (
-              <p key={paragraph} className="mb-5 text-base leading-[1.8] text-foreground sm:text-lg">
-                {paragraph}
-              </p>
-            ))}
-          </Reveal>
+          {body.length > 0 && (
+            <Reveal className="mt-8">
+              {body.map((paragraph, i) => (
+                <p key={i} className="mb-5 text-base leading-[1.8] text-foreground sm:text-lg">
+                  {paragraph}
+                </p>
+              ))}
+            </Reveal>
+          )}
 
           {gallery.length > 0 && (
-            <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {gallery.map((photo, i) => {
-                // On phones (2 per row) an odd last photo takes the whole row.
-                const wide = gallery.length % 2 === 1 && i === gallery.length - 1
-                return (
-                  <Reveal
-                    as="li"
-                    key={photo?.src ?? i}
-                    index={i}
-                    className={cn("min-w-0", wide && "max-sm:col-span-2")}
-                  >
-                    <StoryPhoto
-                      image={photo}
-                      sizes={wide ? "(min-width: 561px) 260px, 100vw" : "(min-width: 561px) 260px, 50vw"}
-                      className={cn("aspect-[4/3] rounded-md", wide && "max-sm:aspect-[8/3]")}
-                    />
-                  </Reveal>
-                )
-              })}
-            </ul>
+            <Reveal>
+              <StoryGallery
+                photos={gallery}
+                tag={category.badge ?? category.label}
+                className={body.length > 0 ? "mt-3" : "mt-8"}
+              />
+            </Reveal>
           )}
 
           <div className="mt-9 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
@@ -177,7 +175,7 @@ export default async function NewsStoryPage({ params }: PageProps<"/news/[slug]"
           <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
             {more.map((other, i) => (
               <Reveal as="li" key={other.slug} index={i} className="min-w-0">
-                <NewsCard story={other} category={categoryOf(other)} excerpt={false} />
+                <NewsCard story={other} category={categoryOf(categories, other)} excerpt={false} />
               </Reveal>
             ))}
           </ul>

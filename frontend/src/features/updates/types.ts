@@ -45,18 +45,18 @@ export type NewsStory = {
   title: string
   /** One or two lines; also the story page's lead. */
   excerpt: string
-  /** 16:9 or wider. A "Photo needed" slot shows until there is one. */
+  /** 16:9 or wider. Without one, the card and story page show no photo. */
   image?: ImageRef
-  /** The story as first published on sub.ac.bd. Stories without one are still placeholders. */
-  source?: string
+  /** Marked "Featured" in the CMS: the home page's large story. */
+  featured?: boolean
 }
 
-/** A story's page content. Every field is optional; the page's placeholders fill what's missing. */
+/** A story's page content. Without a body the page shows the excerpt only; without photos, no gallery. */
 export type NewsStoryDetails = {
-  /** Paragraphs of the full story. */
+  /** Paragraphs of the full story (plain text). */
   body?: string[]
-  /** More photos, shown under the story. */
-  gallery?: ImageRef[]
+  /** More photos, shown under the story; each opens large in the photo viewer. */
+  gallery?: (ImageRef & { width?: number; height?: number })[]
 }
 
 export type NewsStoryPage = NewsStory & NewsStoryDetails
@@ -68,8 +68,6 @@ export type NewsPage = {
   /** Newest first. The first story that matches the filters is shown large. */
   stories: NewsStory[]
   cta: UpdatesCta
-  /** Stand-ins on a story page while its details are missing (the design's bracketed text). */
-  placeholders: { body: string[]; gallery: number }
 }
 
 // ── /events ─────────────────────────────────────────────────────────────────

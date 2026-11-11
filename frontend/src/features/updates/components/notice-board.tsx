@@ -96,7 +96,7 @@ export function NoticeBoard({ categories, notices, help }: NoticeBoardProps) {
           <FilterEmpty
             title={
               notices.length === 0
-                ? "[PLACEHOLDER] No notices to show yet"
+                ? "No notices yet"
                 : search
                   ? `No notices match “${query.trim()}”`
                   : "No notices match your filters"

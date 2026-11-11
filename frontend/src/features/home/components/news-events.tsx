@@ -1,6 +1,6 @@
 import Image from "next/image"
 
-import { getCachedEvents, getCachedNotices } from "@/api/cached"
+import { getCachedEvents, getCachedNews, getCachedNotices } from "@/api/cached"
 import { MoreLink } from "@/components/shared/more-link"
 import { ParallaxImage } from "@/components/shared/parallax"
 import { Reveal } from "@/components/shared/reveal"
@@ -8,33 +8,42 @@ import { Section, SectionHeader } from "@/components/shared/section"
 import { SmartLink } from "@/components/shared/smart-link"
 import { updateLinks } from "@/config/site"
 import { homeNews } from "@/features/home/data/news"
-import { StoryPhoto, storyPath } from "@/features/updates/components/news-card"
+import { storyPath } from "@/features/updates/components/news-card"
 import { dateTile, formatDate, sortNotices, upcomingEvents } from "@/features/updates/dates"
-import { newsPage } from "@/features/updates/data/news"
 import { getToday } from "@/features/updates/data/today"
-import type { UpdateEvent } from "@/features/updates/types"
+import type { NewsCategory, NewsStory, UpdateEvent } from "@/features/updates/types"
+import { cn } from "@/lib/utils"
 
-type Item = { type: "News" | "Event"; date: string; title: string; href: string }
+/** A story row: its category ("Department news", "Achievement"), date, title and link. */
+type Item = { type: string; date: string; title: string; href: string }
 
-const story = (slug: string) => newsPage.stories.find((item) => item.slug === slug)
 /** An event links out (register, course page) when it can, else to the events page. */
 const eventHref = (event: UpdateEvent) => event.action?.href ?? updateLinks.events
 
-/** The picks in features/home/data/news.ts, from the Updates lists. Picks that no longer exist are skipped. */
-function homeItems(today: string, events: UpdateEvent[]) {
-  const featured = story(homeNews.featured)
-  const latest = homeNews.latest.flatMap((pick): Item[] => {
-    if ("story" in pick) {
-      const item = story(pick.story)
-      return item ? [{ type: "News", date: formatDate(item.date), title: item.title, href: storyPath(item) }] : []
-    }
-    const event = events.find((item) => item.id === pick.event)
-    if (!event) return []
-    const date = event.registrationOpen ? "Registration open" : event.date ? formatDate(event.date) : "Date TBA"
-    return [{ type: "Event", date, title: event.title, href: eventHref(event) }]
+/**
+ * Stories only (events have their own column): those marked "Featured" in the CMS first, then the
+ * rest, each group newest first. The first is the large story; the next few are listed under it.
+ */
+function homeItems(today: string, stories: NewsStory[], categories: NewsCategory[], events: UpdateEvent[]) {
+  const ordered = [...stories.filter((story) => story.featured), ...stories.filter((story) => !story.featured)]
+  const labelOf = (story: NewsStory) => {
+    const category = categories.find(({ key }) => key === story.category)
+    return category?.badge ?? category?.label ?? "News"
+  }
+  const toItem = (story: NewsStory): Item => ({
+    type: labelOf(story),
+    date: formatDate(story.date),
+    title: story.title,
+    href: storyPath(story),
   })
-  const upcoming = upcomingEvents(events, today).slice(0, homeNews.upcoming)
-  return { featured, latest, upcoming }
+
+  const [featured, ...others] = ordered
+  return {
+    featured,
+    featuredType: featured ? labelOf(featured) : "",
+    latest: others.slice(0, homeNews.latest).map(toItem),
+    upcoming: upcomingEvents(events, today).slice(0, homeNews.upcoming),
+  }
 }
 
 /** The first notices from the notices page's list (pinned first). */
@@ -52,8 +61,13 @@ async function homeNotices() {
 }
 
 export async function NewsEvents() {
-  const [today, { events }, notices] = await Promise.all([getToday(), getCachedEvents(), homeNotices()])
-  const { featured, latest, upcoming } = homeItems(today, events)
+  const [today, { events }, { stories, categories }, notices] = await Promise.all([
+    getToday(),
+    getCachedEvents(),
+    getCachedNews(),
+    homeNotices(),
+  ])
+  const { featured, featuredType, latest, upcoming } = homeItems(today, stories, categories, events)
 
   return (
     <Section id="news" className="sm:pt-[88px] lg:pt-28">
@@ -70,9 +84,12 @@ export async function NewsEvents() {
             <Reveal>
               <SmartLink
                 href={storyPath(featured)}
-                className="group grid items-center gap-4 border-b border-line pb-6 md:grid-cols-2 md:gap-6"
+                className={cn(
+                  "group grid items-center gap-4 border-b border-line pb-6",
+                  featured.image && "md:grid-cols-2 md:gap-6"
+                )}
               >
-                {featured.image ? (
+                {featured.image && (
                   <Reveal
                     variant="image"
                     className="relative aspect-[16/10] overflow-hidden rounded-xl md:aspect-[4/3]"
@@ -88,11 +105,9 @@ export async function NewsEvents() {
                       />
                     </ParallaxImage>
                   </Reveal>
-                ) : (
-                  <StoryPhoto className="aspect-[16/10] rounded-xl md:aspect-[4/3]" />
                 )}
                 <span>
-                  <NewsMeta item={{ type: "News", date: formatDate(featured.date) }} />
+                  <NewsMeta item={{ type: featuredType, date: formatDate(featured.date) }} />
                   <span className="my-2 line-clamp-3 block text-[19px] leading-[1.3] font-semibold text-heading transition-colors group-hover:text-brand-ink sm:text-[22px]">
                     {featured.title}
                   </span>

@@ -1,7 +1,7 @@
 import type { IsoDate, Notice, UpdateEvent } from "@/features/updates/types"
 
 /** Shown where a date isn't known yet. */
-export const DATE_PLACEHOLDER = "[Date]"
+export const DATE_PLACEHOLDER = "Date TBA"
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -10,7 +10,7 @@ function parts(date: string) {
   return { year, month: MONTHS[month - 1], day }
 }
 
-/** "14 Oct 2026", or "[Date]" when the date isn't known yet. */
+/** "14 Oct 2026", or "Date TBA" when the date isn't known yet. */
 export function formatDate(date: IsoDate) {
   if (!date) return DATE_PLACEHOLDER
   const { year, month, day } = parts(date)

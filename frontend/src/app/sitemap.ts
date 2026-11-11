@@ -7,10 +7,12 @@ import { areaPath } from "@/features/research/components/area-card"
 import { researchAreasPage } from "@/features/research/data/areas"
 import { labPath, labsPage } from "@/features/research/data/labs"
 import { storyPath } from "@/features/updates/components/news-card"
-import { newsPage } from "@/features/updates/data/news"
+import { getCachedNews } from "@/api/cached"
 import { absoluteUrl } from "@/lib/seo/json-ld"
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { stories } = await getCachedNews()
+
   return [
     { url: siteConfig.url, changeFrequency: "monthly", priority: 1 },
     ...[...Object.values(aboutLinks), ...Object.values(peopleLinks)].map((path) => ({
@@ -48,7 +50,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
-    ...newsPage.stories.map((story) => ({
+    ...stories.map((story) => ({
       url: absoluteUrl(storyPath(story)),
       ...(story.date && { lastModified: story.date }),
       changeFrequency: "yearly" as const,

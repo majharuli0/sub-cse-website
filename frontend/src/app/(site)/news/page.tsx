@@ -1,3 +1,4 @@
+import { getCachedNews } from "@/api/cached"
 import { AdmissionCta } from "@/components/shared/admission-cta"
 import { JsonLd } from "@/components/shared/json-ld"
 import type { Crumb } from "@/components/shared/page-breadcrumbs"
@@ -12,13 +13,16 @@ import { buildMetadata } from "@/lib/seo/metadata"
 export const ensureStatic = "navigation"
 
 const path = updateLinks.news
-const { intro, categories, stories, cta } = newsPage
+// The stories come from Laravel; the page's text around them stays in the static file.
+const { intro, cta } = newsPage
 // "Updates" has no page of its own (like "People" on the faculty page).
 const crumbs: Crumb[] = [{ name: "Home", path: "/" }, { name: "Updates" }, { name: "News", path }]
 
 export const metadata = buildMetadata({ title: intro.title, description: intro.summary, path, image: intro.image?.src })
 
-export default function NewsPage() {
+export default async function NewsPage() {
+  const { stories, categories } = await getCachedNews()
+
   return (
     <>
       <JsonLd

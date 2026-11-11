@@ -116,7 +116,7 @@ export function NewsDirectory({ categories, stories }: NewsDirectoryProps) {
           <FilterEmpty
             title={
               stories.length === 0
-                ? "[PLACEHOLDER] No stories to show yet"
+                ? "No stories yet"
                 : search
                   ? `No stories match “${query.trim()}”`
                   : "No stories match your filters"

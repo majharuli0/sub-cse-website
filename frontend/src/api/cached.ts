@@ -4,9 +4,12 @@ import { cacheLife, cacheTag } from "next/cache"
 
 import { getCourseDetails } from "@/api/courses"
 import { getEvents } from "@/api/events"
+import { getNews, getNewsStory } from "@/api/news"
 import { getNotices } from "@/api/notices"
 import { eventsPage } from "@/features/updates/data/events"
+import { newsPage } from "@/features/updates/data/news"
 import { noticesPage } from "@/features/updates/data/notices"
+import type { NewsCategory, NewsPage, NewsStoryPage } from "@/features/updates/types"
 
 /**
  * Server cache for PAGES (not TanStack). Pages call these so their HTML is
@@ -17,6 +20,18 @@ export const CACHE_TAGS = {
   COURSES: "courses",
   NOTICES: "notices",
   EVENTS: "events",
+  NEWS: "news",
+}
+
+/**
+ * In dev, CMS changes show on the next refresh or two (refreshed every second). In production the
+ * cache lasts hours and Laravel's revalidate call refreshes it right away. The dev values are the
+ * shortest allowed on fully static pages (`ensureStatic = "navigation"`): `stale` at least 30 seconds
+ * and `expire` at least 5 minutes, or Next.js treats the data as request-time and reports an error.
+ */
+function devOrHours() {
+  if (process.env.NODE_ENV === "development") cacheLife({ stale: 30, revalidate: 1, expire: 300 })
+  else cacheLife("hours")
 }
 
 /** Each type in the site's usual order; ones the site doesn't know yet go last. */
@@ -44,9 +59,7 @@ export async function getCachedNotices() {
 
   try {
     const { notices, categories } = await getNotices()
-    // In dev, admin changes show on refresh; in production, Laravel's revalidate call refreshes it.
-    if (process.env.NODE_ENV === "development") cacheLife("seconds")
-    else cacheLife("hours")
+    devOrHours()
     return { notices, categories: inOrder(categories, noticesPage.categories) }
   } catch {
     cacheLife("minutes")
@@ -64,11 +77,49 @@ export async function getCachedEvents() {
 
   try {
     const { events, types } = await getEvents()
-    if (process.env.NODE_ENV === "development") cacheLife("seconds")
-    else cacheLife("hours")
+    devOrHours()
     return { events, types: inOrder(types, eventsPage.types) }
   } catch {
     cacheLife("minutes")
     return { events: eventsPage.events, types: eventsPage.types }
+  }
+}
+
+/**
+ * Stories for /news, story pages, the sitemap and the home page, with the categories they use. Badge
+ * text and colour come from the static categories by key; a category the site doesn't know yet gets
+ * the default colour. If Laravel can't be reached, the static stories show instead.
+ */
+export async function getCachedNews(): Promise<{ stories: NewsPage["stories"]; categories: NewsCategory[] }> {
+  "use cache"
+  cacheTag(CACHE_TAGS.NEWS)
+
+  try {
+    const { stories, categories } = await getNews()
+    devOrHours()
+    const styled = categories.map((category): NewsCategory => ({
+      tone: "primary",
+      ...newsPage.categories.find(({ key }) => key === category.key),
+      ...category,
+    }))
+    return { stories, categories: inOrder(styled, newsPage.categories) }
+  } catch {
+    cacheLife("minutes")
+    return { stories: newsPage.stories, categories: newsPage.categories }
+  }
+}
+
+/** One story's page content; null when there is no such published story. */
+export async function getCachedNewsStory(slug: string): Promise<NewsStoryPage | null> {
+  "use cache"
+  cacheTag(CACHE_TAGS.NEWS)
+
+  try {
+    const story = await getNewsStory(slug)
+    devOrHours()
+    return story
+  } catch {
+    cacheLife("minutes")
+    return newsPage.stories.find((story) => story.slug === slug) ?? null
   }
 }
