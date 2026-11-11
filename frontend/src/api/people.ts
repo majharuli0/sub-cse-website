@@ -2,7 +2,14 @@ import api, { type ApiError } from "@/api/axios"
 import { ENDPOINTS } from "@/api/endpoints"
 import { toPlainText } from "@/api/plain-text"
 import { staticPublications } from "@/features/people/data/faculty-profiles"
-import type { FacultyGroup, FacultyMember, FacultyProfile, ProfileLink } from "@/features/people/types"
+import type {
+  FacultyGroup,
+  FacultyMember,
+  FacultyProfile,
+  FilterOption,
+  ProfileLink,
+  StaffMember,
+} from "@/features/people/types"
 
 type ApiGroup = {
   person_type: string
@@ -90,17 +97,49 @@ function toMember({ content, extra }: ApiPerson): FacultyMember {
 
 /** The faculty in the CMS's order, with the role groups (in order) for the filter and badges. */
 export async function getFaculty() {
+  const [people, groups] = await peopleOfType("faculty")
+  return {
+    members: people.map(toMember),
+    groups: groups.map((group): FacultyGroup => ({
+      key: group.group_key,
+      label: group.label,
+      title: text(group.badge_title),
+    })),
+  }
+}
+
+/** Everyone of one type (CMS order) and that type's groups (in order). */
+async function peopleOfType(type: "faculty" | "staff") {
   const [people, groups] = await Promise.all([
-    api.get<{ data: ApiPerson[] }>(ENDPOINTS.PEOPLE, { params: { type: "faculty", per_page: 100 } }),
+    api.get<{ data: ApiPerson[] }>(ENDPOINTS.PEOPLE, { params: { type, per_page: 100 } }),
     api.get<{ data: ApiGroup[] }>(ENDPOINTS.PEOPLE_GROUPS),
   ])
+  return [
+    people.data.data,
+    groups.data.data.filter((group) => group.person_type === type).sort((a, b) => a.sort_order - b.sort_order),
+  ] as const
+}
 
+/**
+ * The staff in the CMS's order, with their teams for the filter. A card shows the photo, name,
+ * designation and scope: the CMS's profile tag, else the team ("Department office").
+ */
+export async function getStaff() {
+  const [people, groups] = await peopleOfType("staff")
+  const teamOf = (key: string | undefined) => groups.find((group) => group.group_key === key)
   return {
-    members: people.data.data.map(toMember),
-    groups: groups.data.data
-      .filter((group) => group.person_type === "faculty")
-      .sort((a, b) => a.sort_order - b.sort_order)
-      .map((group): FacultyGroup => ({ key: group.group_key, label: group.label, title: text(group.badge_title) })),
+    members: people.map(({ content, extra }): StaffMember => ({
+      id: String(content.id),
+      name: content.name,
+      initials: initialsOf(content.name),
+      team: extra.group?.group_key ?? "",
+      role: content.designation ?? "",
+      tag: text(extra.profile_tag) ?? teamOf(extra.group?.group_key)?.label ?? "",
+      photo: content.profile_media
+        ? { src: content.profile_media.url, alt: content.profile_media.alt_text || content.name }
+        : undefined,
+    })),
+    teams: groups.map((group): FilterOption => ({ value: group.group_key, label: group.label })),
   }
 }
 

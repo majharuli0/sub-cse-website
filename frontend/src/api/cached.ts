@@ -6,9 +6,10 @@ import { getCourseDetails } from "@/api/courses"
 import { getEvents } from "@/api/events"
 import { getNews, getNewsStory } from "@/api/news"
 import { getNotices } from "@/api/notices"
-import { getFaculty, getFacultyProfile } from "@/api/people"
+import { getFaculty, getFacultyProfile, getStaff } from "@/api/people"
 import { facultyPage, facultyProfileUrl } from "@/features/people/data/faculty"
 import { getFacultyProfile as staticFacultyProfile } from "@/features/people/data/faculty-profiles"
+import { staffPage } from "@/features/people/data/staff"
 import type { FacultyProfile } from "@/features/people/types"
 import { eventsPage } from "@/features/updates/data/events"
 import { newsPage } from "@/features/updates/data/news"
@@ -145,6 +146,21 @@ export async function getCachedFaculty() {
     cacheLife("minutes")
     const members = facultyPage.members.map((member) => ({ ...member, profileUrl: facultyProfileUrl(member.id) }))
     return { members, groups: facultyPage.groups }
+  }
+}
+
+/** Staff for /staff, with their teams. If Laravel can't be reached, the page lists no one. */
+export async function getCachedStaff() {
+  "use cache"
+  cacheTag(CACHE_TAGS.PEOPLE)
+
+  try {
+    const staff = await getStaff()
+    devOrHours()
+    return staff
+  } catch {
+    cacheLife("minutes")
+    return { members: staffPage.members, teams: staffPage.teams }
   }
 }
 

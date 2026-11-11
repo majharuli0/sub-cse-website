@@ -1,16 +1,8 @@
-import type { StaffMember, StaffPage } from "@/features/people/types"
+import type { StaffPage } from "@/features/people/types"
 
-// Static content until the Laravel endpoint exists; it should return this same StaffPage shape.
-// The design has no staff yet: replace these placeholders with real names, designations and photos.
-
-const placeholder = (id: string, team: "office" | "lab"): StaffMember => ({
-  id,
-  name: "[Staff name]",
-  team,
-  role: "[Designation]",
-  tag: team === "office" ? "Department office" : "Computer labs",
-})
-
+// The staff come from Laravel (GET /v1/website/people?type=staff, see api/people.ts); there is no
+// static list, so if Laravel can't be reached the page lists no one. The rest (intro, teams used
+// only as a fallback, CTA) is static.
 export const staffPage: StaffPage = {
   intro: {
     eyebrow: "People",
@@ -23,16 +15,7 @@ export const staffPage: StaffPage = {
     { value: "office", label: "Department office" },
     { value: "lab", label: "Computer labs" },
   ],
-  members: [
-    placeholder("office-1", "office"),
-    placeholder("office-2", "office"),
-    placeholder("office-3", "office"),
-    placeholder("lab-1", "lab"),
-    placeholder("lab-2", "lab"),
-    placeholder("lab-3", "lab"),
-    placeholder("lab-4", "lab"),
-    placeholder("lab-5", "lab"),
-  ],
+  members: [],
   cta: {
     title: "Need help from the department?",
     subtitle: "Email or call the CSE office. The admission office is also open on Fridays and Saturdays.",
