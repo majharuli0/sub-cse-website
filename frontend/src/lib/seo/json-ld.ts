@@ -78,7 +78,7 @@ type PersonInput = {
   role: string
   url?: string
   image?: string
-  sameAs?: string
+  sameAs?: string | string[]
   /** Their employer, when it isn't the department (alumni). */
   employer?: string
 }
@@ -121,7 +121,7 @@ type ProfileInput = PersonInput & {
   path: string
   email?: string
   /** The person's page elsewhere, e.g. their university profile. */
-  sameAs?: string
+  sameAs?: string | string[]
   knowsAbout?: string[]
 }
 
@@ -155,7 +155,7 @@ type ArticleInput = {
   /** ISO date; left out while unknown. */
   datePublished?: string | null
   /** The same story published elsewhere (e.g. on sub.ac.bd). */
-  sameAs?: string
+  sameAs?: string | string[]
 }
 
 /** A news story page (e.g. /news/[slug]). */

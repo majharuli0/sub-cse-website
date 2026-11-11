@@ -2,8 +2,9 @@ import { contact } from "@/config/site"
 import { facultyPage } from "@/features/people/data/faculty"
 import type { FacultyDetails, FacultyProfile, FacultyProfilePage } from "@/features/people/types"
 
-// Static content until the Laravel endpoint exists; a profile endpoint should return FacultyDetails
-// for a member. Keyed by the member's sub.ac.bd id (FacultyMember.id).
+// Profiles come from Laravel (GET /v1/website/people/{slug}, see api/people.ts). These details are
+// used only when Laravel can't be reached, except the publication titles, which profiles show until
+// a member's papers are in the CMS (staticPublications). Keyed by the sub.ac.bd id (FacultyMember.id).
 const details: Record<number, FacultyDetails> = {
   44: {
     email: "tarek@sub.edu.bd",
@@ -181,26 +182,15 @@ const details: Record<number, FacultyDetails> = {
 
 export const facultyProfilePage: FacultyProfilePage = {
   address: contact.address,
-  // The design's stand-ins for details we don't have yet. Remove this to hide whatever they fill.
-  placeholders: {
-    bio: "[Short biography of {name}: teaching focus, research journey and years at SUB.]",
-    experience: ["[Position], [Organization], [Years]", "[Position], [Organization], [Years]"],
-    education: ["[Degree], [University], [Year]"],
-    research: ["[Research area]"],
-    publications: [
-      "[Paper title]. [Authors]. [Journal or conference], [Year].",
-      "[Paper title]. [Authors]. [Journal or conference], [Year].",
-      "[Paper title]. [Authors]. [Journal or conference], [Year].",
-    ],
-    publicationCount: "[Number] publications",
-    email: "[Email]",
-    office: "[Room], [Building]",
-    phone: "09606782338, ext. [Ext.]",
-    officeHours: "[Days and times]",
-  },
-  more: { title: "More faculty", subtitle: "Teachers you may also want to meet.", link: "All faculty" },
 }
 
+/**
+ * A member's publication titles (by sub.ac.bd id). Profiles show these until the member's papers
+ * are entered in the CMS's Publications module, which then take their place.
+ */
+export const staticPublications = (id: number) => details[id]?.publications
+
+/** A profile from the static data, used only when Laravel can't be reached. */
 export function getFacultyProfile(slug: string): FacultyProfile | undefined {
   const member = facultyPage.members.find((m) => m.slug === slug)
   return member && { ...member, ...details[member.id] }

@@ -19,8 +19,13 @@ export type PeopleIntro = {
 export type FacultyGroup = { key: string; label: string; title?: string }
 
 export type FacultyMember = {
-  /** Id of the profile on sub.ac.bd (see facultyProfileUrl). */
+  /**
+   * Id of the profile on sub.ac.bd (see facultyProfileUrl): the research and lab pages refer to
+   * members by it. Members added in the CMS without one get a large id of their own.
+   */
   id: number
+  /** The member's profile on the university website, when known (search engines' sameAs). */
+  profileUrl?: string
   name: string
   /** Profile page: /faculty/[slug]. */
   slug: string
@@ -49,7 +54,10 @@ export type FacultyPage = {
 
 // ── /faculty/[slug] ─────────────────────────────────────────────────────────
 
-/** A member's profile details. Every field is optional; a profile tab with nothing to show is left out. */
+/**
+ * A member's profile details. Every field is optional: a section with nothing to show is left out,
+ * and so is a tab with no sections.
+ */
 export type FacultyDetails = {
   email?: string
   /** Short bio (About tab). */
@@ -67,33 +75,18 @@ export type FacultyDetails = {
   office?: string
   phone?: string
   officeHours?: string
+  /** Professional links (website, LinkedIn, Google Scholar…), in the CMS's order (Contact tab). */
+  links?: ProfileLink[]
 }
+
+/** `type` is the CMS's link type ("website", "linkedin", "google_scholar"…); it picks the icon. */
+export type ProfileLink = { type: string; label: string; url: string }
 
 export type FacultyProfile = FacultyMember & FacultyDetails
-
-/**
- * Stand-ins shown while a member's details are missing (the design's bracketed text).
- * `{name}` in `bio` is replaced with the member's name. Remove a field to hide what it fills.
- */
-export type ProfilePlaceholders = {
-  bio?: string
-  experience?: string[]
-  education?: string[]
-  research?: string[]
-  publications?: string[]
-  /** Replaces the publication count line when the publications are placeholders. */
-  publicationCount?: string
-  email?: string
-  office?: string
-  phone?: string
-  officeHours?: string
-}
 
 export type FacultyProfilePage = {
   /** Contact tab address (the department's). */
   address: string
-  placeholders?: ProfilePlaceholders
-  more: { title: string; subtitle: string; link: string }
 }
 
 // ── /staff ──────────────────────────────────────────────────────────────────

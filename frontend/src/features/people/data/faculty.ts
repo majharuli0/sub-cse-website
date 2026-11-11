@@ -1,8 +1,8 @@
 import type { FacultyMember, FacultyPage } from "@/features/people/types"
 
-// Static content until the Laravel endpoint exists; it should return this same FacultyPage shape.
-// The one list of faculty: the home page's carousel picks from these members (features/home/data/people.ts),
-// and each profile page (/faculty/[slug]) adds its details from faculty-profiles.ts.
+// The faculty list comes from Laravel (GET /v1/website/people, see api/people.ts); the members below
+// show only if Laravel can't be reached. The research area and lab pages still read this list (they
+// are static for now). The rest (intro, CTA) is static.
 
 /** The member's profile on the university website (used as the Person's sameAs). */
 export const facultyProfileUrl = (id: number) => `https://sub.ac.bd/faculty/${id}`

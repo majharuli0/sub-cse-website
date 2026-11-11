@@ -1,5 +1,7 @@
-import { GraduationCap } from "lucide-react"
+import { BookOpen, Code, ExternalLink, Fingerprint, FlaskConical, Globe, GraduationCap } from "lucide-react"
 
+import { LinkedinIcon } from "@/components/shared/social-icons"
+import type { ProfileLink } from "@/features/people/types"
 import { cn } from "@/lib/utils"
 
 const text = "text-base leading-[1.75] text-ink-2 sm:text-[17px]"
@@ -102,5 +104,52 @@ export function ContactGrid({ rows }: { rows: ContactRow[] }) {
         </div>
       ))}
     </dl>
+  )
+}
+
+/** An icon for each common link type; anything else gets a plain link icon. */
+const LINK_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  website: Globe,
+  linkedin: LinkedinIcon,
+  google_scholar: GraduationCap,
+  scholar: GraduationCap,
+  orcid: Fingerprint,
+  researchgate: FlaskConical,
+  github: Code,
+  publications: BookOpen,
+}
+
+/** Professional links (website, LinkedIn, Google Scholar…). Each opens in a new tab. */
+export function ProfileLinks({ links }: { links: ProfileLink[] }) {
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2">
+      {links.map((link, i) => {
+        const Icon = LINK_ICONS[link.type] ?? ExternalLink
+        return (
+          <li key={`${i}-${link.url}`} className="min-w-0">
+            <a
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center gap-3.5 rounded-md border border-line px-4 py-3.5 transition-colors hover:border-heading"
+            >
+              <span className="grid size-10 shrink-0 place-items-center rounded-md bg-tint-primary text-heading">
+                <Icon className="size-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-base font-semibold text-heading group-hover:underline group-hover:underline-offset-4">
+                  {link.label}
+                </span>
+                <span className="block truncate text-[13px] text-muted-foreground">
+                  {link.url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "")}
+                </span>
+              </span>
+              <ExternalLink aria-hidden className="size-4 shrink-0 text-subtle" />
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          </li>
+        )
+      })}
+    </ul>
   )
 }

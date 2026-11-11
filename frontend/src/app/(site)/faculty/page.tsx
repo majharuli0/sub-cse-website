@@ -1,3 +1,4 @@
+import { getCachedFaculty } from "@/api/cached"
 import { AdmissionCta } from "@/components/shared/admission-cta"
 import { Directory } from "@/components/shared/directory"
 import { JsonLd } from "@/components/shared/json-ld"
@@ -5,20 +6,25 @@ import type { Crumb } from "@/components/shared/page-breadcrumbs"
 import { PanelHero } from "@/components/shared/panel-hero"
 import { peopleLinks } from "@/config/site"
 import { FacultyCard, personGrid } from "@/features/people/components/person-card"
-import { facultyPage, facultyProfileUrl } from "@/features/people/data/faculty"
+import { facultyPage } from "@/features/people/data/faculty"
 import { absoluteUrl, breadcrumbJsonLd, pageJsonLd, peopleJsonLd } from "@/lib/seo/json-ld"
 import { buildMetadata } from "@/lib/seo/metadata"
 
 export const ensureStatic = "navigation"
 
 const path = peopleLinks.faculty
-const { intro, groups, members, cta } = facultyPage
+// The faculty come from Laravel; the page's text around them stays in the static file.
+const { intro, cta } = facultyPage
 // "People" has no page of its own (like "About" on the About pages).
 const crumbs: Crumb[] = [{ name: "Home", path: "/" }, { name: "People" }, { name: "Faculty", path }]
 
 export const metadata = buildMetadata({ title: intro.title, description: intro.summary, path, image: intro.image?.src })
 
-export default function FacultyPage() {
+export default async function FacultyPage() {
+  const { members, groups: allGroups } = await getCachedFaculty()
+  // A role with no members would only ever show the empty state.
+  const groups = allGroups.filter((group) => members.some((member) => member.group === group.key))
+
   return (
     <>
       <JsonLd
@@ -37,7 +43,7 @@ export default function FacultyPage() {
               name: member.name,
               role: member.role,
               url: absoluteUrl(`${path}/${member.slug}`),
-              sameAs: facultyProfileUrl(member.id),
+              sameAs: member.profileUrl,
               image: member.photo?.src,
             })),
           }),

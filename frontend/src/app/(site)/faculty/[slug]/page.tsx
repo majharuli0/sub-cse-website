@@ -1,17 +1,17 @@
 import { notFound } from "next/navigation"
 
+import { getCachedFaculty, getCachedFacultyProfile } from "@/api/cached"
+
 import { AdmissionCta } from "@/components/shared/admission-cta"
 import { JsonLd } from "@/components/shared/json-ld"
-import { MoreLink } from "@/components/shared/more-link"
 import type { Crumb } from "@/components/shared/page-breadcrumbs"
-import { Section, SectionHeader } from "@/components/shared/section"
 import { peopleLinks } from "@/config/site"
-import { FacultyCard, personGrid } from "@/features/people/components/person-card"
 import { ProfileHero } from "@/features/people/components/profile-hero"
 import {
   ContactGrid,
   EducationList,
   ExperienceList,
+  ProfileLinks,
   ProfileSection,
   ProfileText,
   PublicationList,
@@ -19,36 +19,35 @@ import {
   type ContactRow,
 } from "@/features/people/components/profile-sections"
 import { ProfileTabs, ProfileTabsProvider } from "@/features/people/components/profile-tabs"
-import { facultyPage, facultyProfileUrl } from "@/features/people/data/faculty"
-import { facultyProfilePage, getFacultyProfile } from "@/features/people/data/faculty-profiles"
+import { facultyPage } from "@/features/people/data/faculty"
+import { facultyProfilePage } from "@/features/people/data/faculty-profiles"
 import type { FacultyProfile } from "@/features/people/types"
 import { absoluteUrl, breadcrumbJsonLd, profileJsonLd } from "@/lib/seo/json-ld"
 import { buildMetadata } from "@/lib/seo/metadata"
-import { cn } from "@/lib/utils"
 
 export const ensureStatic = "navigation"
 
-const { address, placeholders: ph, more } = facultyProfilePage
+const { address } = facultyProfilePage
 const profilePath = (profile: FacultyProfile) => `${peopleLinks.faculty}/${profile.slug}`
+/** Stands in for the faculty list while it's empty, which a build with Cache Components needs. */
+const NO_FACULTY = "__no-faculty__"
 
-/** The profile's tabs in order. A tab only appears when it has something to show. */
+/** The profile's tabs in order. A section only shows with content, and a tab only with a section. */
 function profileTabs(profile: FacultyProfile) {
-  const bio = profile.bio ?? ph?.bio?.replace("{name}", profile.name.replace(/,.*$/, ""))
-  const experience = profile.experience ?? ph?.experience
-  const education = profile.education ?? ph?.education
-  const research = profile.research ?? ph?.research
-  const publications = profile.publications ?? ph?.publications
-  const publicationCount = profile.publications
-    ? `${profile.publications.length} publications in journals and conference proceedings.`
-    : (ph?.publicationCount ?? "")
+  const { bio, experience, education, research, publications } = profile
+  const publicationCount = publications
+    ? `${publications.length} publication${publications.length === 1 ? "" : "s"} in journals and conference proceedings.`
+    : ""
 
-  // A row shows the member's detail, else its placeholder, else nothing.
-  const email = profile.email ?? ph?.email
   const rows: ContactRow[] = [
-    { label: "Email", value: email ?? "", href: profile.email && `mailto:${profile.email}` },
-    { label: "Office", value: profile.office ?? ph?.office ?? "" },
-    { label: "Phone", value: profile.phone ?? ph?.phone ?? "" },
-    { label: "Office hours", value: profile.officeHours ?? ph?.officeHours ?? "" },
+    { label: "Email", value: profile.email ?? "", href: profile.email && `mailto:${profile.email}` },
+    { label: "Office", value: profile.office ?? "" },
+    {
+      label: "Phone",
+      value: profile.phone ?? "",
+      href: profile.phone && `tel:${profile.phone.replace(/[^\d+]/g, "")}`,
+    },
+    { label: "Office hours", value: profile.officeHours ?? "" },
     { label: "Address", value: address, wide: true },
   ]
   const contact = rows.filter((row) => row.value !== "")
@@ -109,29 +108,33 @@ function profileTabs(profile: FacultyProfile) {
       id: "contact",
       label: "Contact",
       content: (
-        <ProfileSection title="Contact">
-          <ContactGrid rows={contact} />
-        </ProfileSection>
+        <>
+          <ProfileSection title="Contact">
+            <ContactGrid rows={contact} />
+          </ProfileSection>
+          {profile.links && (
+            <ProfileSection title="Professional links">
+              <ProfileLinks links={profile.links} />
+            </ProfileSection>
+          )}
+        </>
       ),
     },
   ].filter((tab) => !!tab)
 }
 
-/** Up to 4 others: the same role group first, then the rest, in list order. */
-function moreFaculty(profile: FacultyProfile) {
-  const others = facultyPage.members.filter((member) => member.id !== profile.id)
-  return [
-    ...others.filter((member) => member.group === profile.group),
-    ...others.filter((member) => member.group !== profile.group),
-  ].slice(0, 4)
+/** Members added later are rendered on their first visit, then cached like the rest. */
+export async function generateStaticParams() {
+  const { members } = await getCachedFaculty()
+  return members.length > 0 ? members.map((member) => ({ slug: member.slug })) : [{ slug: NO_FACULTY }]
 }
 
-export function generateStaticParams() {
-  return facultyPage.members.map((member) => ({ slug: member.slug }))
+async function profileFor(slug: string) {
+  return slug === NO_FACULTY ? null : getCachedFacultyProfile(slug)
 }
 
 export async function generateMetadata({ params }: PageProps<"/faculty/[slug]">) {
-  const profile = getFacultyProfile((await params).slug)
+  const profile = await profileFor((await params).slug)
   if (!profile) return buildMetadata({ title: "Faculty member not found", noIndex: true })
 
   return buildMetadata({
@@ -143,12 +146,12 @@ export async function generateMetadata({ params }: PageProps<"/faculty/[slug]">)
 }
 
 export default async function FacultyProfilePage({ params }: PageProps<"/faculty/[slug]">) {
-  const profile = getFacultyProfile((await params).slug)
+  const [profile, { groups }] = await Promise.all([profileFor((await params).slug), getCachedFaculty()])
   if (!profile) notFound()
 
   const path = profilePath(profile)
   const tabs = profileTabs(profile)
-  const group = facultyPage.groups.find((g) => g.key === profile.group)
+  const group = groups.find((g) => g.key === profile.group)
   const crumbs: Crumb[] = [
     { name: "Home", path: "/" },
     { name: "Faculty", path: peopleLinks.faculty },
@@ -166,7 +169,13 @@ export default async function FacultyProfilePage({ params }: PageProps<"/faculty
             url: absoluteUrl(path),
             image: profile.photo?.src,
             email: profile.email,
-            sameAs: facultyProfileUrl(profile.id),
+            sameAs: [
+              ...new Set(
+                [profile.profileUrl, ...(profile.links ?? []).map((link) => link.url)].filter(
+                  (url): url is string => !!url
+                )
+              ),
+            ],
             knowsAbout: profile.research,
           }),
           breadcrumbJsonLd(crumbs),
@@ -182,21 +191,6 @@ export default async function FacultyProfilePage({ params }: PageProps<"/faculty
         />
         <ProfileTabs tabs={tabs} />
       </ProfileTabsProvider>
-
-      <Section className="pt-14 sm:pt-20">
-        <SectionHeader
-          title={more.title}
-          subtitle={more.subtitle}
-          actions={<MoreLink href={peopleLinks.faculty}>{more.link}</MoreLink>}
-        />
-        <ul className={cn("grid", personGrid)}>
-          {moreFaculty(profile).map((member) => (
-            <li key={member.id} className="min-w-0">
-              <FacultyCard member={member} layout="grid" />
-            </li>
-          ))}
-        </ul>
-      </Section>
 
       <AdmissionCta className="mt-16 sm:mt-24" copy={facultyPage.cta} />
     </>

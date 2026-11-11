@@ -5,4 +5,7 @@ export const ENDPOINTS = {
   EVENTS: "/v1/website/events",
   NEWS: "/v1/website/news",
   NEWS_STORY: (slug: string) => `/v1/website/news/${encodeURIComponent(slug)}`,
+  PEOPLE: "/v1/website/people",
+  PERSON: (slug: string) => `/v1/website/people/${encodeURIComponent(slug)}`,
+  PEOPLE_GROUPS: "/v1/website/people/groups",
 }

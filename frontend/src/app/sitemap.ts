@@ -2,16 +2,16 @@ import type { MetadataRoute } from "next"
 
 import { aboutLinks, peopleLinks, researchLinks, siteConfig, updateLinks } from "@/config/site"
 import { courses } from "@/features/courses/data"
-import { facultyPage } from "@/features/people/data/faculty"
+
 import { areaPath } from "@/features/research/components/area-card"
 import { researchAreasPage } from "@/features/research/data/areas"
 import { labPath, labsPage } from "@/features/research/data/labs"
 import { storyPath } from "@/features/updates/components/news-card"
-import { getCachedNews } from "@/api/cached"
+import { getCachedFaculty, getCachedNews } from "@/api/cached"
 import { absoluteUrl } from "@/lib/seo/json-ld"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { stories } = await getCachedNews()
+  const [{ stories }, { members }] = await Promise.all([getCachedNews(), getCachedFaculty()])
 
   return [
     { url: siteConfig.url, changeFrequency: "monthly", priority: 1 },
@@ -25,7 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "yearly" as const,
       priority: 0.8,
     })),
-    ...facultyPage.members.map((member) => ({
+    ...members.map((member) => ({
       url: absoluteUrl(`${peopleLinks.faculty}/${member.slug}`),
       changeFrequency: "monthly" as const,
       priority: 0.5,

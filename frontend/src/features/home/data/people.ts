@@ -1,5 +1,5 @@
-// The faculty carousel, in order: ids of members from the faculty page's list (features/people/data/faculty.ts).
-export const homeFacultyIds = [333, 44, 400, 436, 294, 435, 319, 184, 334, 349, 393, 428, 437, 438, 458]
+// The faculty carousel shows every active faculty member from Laravel, in the CMS's order
+// (features/home/components/faculty.tsx).
 
 // The alumni carousel, in order: ids from the alumni page's list (features/people/data/alumni.ts).
 export const homeAlumniIds = [

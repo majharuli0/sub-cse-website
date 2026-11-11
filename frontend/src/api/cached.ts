@@ -6,6 +6,10 @@ import { getCourseDetails } from "@/api/courses"
 import { getEvents } from "@/api/events"
 import { getNews, getNewsStory } from "@/api/news"
 import { getNotices } from "@/api/notices"
+import { getFaculty, getFacultyProfile } from "@/api/people"
+import { facultyPage, facultyProfileUrl } from "@/features/people/data/faculty"
+import { getFacultyProfile as staticFacultyProfile } from "@/features/people/data/faculty-profiles"
+import type { FacultyProfile } from "@/features/people/types"
 import { eventsPage } from "@/features/updates/data/events"
 import { newsPage } from "@/features/updates/data/news"
 import { noticesPage } from "@/features/updates/data/notices"
@@ -21,6 +25,7 @@ export const CACHE_TAGS = {
   NOTICES: "notices",
   EVENTS: "events",
   NEWS: "news",
+  PEOPLE: "people",
 }
 
 /**
@@ -121,5 +126,40 @@ export async function getCachedNewsStory(slug: string): Promise<NewsStoryPage | 
   } catch {
     cacheLife("minutes")
     return newsPage.stories.find((story) => story.slug === slug) ?? null
+  }
+}
+
+/**
+ * Faculty for /faculty, profiles, the home carousel and the sitemap, with the role groups. If Laravel
+ * can't be reached, the static list shows instead.
+ */
+export async function getCachedFaculty() {
+  "use cache"
+  cacheTag(CACHE_TAGS.PEOPLE)
+
+  try {
+    const faculty = await getFaculty()
+    devOrHours()
+    return faculty
+  } catch {
+    cacheLife("minutes")
+    const members = facultyPage.members.map((member) => ({ ...member, profileUrl: facultyProfileUrl(member.id) }))
+    return { members, groups: facultyPage.groups }
+  }
+}
+
+/** One faculty profile; null when there is no such active member. */
+export async function getCachedFacultyProfile(slug: string): Promise<FacultyProfile | null> {
+  "use cache"
+  cacheTag(CACHE_TAGS.PEOPLE)
+
+  try {
+    const profile = await getFacultyProfile(slug)
+    devOrHours()
+    return profile
+  } catch {
+    cacheLife("minutes")
+    const profile = staticFacultyProfile(slug)
+    return profile ? { ...profile, profileUrl: facultyProfileUrl(profile.id) } : null
   }
 }
