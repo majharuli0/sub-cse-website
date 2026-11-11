@@ -12,7 +12,6 @@ import { ParallaxImage } from "@/components/shared/parallax"
 import { SectionHeader } from "@/components/shared/section"
 import { useImagesLoaded } from "@/hooks/useImagesLoaded"
 import { cn } from "@/lib/utils"
-import { galleryFilters, galleryItems } from "@/features/home/data/gallery"
 import type { GalleryCategory, GalleryItem } from "@/features/home/types"
 import { aboutLinks } from "@/config/site"
 
@@ -33,7 +32,7 @@ const bentoSlots = [
 ]
 
 /** Shared id that lets a tile's card expand into the viewer and shrink back. */
-export const cardId = (item: GalleryItem) => `gallery-card-${item.src}`
+export const cardId = (item: GalleryItem) => `gallery-card-${item.album}-${item.src}`
 
 // The <li> is what the in-view observer watches (never clipped — a fully clipped element
 // never reports as visible); its inner layer expands top → bottom (curtain wipe).
@@ -49,13 +48,23 @@ const curtainVariants: Variants = {
 
 export type Viewer = { origin: number; current: number }
 
-export function GalleryBrowser() {
+type GalleryBrowserProps = {
+  /** Every photo, in order; "All" shows the first ones in the bento layout. */
+  photos: GalleryItem[]
+  /** "All" first, then the categories that have photos. */
+  filters: { value: "all" | GalleryCategory; label: string }[]
+}
+
+/** How many photos the home page shows: the bento's tiles, or a short grid for one category. */
+const SHOWN = { all: bentoSlots.length, category: 6 }
+
+export function GalleryBrowser({ photos, filters }: GalleryBrowserProps) {
   const [filter, setFilter] = useState<"all" | GalleryCategory>("all")
   // origin = the tile the card expanded from (and shrinks back into); current = photo being viewed
   const [viewer, setViewer] = useState<Viewer | null>(null)
 
-  const items = galleryItems.filter((item) => filter === "all" || item.category === filter)
   const bento = filter === "all"
+  const items = photos.filter((item) => bento || item.category === filter).slice(0, bento ? SHOWN.all : SHOWN.category)
 
   return (
     <>
@@ -65,7 +74,7 @@ export function GalleryBrowser() {
         actions={
           <>
             <FilterPills
-              options={galleryFilters}
+              options={filters}
               value={filter}
               onChange={setFilter}
               label="Filter photos"
@@ -86,7 +95,11 @@ export function GalleryBrowser() {
       >
         <AnimatePresence mode="popLayout">
           {items.map((item, i) => (
-            <GalleryCell key={item.src} delay={(i % 6) * 0.08} className={cn(bento && bentoSlots[i])}>
+            <GalleryCell
+              key={`${item.album}-${item.src}`}
+              delay={(i % 6) * 0.08}
+              className={cn(bento && bentoSlots[i])}
+            >
               <GalleryTile
                 item={item}
                 expanded={viewer?.origin === i}

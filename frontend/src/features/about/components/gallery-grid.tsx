@@ -5,6 +5,7 @@ import { AnimatePresence } from "motion/react"
 
 import { PhotoPlaceholder } from "@/components/shared/photo-placeholder"
 import { SectionHeader } from "@/components/shared/section"
+import { Button } from "@/components/ui/button"
 import { useGalleryFilter } from "@/features/about/components/gallery-filter"
 import type { Album } from "@/features/about/gallery"
 import { GalleryCell, GalleryTile, Lightbox, type Viewer } from "@/features/home/components/gallery-browser"
@@ -16,6 +17,8 @@ type Slot = { key: string; album: string; title: string; photo?: GalleryItem }
 /** Phones: a photo this wide (width / height), or with a title this long, gets the whole row. */
 const WIDE_RATIO = 1.8
 const LONG_TITLE = 32
+/** Photos per page: shown at first, and added by each "Load more photos". */
+const PAGE = 12
 
 /**
  * Which tiles span the full row on phones. The rest sit two per row; if that leaves one
@@ -39,13 +42,18 @@ function phoneWide(slots: Slot[], featured: boolean) {
 export function GalleryGrid({ albums, note }: { albums: Album[]; note?: string }) {
   const { album, setAlbum } = useGalleryFilter()
   const [viewer, setViewer] = useState<Viewer | null>(null)
+  // How many tiles show, per album: PAGE at first, PAGE more per "Load more photos".
+  const [paging, setPaging] = useState({ album, count: PAGE })
+  const count = paging.album === album ? paging.count : PAGE
 
   const slots: Slot[] = albums.flatMap(({ name, photos, placeholders }) => [
-    ...photos.map((photo) => ({ key: photo.src, album: name, title: photo.title, photo })),
+    ...photos.map((photo) => ({ key: `${name}:${photo.src}`, album: name, title: photo.title, photo })),
     ...placeholders.map((title) => ({ key: `${name}:${title}`, album: name, title })),
   ])
-  const shown = slots.filter((slot) => album === "all" || slot.album === album)
-  const photos = shown.flatMap((slot) => (slot.photo ? [slot.photo] : []))
+  const matching = slots.filter((slot) => album === "all" || slot.album === album)
+  const shown = matching.slice(0, count)
+  // The viewer browses every photo in the album, not only the tiles loaded so far.
+  const photos = matching.flatMap((slot) => (slot.photo ? [slot.photo] : []))
   const featured = album === "all"
   const wide = phoneWide(shown, featured)
 
@@ -98,6 +106,24 @@ export function GalleryGrid({ albums, note }: { albums: Album[]; note?: string }
             ))}
           </AnimatePresence>
         </ul>
+      )}
+      {matching.length > PAGE && (
+        <div className="mt-7 flex flex-col items-center gap-3">
+          <p aria-live="polite" className="text-sm text-muted-foreground">
+            Showing {shown.length} of {matching.length} photos
+          </p>
+          {shown.length < matching.length && (
+            <Button
+              type="button"
+              variant="outline"
+              size="brand"
+              onClick={() => setPaging({ album, count: count + PAGE })}
+              className="border-heading bg-card text-heading hover:bg-tint-primary hover:text-heading dark:border-line-strong dark:bg-card"
+            >
+              Load more photos
+            </Button>
+          )}
+        </div>
       )}
       {note && <p className="mt-5 text-sm text-subtle">{note}</p>}
 

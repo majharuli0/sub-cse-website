@@ -8,4 +8,7 @@ export const ENDPOINTS = {
   PEOPLE: "/v1/website/people",
   PERSON: (slug: string) => `/v1/website/people/${encodeURIComponent(slug)}`,
   PEOPLE_GROUPS: "/v1/website/people/groups",
+  GALLERY_CATEGORIES: "/v1/website/gallery-categories",
+  GALLERIES: "/v1/website/galleries",
+  GALLERY_ITEMS: (slug: string) => `/v1/website/galleries/${encodeURIComponent(slug)}/items`,
 }

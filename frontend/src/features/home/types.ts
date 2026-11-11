@@ -24,7 +24,8 @@ export type Program = { level: ProgramLevel; title: string; meta: string; href: 
 
 export type ResearchCard = { tag: string; title: string; meta: string; href: string }
 
-export type GalleryCategory = "Events" | "Academics" | "Campus life"
+/** A photo category from the CMS (e.g. "Events"); the home gallery filters by it. Empty when none. */
+export type GalleryCategory = string
 export type GalleryItem = ImageRef & {
   title: string
   category: GalleryCategory

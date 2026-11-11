@@ -1,7 +1,7 @@
 import type { GalleryPage } from "@/features/about/types"
 
-// Static content until the Laravel endpoint exists; it should return this same GalleryPage shape.
-// The photos themselves are shared with the home page: features/home/data/gallery.ts.
+// The albums and photos come from Laravel (see api/gallery.ts); the albums below and the photos in
+// features/home/data/gallery.ts only show if Laravel can't be reached. The intro is static.
 export const galleryPage: GalleryPage = {
   intro: {
     eyebrow: "Gallery",
@@ -14,12 +14,6 @@ export const galleryPage: GalleryPage = {
     { name: "Classes and labs" },
     { name: "Innovation and projects" },
     { name: "Campus life" },
-    { name: "IUPC 2026" },
   ],
-  placeholders: [
-    { album: "Classes and labs", title: "Lab class in session" },
-    { album: "IUPC 2026", title: "IUPC 2026 contest floor" },
-    { album: "IUPC 2026", title: "IUPC 2026 prize giving" },
-  ],
-  note: "To add photos, send them with an album name and a one line caption.",
+  placeholders: [],
 }

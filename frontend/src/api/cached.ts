@@ -4,6 +4,7 @@ import { cacheLife, cacheTag } from "next/cache"
 
 import { getCourseDetails } from "@/api/courses"
 import { getEvents } from "@/api/events"
+import { getGallery } from "@/api/gallery"
 import { getNews, getNewsStory } from "@/api/news"
 import { getNotices } from "@/api/notices"
 import { getFaculty, getFacultyProfile, getStaff } from "@/api/people"
@@ -11,6 +12,8 @@ import { facultyPage, facultyProfileUrl } from "@/features/people/data/faculty"
 import { getFacultyProfile as staticFacultyProfile } from "@/features/people/data/faculty-profiles"
 import { staffPage } from "@/features/people/data/staff"
 import type { FacultyProfile } from "@/features/people/types"
+import { galleryPage } from "@/features/about/data/gallery"
+import { galleryFilters, galleryItems } from "@/features/home/data/gallery"
 import { eventsPage } from "@/features/updates/data/events"
 import { newsPage } from "@/features/updates/data/news"
 import { noticesPage } from "@/features/updates/data/notices"
@@ -27,6 +30,7 @@ export const CACHE_TAGS = {
   EVENTS: "events",
   NEWS: "news",
   PEOPLE: "people",
+  GALLERY: "gallery",
 }
 
 /**
@@ -177,5 +181,27 @@ export async function getCachedFacultyProfile(slug: string): Promise<FacultyProf
     cacheLife("minutes")
     const profile = staticFacultyProfile(slug)
     return profile ? { ...profile, profileUrl: facultyProfileUrl(profile.id) } : null
+  }
+}
+
+/**
+ * The gallery for /gallery and the home page: photos, albums with photos, and the categories in use.
+ * If Laravel can't be reached, the static photos show instead.
+ */
+export async function getCachedGallery() {
+  "use cache"
+  cacheTag(CACHE_TAGS.GALLERY)
+
+  try {
+    const gallery = await getGallery()
+    devOrHours()
+    return gallery
+  } catch {
+    cacheLife("minutes")
+    return {
+      photos: galleryItems,
+      albums: galleryPage.albums,
+      categories: galleryFilters.filter((option) => option.value !== "all"),
+    }
   }
 }
