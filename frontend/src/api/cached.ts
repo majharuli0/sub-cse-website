@@ -24,8 +24,9 @@ import type { NewsCategory, NewsPage, NewsStoryPage } from "@/features/updates/t
 
 /**
  * Server cache for PAGES (not TanStack). Pages call these so their HTML is
- * prebuilt (fast + SEO) and Laravel is hit at most once an hour.
- * Laravel can refresh a tag right away via POST /api/revalidate.
+ * prebuilt (fast + SEO). The shared api profile in next.config.ts reads
+ * API_CACHE_REVALIDATE_SECONDS for both normal results and API-error fallbacks.
+ * POST /api/revalidate can also expire a tag immediately.
  */
 export const CACHE_TAGS = {
   COURSES: "courses",
@@ -40,14 +41,13 @@ export const CACHE_TAGS = {
 /** The alumni directory, with static content only when the API request fails. */
 export async function getCachedAlumni() {
   "use cache"
+  cacheLife("api")
   cacheTag(CACHE_TAGS.ALUMNI)
 
   try {
     const result = await getAlumni()
-    devOrHours()
     return result
   } catch {
-    cacheLife("minutes")
     return { alumni: alumniPage.alumni, countries: alumniPage.countries }
   }
 }
@@ -55,28 +55,16 @@ export async function getCachedAlumni() {
 /** The CMS chooses the homepage alumni and their order independently of the directory. */
 export async function getCachedHomeAlumni() {
   "use cache"
+  cacheLife("api")
   cacheTag(CACHE_TAGS.ALUMNI)
 
   try {
     const { alumni } = await getAlumni()
     const selected = await getHomeAlumni(alumni)
-    devOrHours()
     return selected
   } catch {
-    cacheLife("minutes")
     return homeAlumniIds.flatMap((id) => alumniPage.alumni.filter((person) => person.id === id))
   }
-}
-
-/**
- * In dev, CMS changes show on the next refresh or two (refreshed every second). In production the
- * cache lasts hours and Laravel's revalidate call refreshes it right away. The dev values are the
- * shortest allowed on fully static pages (`ensureStatic = "navigation"`): `stale` at least 30 seconds
- * and `expire` at least 5 minutes, or Next.js treats the data as request-time and reports an error.
- */
-function devOrHours() {
-  if (process.env.NODE_ENV === "development") cacheLife({ stale: 30, revalidate: 1, expire: 300 })
-  else cacheLife("hours")
 }
 
 /** Each type in the site's usual order; ones the site doesn't know yet go last. */
@@ -88,7 +76,7 @@ function inOrder<T extends { key: string }>(items: T[], known: { key: string }[]
 
 export async function getCachedCourseDetails(slug: string) {
   "use cache"
-  cacheLife("hours")
+  cacheLife("api")
   cacheTag(CACHE_TAGS.COURSES)
 
   return getCourseDetails(slug)
@@ -96,36 +84,34 @@ export async function getCachedCourseDetails(slug: string) {
 
 /**
  * Notices for /notices and the home page. If Laravel can't be reached, the static notices show
- * instead, cached only for minutes so the real ones come back soon.
+ * instead, retried on the same environment-configured server revalidation schedule.
  */
 export async function getCachedNotices() {
   "use cache"
+  cacheLife("api")
   cacheTag(CACHE_TAGS.NOTICES)
 
   try {
     const { notices, categories } = await getNotices()
-    devOrHours()
     return { notices, categories: inOrder(categories, noticesPage.categories) }
   } catch {
-    cacheLife("minutes")
     return { notices: noticesPage.notices, categories: noticesPage.categories }
   }
 }
 
 /**
  * Events for /events and the home page, with the types they use. If Laravel can't be reached, the
- * static events show instead, cached only for minutes so the real ones come back soon.
+ * static events show instead, retried on the same environment-configured server revalidation schedule.
  */
 export async function getCachedEvents() {
   "use cache"
+  cacheLife("api")
   cacheTag(CACHE_TAGS.EVENTS)
 
   try {
     const { events, types } = await getEvents()
-    devOrHours()
     return { events, types: inOrder(types, eventsPage.types) }
   } catch {
-    cacheLife("minutes")
     return { events: eventsPage.events, types: eventsPage.types }
   }
 }
@@ -137,11 +123,11 @@ export async function getCachedEvents() {
  */
 export async function getCachedNews(): Promise<{ stories: NewsPage["stories"]; categories: NewsCategory[] }> {
   "use cache"
+  cacheLife("api")
   cacheTag(CACHE_TAGS.NEWS)
 
   try {
     const { stories, categories } = await getNews()
-    devOrHours()
     const styled = categories.map((category): NewsCategory => ({
       tone: "primary",
       ...newsPage.categories.find(({ key }) => key === category.key),
@@ -149,7 +135,6 @@ export async function getCachedNews(): Promise<{ stories: NewsPage["stories"]; c
     }))
     return { stories, categories: inOrder(styled, newsPage.categories) }
   } catch {
-    cacheLife("minutes")
     return { stories: newsPage.stories, categories: newsPage.categories }
   }
 }
@@ -157,14 +142,13 @@ export async function getCachedNews(): Promise<{ stories: NewsPage["stories"]; c
 /** One story's page content; null when there is no such published story. */
 export async function getCachedNewsStory(slug: string): Promise<NewsStoryPage | null> {
   "use cache"
+  cacheLife("api")
   cacheTag(CACHE_TAGS.NEWS)
 
   try {
     const story = await getNewsStory(slug)
-    devOrHours()
     return story
   } catch {
-    cacheLife("minutes")
     return newsPage.stories.find((story) => story.slug === slug) ?? null
   }
 }
@@ -175,14 +159,13 @@ export async function getCachedNewsStory(slug: string): Promise<NewsStoryPage | 
  */
 export async function getCachedFaculty() {
   "use cache"
+  cacheLife("api")
   cacheTag(CACHE_TAGS.PEOPLE)
 
   try {
     const faculty = await getFaculty()
-    devOrHours()
     return faculty
   } catch {
-    cacheLife("minutes")
     const members = facultyPage.members.map((member) => ({ ...member, profileUrl: facultyProfileUrl(member.id) }))
     return { members, groups: facultyPage.groups }
   }
@@ -191,14 +174,13 @@ export async function getCachedFaculty() {
 /** Staff for /staff, with their teams. If Laravel can't be reached, the page lists no one. */
 export async function getCachedStaff() {
   "use cache"
+  cacheLife("api")
   cacheTag(CACHE_TAGS.PEOPLE)
 
   try {
     const staff = await getStaff()
-    devOrHours()
     return staff
   } catch {
-    cacheLife("minutes")
     return { members: staffPage.members, teams: staffPage.teams }
   }
 }
@@ -206,14 +188,13 @@ export async function getCachedStaff() {
 /** One faculty profile; null when there is no such active member. */
 export async function getCachedFacultyProfile(slug: string): Promise<FacultyProfile | null> {
   "use cache"
+  cacheLife("api")
   cacheTag(CACHE_TAGS.PEOPLE)
 
   try {
     const profile = await getFacultyProfile(slug)
-    devOrHours()
     return profile
   } catch {
-    cacheLife("minutes")
     const profile = staticFacultyProfile(slug)
     return profile ? { ...profile, profileUrl: facultyProfileUrl(profile.id) } : null
   }
@@ -225,14 +206,13 @@ export async function getCachedFacultyProfile(slug: string): Promise<FacultyProf
  */
 export async function getCachedGallery() {
   "use cache"
+  cacheLife("api")
   cacheTag(CACHE_TAGS.GALLERY)
 
   try {
     const gallery = await getGallery()
-    devOrHours()
     return gallery
   } catch {
-    cacheLife("minutes")
     return {
       photos: galleryItems,
       albums: galleryPage.albums,

@@ -1,5 +1,6 @@
 import type { NextConfig } from "next"
 import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from "next/constants"
+import { apiCacheLife } from "./src/config/api-cache"
 
 // Hosts allowed for next/image: the API host (over its own protocol, so http://localhost works in
 // dev) plus any CDN listed in IMAGE_HOSTS (comma-separated, https).
@@ -20,6 +21,9 @@ const nextConfig: NextConfig = {
   // opened by IP, so nothing is interactive and animated content stays invisible.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*", "*.local"],
   cacheComponents: true,
+  cacheLife: {
+    api: apiCacheLife(),
+  },
   partialPrefetching: true,
   poweredByHeader: false,
   images: {
