@@ -8,8 +8,8 @@ import { FilterPills } from "@/components/shared/filter-pills"
 import { ParallaxImage } from "@/components/shared/parallax"
 import { Reveal } from "@/components/shared/reveal"
 import { SmartLink } from "@/components/shared/smart-link"
-import { programLevelLabel, programLevels, programs } from "@/features/home/data/programs"
-import type { ProgramLevel } from "@/features/home/types"
+import { programLevelLabel, programLevels } from "@/features/home/data/programs"
+import type { Program, ProgramLevel } from "@/features/home/types"
 
 const levelColor: Record<ProgramLevel, string> = {
   ug: "text-[#2f6fd0] dark:text-[#7aa6ee]",
@@ -18,7 +18,7 @@ const levelColor: Record<ProgramLevel, string> = {
 }
 
 /** Level filter + program cards (client: holds the selected level). */
-export function ProgramFilter() {
+export function ProgramFilter({ programs }: { programs: Program[] }) {
   const [level, setLevel] = useState<"all" | ProgramLevel>("all")
   const visible = programs.filter((program) => level === "all" || program.level === level)
 
@@ -55,7 +55,7 @@ export function ProgramFilter() {
               <span className="block px-3.5 py-3 sm:p-4">
                 <span className={`flex items-center gap-1.5 text-[13px] font-semibold ${levelColor[program.level]}`}>
                   <span aria-hidden className="size-[7px] rounded-full bg-current" />
-                  {programLevelLabel[program.level]}
+                  {program.levelLabel ?? programLevelLabel[program.level]}
                 </span>
                 <span className="my-1.5 block text-base leading-[1.3] font-semibold text-heading sm:text-lg">
                   {program.title}

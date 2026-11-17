@@ -20,7 +20,14 @@ export type HomeNews = {
 }
 
 export type ProgramLevel = "ug" | "pg" | "short"
-export type Program = { level: ProgramLevel; title: string; meta: string; href: string; image: ImageRef }
+export type Program = {
+  level: ProgramLevel
+  levelLabel?: string
+  title: string
+  meta: string
+  href: string
+  image: ImageRef
+}
 
 export type ResearchCard = { tag: string; title: string; meta: string; href: string }
 

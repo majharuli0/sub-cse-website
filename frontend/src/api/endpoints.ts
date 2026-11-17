@@ -2,7 +2,7 @@
 export const ENDPOINTS = {
   ALUMNI: "/v1/website/alumni",
   HOME_ALUMNI: "/v1/website/pages/home/sections/alumni_carousel/selections",
-  COURSE_DETAILS: (slug: string) => `/courses/${slug}`,
+  COURSE_DETAILS: (slug: string) => `/v1/website/programs/${encodeURIComponent(slug)}`,
   NOTICES: "/v1/website/notices",
   EVENTS: "/v1/website/events",
   NEWS: "/v1/website/news",

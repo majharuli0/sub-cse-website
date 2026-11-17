@@ -4,6 +4,7 @@ import { Reveal } from "@/components/shared/reveal"
 import { AnchorSection, sectionTitle } from "@/components/shared/section"
 import type { Course, HighlightIcon } from "@/features/courses/types"
 import { cn } from "@/lib/utils"
+import { CmsRichText } from "@/components/shared/cms-rich-text"
 
 const icons: Record<HighlightIcon, LucideIcon> = {
   lab: Monitor,
@@ -25,7 +26,11 @@ export function CourseOverview({ id, overview }: { id: string; overview: NonNull
           <h2 id={`${id}-heading`} className={sectionTitle}>
             {overview.title ?? "Program overview"}
           </h2>
-          <p className="mt-3.5 text-[17px] leading-[1.7] text-ink-2">{overview.body}</p>
+          <CmsRichText
+            html={overview.bodyHtml}
+            fallback={overview.body}
+            className="mt-3.5 text-[17px] leading-[1.7] text-ink-2"
+          />
         </Reveal>
 
         {highlights?.length ? (
@@ -40,7 +45,11 @@ export function CourseOverview({ id, overview }: { id: string; overview: NonNull
                     </span>
                     <div>
                       <p className="font-semibold text-heading">{item.title}</p>
-                      <p className="mt-0.5 text-[15px] text-muted-foreground">{item.description}</p>
+                      <CmsRichText
+                        html={item.descriptionHtml}
+                        fallback={item.description}
+                        className="mt-0.5 text-[15px] text-muted-foreground"
+                      />
                     </div>
                   </div>
                 </Reveal>

@@ -3,7 +3,9 @@ import "server-only"
 import { cacheLife, cacheTag } from "next/cache"
 
 import { getAlumni, getHomeAlumni } from "@/api/alumni"
-import { getCourseDetails } from "@/api/courses"
+import { getCourseDetails, getProgramCards } from "@/api/courses"
+import type { ApiError } from "@/api/axios"
+import { getCourse } from "@/features/courses/data"
 import { getEvents } from "@/api/events"
 import { getGallery } from "@/api/gallery"
 import { getNews, getNewsStory } from "@/api/news"
@@ -79,7 +81,23 @@ export async function getCachedCourseDetails(slug: string) {
   cacheLife("api")
   cacheTag(CACHE_TAGS.COURSES)
 
-  return getCourseDetails(slug)
+  try {
+    return await getCourseDetails(slug)
+  } catch (error) {
+    if ((error as ApiError).status === 404) return null
+    return getCourse(slug) ?? null
+  }
+}
+
+export async function getCachedProgramCards() {
+  "use cache"
+  cacheLife("api")
+  cacheTag(CACHE_TAGS.COURSES)
+  try {
+    return await getProgramCards()
+  } catch {
+    return (await import("@/features/home/data/programs")).programs
+  }
 }
 
 /**

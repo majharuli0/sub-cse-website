@@ -1,5 +1,4 @@
-// Shapes for a program page (/courses/[slug]). When the Laravel endpoint exists,
-// GET /courses/{slug} should return this same shape so the components don't change.
+// View models for a program page (/courses/[slug]); the API adapter maps Laravel responses here.
 // Everything here is plain JSON (no icon components), so it can come from the API
 // and be passed to client components.
 
@@ -42,6 +41,7 @@ export type Specialization = {
   key: string
   name: string
   description: string
+  descriptionHtml?: string
   icon: SpecializationIcon
   tone: Tone
   courses: { code: string; title: string }[]
@@ -50,12 +50,18 @@ export type Specialization = {
 export type CourseLink = { label: string; href: string }
 
 export type CourseSectionId = "overview" | "curriculum" | "courses" | "electives" | "requirements"
+export type CourseBlockId = CourseSectionId | "map" | "more" | "cta"
 
 /**
  * A program page. The hero fields are required; every section below them is
  * optional and only rendered (and linked from the section nav) when present.
  */
 export type Course = {
+  managed?: boolean
+  heroVisible?: boolean
+  copy?: Partial<import("./copy").ProgramCopy>
+  sectionOrder?: CourseBlockId[]
+  otherPrograms?: { title: string; subtitle: string; programs: import("@/features/home/types").Program[] }
   slug: string
   title: string
   /** Breadcrumb and short references, e.g. "B.Sc. in CSE". */
@@ -75,7 +81,8 @@ export type Course = {
     /** Defaults to "Program overview". */
     title?: string
     body: string
-    highlights?: { icon: HighlightIcon; title: string; description: string }[]
+    bodyHtml?: string
+    highlights?: { icon: HighlightIcon; title: string; description: string; descriptionHtml?: string }[]
   }
   /** Bar chart of how the credits (or marks) are split. */
   credits?: { title: string; subtitle: string; note: string; unit: "credits" | "marks"; split: CreditShare[] }
@@ -83,12 +90,13 @@ export type Course = {
     title: string
     subtitle: string
     unit: "credits" | "hours"
+    note?: string
     /** Course types in this program and what to call them. */
     legend: { type: CourseType; label: string }[]
     /** A year picker is shown when there is more than one. */
     terms: CurriculumTerm[]
   }
-  courseMap?: { image: ImageRef & { width: number; height: number }; pdf: string; description: string }
+  courseMap?: { image: ImageRef & { width: number; height: number }; pdf?: string; description: string }
   /** Elective areas to pick from, or a plain list of options (e.g. capstone topics). */
   electives?: { title: string; subtitle: string; note?: string } & (
     { areas: Specialization[]; options?: never } | { options: { code: string; title: string }[]; areas?: never }
@@ -96,9 +104,10 @@ export type Course = {
   admission?: {
     title: string
     subtitle: string
-    requirements: { title: string; body: string }[]
-    contact: { title: string; body: string; links: CourseLink[] }
+    requirements: { title: string; body: string; bodyHtml?: string }[]
+    contact?: { title: string; body: string; links: CourseLink[] }
+    fees?: { title: string; amount: number; currency: string }[]
   }
   /** Closing band. Defaults to the site-wide admission call to action. */
-  cta?: { title: string; subtitle: string }
+  cta?: { title: string; subtitle: string; actions?: CourseLink[] }
 }

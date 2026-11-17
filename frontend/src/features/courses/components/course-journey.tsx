@@ -9,6 +9,7 @@ import { SectionHeader } from "@/components/shared/section"
 import { courseTypes, formatAmount, sumCredits, toneStyle } from "@/features/courses/tones"
 import type { Course, CourseType, CurriculumCourse } from "@/features/courses/types"
 import { cn } from "@/lib/utils"
+import { programCopy } from "@/features/courses/copy"
 
 const creditPill: Partial<Record<CourseType, string>> = {
   elective: "bg-tint-accent text-brand-ink",
@@ -21,7 +22,8 @@ type Curriculum = NonNullable<Course["curriculum"]>
  * The courses, a term (e.g. a year) at a time: a picker when there are several terms,
  * then the term's groups side by side (one at a time, with tabs, below `lg`).
  */
-export function CourseJourney({ curriculum }: { curriculum: Curriculum }) {
+export function CourseJourney({ curriculum, copy }: { curriculum: Curriculum; copy?: Course["copy"] }) {
+  const labels = programCopy(copy)
   const { terms, unit, legend } = curriculum
   const [term, setTerm] = useState("0")
   const [group, setGroup] = useState(0)
@@ -41,7 +43,7 @@ export function CourseJourney({ curriculum }: { curriculum: Curriculum }) {
         actions={
           terms.length > 1 && (
             <FilterPills
-              label="Choose a year"
+              label={labels.picker_label}
               value={term}
               onChange={pickTerm}
               options={terms.map((t, i) => ({ value: String(i), label: t.label }))}
@@ -55,7 +57,7 @@ export function CourseJourney({ curriculum }: { curriculum: Curriculum }) {
           <p className="flex items-baseline gap-3">
             <b className="text-[17px] font-semibold text-heading">{current.heading}</b>
             <span className="text-sm text-muted-foreground">
-              {formatAmount(sumCredits(current.groups.flatMap((g) => g.courses)), unit)}
+              {formatAmount(sumCredits(current.groups.flatMap((g) => g.courses)), unit, copy)}
             </span>
           </p>
           <ul className="hidden flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-muted-foreground xl:flex">
@@ -74,7 +76,7 @@ export function CourseJourney({ curriculum }: { curriculum: Curriculum }) {
 
         <div
           role="group"
-          aria-label="Choose a group"
+          aria-label={labels.group_label}
           className="flex gap-1 border-b border-line bg-surface p-2 lg:hidden"
         >
           {current.groups.map((g, i) => (
@@ -96,7 +98,14 @@ export function CourseJourney({ curriculum }: { curriculum: Curriculum }) {
         <AnimatePresence mode="wait" initial={false}>
           <m.div
             key={term}
-            className="grid lg:grid-cols-3"
+            className={cn(
+              "grid",
+              current.groups.length === 1
+                ? "lg:grid-cols-1"
+                : current.groups.length === 2
+                  ? "lg:grid-cols-2"
+                  : "lg:grid-cols-3"
+            )}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
@@ -114,12 +123,18 @@ export function CourseJourney({ curriculum }: { curriculum: Curriculum }) {
                 <h3 className="mb-0.5 hidden justify-between border-b border-line pt-3 pb-2.5 text-[15px] font-semibold text-heading lg:flex">
                   <span>{g.name}</span>
                   <span className="text-sm font-medium text-muted-foreground">
-                    {formatAmount(sumCredits(g.courses), unit)}
+                    {formatAmount(sumCredits(g.courses), unit, copy)}
                   </span>
                 </h3>
                 <ul>
                   {g.courses.map((course) => (
-                    <CourseRow key={course.code} course={course} unit={unit} typeLabel={typeLabel(course.type)} />
+                    <CourseRow
+                      key={course.code}
+                      course={course}
+                      unit={unit}
+                      typeLabel={typeLabel(course.type)}
+                      copy={copy}
+                    />
                   ))}
                 </ul>
               </section>
@@ -127,15 +142,17 @@ export function CourseJourney({ curriculum }: { curriculum: Curriculum }) {
           </m.div>
         </AnimatePresence>
       </Reveal>
+      {curriculum.note && <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{curriculum.note}</p>}
     </>
   )
 }
 
-type CourseRowProps = { course: CurriculumCourse; unit: Curriculum["unit"]; typeLabel: string }
+type CourseRowProps = { course: CurriculumCourse; unit: Curriculum["unit"]; typeLabel: string; copy?: Course["copy"] }
 
-function CourseRow({ course, unit, typeLabel }: CourseRowProps) {
+function CourseRow({ course, unit, typeLabel, copy }: CourseRowProps) {
   const type = courseTypes[course.type]
-  const lab = course.lab === "only" ? "Lab course" : course.lab === "with" ? "With lab" : null
+  const lab =
+    course.lab === "only" ? programCopy(copy).lab_only : course.lab === "with" ? programCopy(copy).lab_with : null
 
   return (
     <li className="grid grid-cols-[4px_minmax(0,1fr)_auto] items-center gap-x-3 border-b border-line-soft py-[11px] last:border-b-0">
@@ -158,7 +175,7 @@ function CourseRow({ course, unit, typeLabel }: CourseRowProps) {
           creditPill[course.type] ?? "bg-surface text-ink-2"
         )}
       >
-        {formatAmount(course.credits, unit)}
+        {formatAmount(course.credits, unit, copy)}
       </span>
     </li>
   )

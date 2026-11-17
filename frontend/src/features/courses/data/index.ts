@@ -4,8 +4,7 @@ import { certificateDataAnalysis } from "@/features/courses/data/certificate-dat
 import { mscDataScience } from "@/features/courses/data/msc-data-science"
 import type { Course } from "@/features/courses/types"
 
-// Static program pages until GET /courses/{slug} exists. Then swap these for
-// getCachedCourseDetails(slug) (api/cached.ts), which returns the same Course shape.
+// CSE uses the API; these remain fallback content and the other programs' demo pages.
 export const courses: Course[] = [bscCse, bscDataScience, mscDataScience, certificateDataAnalysis]
 
 export const getCourse = (slug: string) => courses.find((course) => course.slug === slug)

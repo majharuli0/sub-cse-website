@@ -4,7 +4,15 @@ import { CreditBar } from "@/features/courses/components/credit-bar"
 import { formatAmount, toneStyle } from "@/features/courses/tones"
 import type { Course } from "@/features/courses/types"
 
-export function CreditSplit({ id, credits }: { id: string; credits: NonNullable<Course["credits"]> }) {
+export function CreditSplit({
+  id,
+  credits,
+  copy,
+}: {
+  id: string
+  credits: NonNullable<Course["credits"]>
+  copy?: Course["copy"]
+}) {
   const total = credits.split.reduce((sum, share) => sum + share.credits, 0)
 
   return (
@@ -24,7 +32,8 @@ export function CreditSplit({ id, credits }: { id: string; credits: NonNullable<
             <span>
               <span className="block text-[15px] font-medium text-foreground">{share.label}</span>
               <span className="block text-sm text-muted-foreground">
-                {formatAmount(share.credits, credits.unit)}, {Math.round((share.credits / total) * 100)}%
+                {formatAmount(share.credits, credits.unit, copy)},{" "}
+                {total ? Math.round((share.credits / total) * 100) : 0}%
               </span>
             </span>
           </Reveal>

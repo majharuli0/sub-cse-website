@@ -1,4 +1,5 @@
 import type { CourseType, CurriculumCourse, Tone } from "@/features/courses/types"
+import { programCopy, type ProgramCopy } from "@/features/courses/copy"
 
 /**
  * Theme token behind each tone. Components set it as `--tone` and style with
@@ -32,5 +33,14 @@ export const courseTypes: Record<CourseType, { label: string; tone: Tone }> = {
 export const sumCredits = (list: CurriculumCourse[]) => list.reduce((total, course) => total + course.credits, 0)
 
 /** "3 credits", "1 credit", "2 hours", "45 marks". 0 credits reads "Non credit". */
-export const formatAmount = (amount: number, unit: string) =>
-  amount === 0 && unit === "credits" ? "Non credit" : `${amount} ${amount === 1 ? unit.replace(/s$/, "") : unit}`
+export const formatAmount = (amount: number, unit: string, custom?: Partial<ProgramCopy>) => {
+  const copy = programCopy(custom)
+  const labels = {
+    credits: [copy.credit_singular, copy.credit_plural],
+    hours: [copy.hour_singular, copy.hour_plural],
+    marks: [copy.mark_singular, copy.mark_plural],
+  } as Record<string, string[]>
+  return amount === 0 && unit === "credits"
+    ? copy.non_credit
+    : `${amount} ${labels[unit]?.[amount === 1 ? 0 : 1] ?? unit}`
+}

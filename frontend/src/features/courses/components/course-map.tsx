@@ -10,12 +10,19 @@ import { Reveal } from "@/components/shared/reveal"
 import { Button } from "@/components/ui/button"
 import type { Course } from "@/features/courses/types"
 import { cn } from "@/lib/utils"
+import { programCopy } from "@/features/courses/copy"
 
-type CourseMapProps = { title: string; map: NonNullable<Course["courseMap"]>; className?: string }
+type CourseMapProps = {
+  title: string
+  map: NonNullable<Course["courseMap"]>
+  className?: string
+  copy?: Course["copy"]
+}
 
 /** Preview card for the course map; opens the full-size map in a scrollable lightbox. */
-export function CourseMap({ title, map, className }: CourseMapProps) {
+export function CourseMap({ title, map, className, copy }: CourseMapProps) {
   const [open, setOpen] = useState(false)
+  const labels = programCopy(copy)
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -27,7 +34,7 @@ export function CourseMap({ title, map, className }: CourseMapProps) {
       >
         <div style={{ aspectRatio: `${map.image.width} / ${map.image.height}` }}>
           <Reveal variant="image" className="h-full overflow-hidden rounded-lg border border-line bg-white">
-            <Dialog.Trigger className="group absolute inset-0 cursor-zoom-in" aria-label="Open the full course map">
+            <Dialog.Trigger className="group absolute inset-0 cursor-zoom-in" aria-label={labels.map_view}>
               <Image
                 src={map.image.src}
                 alt=""
@@ -37,7 +44,7 @@ export function CourseMap({ title, map, className }: CourseMapProps) {
               />
               <span className="absolute right-3 bottom-3 flex items-center gap-1.5 rounded-full bg-panel/90 px-3 py-1.5 text-[13px] font-medium text-white transition-transform duration-300 ease-soft group-hover:-translate-y-0.5">
                 <Expand aria-hidden className="size-3.5" />
-                View full size
+                {labels.map_full}
               </span>
             </Dialog.Trigger>
           </Reveal>
@@ -45,26 +52,28 @@ export function CourseMap({ title, map, className }: CourseMapProps) {
 
         <div>
           <span className="inline-block rounded-full bg-tint-accent px-3 py-1 text-[13px] font-semibold text-brand-ink">
-            Course plan
+            {labels.map_tag}
           </span>
-          <h3 className="mt-3 mb-2 text-2xl leading-tight font-semibold text-heading">See how every course connects</h3>
+          <h3 className="mt-3 mb-2 text-2xl leading-tight font-semibold text-heading">{labels.map_title}</h3>
           <p className="text-[15px] text-ink-2">{map.description}</p>
           <div className="mt-[26px] flex flex-wrap gap-2.5">
             <Dialog.Trigger asChild>
               <Button size="brand" className="flex-1 sm:flex-none">
-                View course map
+                {labels.map_view}
               </Button>
             </Dialog.Trigger>
-            <Button
-              asChild
-              variant="outline"
-              size="brand"
-              className="flex-1 border-heading bg-card text-heading hover:bg-tint-primary hover:text-heading sm:flex-none dark:border-line-strong dark:bg-card"
-            >
-              <a href={map.pdf} target="_blank" rel="noopener">
-                Download PDF
-              </a>
-            </Button>
+            {map.pdf && (
+              <Button
+                asChild
+                variant="outline"
+                size="brand"
+                className="flex-1 border-heading bg-card text-heading hover:bg-tint-primary hover:text-heading sm:flex-none dark:border-line-strong dark:bg-card"
+              >
+                <a href={map.pdf} target="_blank" rel="noopener">
+                  {labels.map_download}
+                </a>
+              </Button>
+            )}
           </div>
         </div>
       </Reveal>
@@ -90,17 +99,21 @@ export function CourseMap({ title, map, className }: CourseMapProps) {
                 transition={{ duration: 0.3, ease: [0.2, 0.65, 0.3, 1] }}
               >
                 <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
-                  <Dialog.Title className="min-w-0 font-semibold">{title} course map</Dialog.Title>
+                  <Dialog.Title className="min-w-0 font-semibold">
+                    {labels.map_dialog.replace("{program}", title)}
+                  </Dialog.Title>
                   <div className="flex items-center gap-2.5">
-                    <Button asChild variant="outline-faint" size="brand" className="h-11 rounded-lg px-3.5 text-sm">
-                      <a href={map.pdf} target="_blank" rel="noopener">
-                        <Download aria-hidden />
-                        <span className="hidden sm:inline">Download PDF</span>
-                        <span className="sr-only sm:hidden">Download PDF</span>
-                      </a>
-                    </Button>
+                    {map.pdf && (
+                      <Button asChild variant="outline-faint" size="brand" className="h-11 rounded-lg px-3.5 text-sm">
+                        <a href={map.pdf} target="_blank" rel="noopener">
+                          <Download aria-hidden />
+                          <span className="hidden sm:inline">{labels.map_download}</span>
+                          <span className="sr-only sm:hidden">{labels.map_download}</span>
+                        </a>
+                      </Button>
+                    )}
                     <Dialog.Close
-                      aria-label="Close course map"
+                      aria-label={labels.map_close}
                       className="grid size-11 place-items-center rounded-lg border border-white/40 transition-colors hover:bg-white/10"
                     >
                       <X aria-hidden className="size-5" />
@@ -111,14 +124,14 @@ export function CourseMap({ title, map, className }: CourseMapProps) {
                 <div data-lenis-prevent className="min-h-0 flex-1 overflow-auto overscroll-contain px-4 pb-3 sm:px-5">
                   <Image
                     src={map.image.src}
-                    alt={`Full ${map.image.alt.charAt(0).toLowerCase()}${map.image.alt.slice(1)}`}
+                    alt={map.image.alt}
                     width={map.image.width}
                     height={map.image.height}
                     sizes="2520px"
                     className="h-auto w-[2520px] max-w-none rounded-lg bg-white"
                   />
                 </div>
-                <p className="pb-3 text-center text-[13px] text-on-panel">Scroll or swipe to explore the map.</p>
+                <p className="pb-3 text-center text-[13px] text-on-panel">{labels.map_hint}</p>
               </m.div>
             </Dialog.Content>
           </Dialog.Portal>

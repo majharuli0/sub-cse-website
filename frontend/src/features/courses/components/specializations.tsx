@@ -11,15 +11,23 @@ import { areaIcons } from "@/features/courses/icons"
 import { toneStyle } from "@/features/courses/tones"
 import type { Course, Specialization } from "@/features/courses/types"
 import { cn } from "@/lib/utils"
+import { programCopy } from "@/features/courses/copy"
+import { CmsRichText } from "@/components/shared/cms-rich-text"
 
-type AreasProps = { areas: Specialization[]; note?: string }
+type AreasProps = { areas: Specialization[]; note?: string; copy?: Course["copy"] }
 
 /**
  * The electives: specialization areas, or a plain list of options. Several areas show as
  * an accordion (one open at a time) on phones and tablets and a tab list with a detail
  * panel from `lg`; a single area shows just its panel.
  */
-export function Specializations({ electives }: { electives: NonNullable<Course["electives"]> }) {
+export function Specializations({
+  electives,
+  copy,
+}: {
+  electives: NonNullable<Course["electives"]>
+  copy?: Course["copy"]
+}) {
   if (electives.options) return <OptionCards options={electives.options} />
 
   const { areas, note } = electives
@@ -30,7 +38,7 @@ export function Specializations({ electives }: { electives: NonNullable<Course["
           style={toneStyle(areas[0].tone)}
           className="overflow-hidden rounded-[14px] border border-t-4 border-line border-t-(--tone) bg-card"
         >
-          <AreaPanel area={areas[0]} note={note} wide />
+          <AreaPanel area={areas[0]} note={note} wide copy={copy} />
         </div>
       </Reveal>
     )
@@ -38,10 +46,10 @@ export function Specializations({ electives }: { electives: NonNullable<Course["
   return (
     <>
       <div className="lg:hidden">
-        <AreaAccordion areas={areas} note={note} />
+        <AreaAccordion areas={areas} note={note} copy={copy} />
       </div>
       <div className="hidden lg:block">
-        <AreaTabs areas={areas} note={note} />
+        <AreaTabs areas={areas} note={note} copy={copy} />
       </div>
     </>
   )
@@ -69,7 +77,7 @@ function OptionCards({ options }: { options: { code: string; title: string }[] }
 }
 
 /** Narrow screens: one area open at a time, like an FAQ. */
-function AreaAccordion({ areas, note }: AreasProps) {
+function AreaAccordion({ areas, note, copy }: AreasProps) {
   const scrollBelowBars = useScrollBelowBars()
   const items = useRef(new Map<string, HTMLElement>())
 
@@ -99,12 +107,12 @@ function AreaAccordion({ areas, note }: AreasProps) {
               <span className="min-w-0 flex-1">
                 <span className="block text-base leading-snug font-semibold text-heading">{area.name}</span>
                 <span className="block text-[13px] font-normal text-muted-foreground">
-                  {area.courses.length} courses
+                  {programCopy(copy).course_count.replace("{count}", String(area.courses.length))}
                 </span>
               </span>
             </AccordionTrigger>
             <AccordionContent className="px-3.5 pb-1">
-              <div className="text-[15px] text-ink-2">{area.description}</div>
+              <CmsRichText html={area.descriptionHtml} fallback={area.description} className="text-[15px] text-ink-2" />
               {note && <div className="mt-1.5 text-[13px] text-subtle">{note}</div>}
               <ul className="mt-2.5 border-t border-line-soft sm:grid sm:grid-cols-2 sm:gap-x-6">
                 {area.courses.map((course) => (
@@ -123,7 +131,7 @@ function AreaAccordion({ areas, note }: AreasProps) {
 }
 
 /** `lg` and up: area list on the left, the chosen area's electives on the right. */
-function AreaTabs({ areas, note }: AreasProps) {
+function AreaTabs({ areas, note, copy }: AreasProps) {
   const [value, setValue] = useState(areas[0].key)
   const area = areas.find((a) => a.key === value) ?? areas[0]
 
@@ -153,7 +161,7 @@ function AreaTabs({ areas, note }: AreasProps) {
               <span className="rounded-full border border-line bg-card px-[9px] py-0.5 text-xs font-semibold text-muted-foreground">
                 <span className="sr-only">, </span>
                 {a.courses.length}
-                <span className="sr-only"> courses</span>
+                <span className="sr-only"> {programCopy(copy).course_count.replace("{count}", "")}</span>
               </span>
             </Tabs.Trigger>
           ))}
@@ -174,7 +182,7 @@ function AreaTabs({ areas, note }: AreasProps) {
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.22, ease: "easeOut" }}
             >
-              <AreaPanel area={area} note={note} />
+              <AreaPanel area={area} note={note} copy={copy} />
             </m.div>
           </AnimatePresence>
         </Tabs.Content>
@@ -184,7 +192,17 @@ function AreaTabs({ areas, note }: AreasProps) {
 }
 
 /** One area's header and electives. Expects `--tone` to be set by a parent. `wide`: the panel spans the page. */
-function AreaPanel({ area, note, wide }: { area: Specialization; note?: string; wide?: boolean }) {
+function AreaPanel({
+  area,
+  note,
+  wide,
+  copy,
+}: {
+  area: Specialization
+  note?: string
+  wide?: boolean
+  copy?: Course["copy"]
+}) {
   return (
     <>
       <div className="flex items-center gap-4 bg-linear-to-r from-(color:--tone)/8 to-transparent p-[18px] sm:px-6 sm:py-[22px]">
@@ -193,11 +211,15 @@ function AreaPanel({ area, note, wide }: { area: Specialization; note?: string; 
         </span>
         <div>
           <h3 className="text-[19px] leading-tight font-semibold text-heading sm:text-[22px]">{area.name}</h3>
-          <p className="mt-1 text-[15px] text-ink-2">{area.description}</p>
+          <CmsRichText
+            html={area.descriptionHtml}
+            fallback={area.description}
+            className="mt-1 text-[15px] text-ink-2"
+          />
         </div>
       </div>
       <p className="flex flex-wrap justify-between gap-3 border-t border-line-soft px-[18px] pt-3 pb-2 text-[13px] font-semibold text-muted-foreground sm:px-6 sm:pt-3.5 sm:pb-2.5">
-        <span>{area.courses.length} courses in this area</span>
+        <span>{programCopy(copy).area_count.replace("{count}", String(area.courses.length))}</span>
         {note && <span className="font-medium text-subtle">{note}</span>}
       </p>
       <ul
