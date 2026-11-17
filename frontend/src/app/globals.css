@@ -318,6 +318,461 @@
 }
 
 /*
+ * ── EVENT PAGES ──────────────────────────────────────────────────────────
+ * The conference and IUPC pages have their own palettes (set on the page's wrapper, used as
+ * bg-(--cf-paper) etc.). Dark panels and brand colors stay put in the dark theme; paper, text
+ * and lines switch.
+ */
+.conf {
+  --cf-navy: #0e1838; /* dark bands, the sticky bar */
+  --cf-navy-2: #16224d;
+  --cf-coral: #f2643a;
+  --cf-coral-hover: #dd5126;
+  --cf-sun: #ffc94d;
+  --cf-mint: #2bc6a8;
+  --cf-violet: #8b74ff;
+  --cf-sky: #4f8bff;
+  --cf-on-navy: #c9d1ea;
+  --cf-on-navy-muted: #9faacb;
+
+  --cf-paper: #ffffff;
+  --cf-alt: #f6f5f1;
+  --cf-card: #ffffff;
+  --cf-chip: #f4f3ee;
+  --cf-chip-hover: #eeece4;
+  --cf-line: #e4e2da;
+  --cf-line-soft: #eeece4;
+  --cf-dash: #c9c6ba;
+  --cf-heading: #0e1838;
+  --cf-text: #3d4660;
+  --cf-muted: #4a5370;
+  --cf-subtle: #5a6378;
+  --cf-eyebrow: #c2410c;
+  --cf-solid: #0e1838; /* dark buttons and the selected tab */
+  --cf-solid-hover: #1f2d5c;
+  --cf-on-solid: #ffffff;
+}
+.dark .conf {
+  --cf-navy: #0a1230;
+  --cf-navy-2: #141e48;
+  --cf-paper: #070c20;
+  --cf-alt: #0c1430;
+  --cf-card: #101a40;
+  --cf-chip: #18234f;
+  --cf-chip-hover: #1f2b5c;
+  --cf-line: #233061;
+  --cf-line-soft: #1c2752;
+  --cf-dash: #34437a;
+  --cf-heading: #f3f5ff;
+  --cf-text: #c9d1ea;
+  --cf-muted: #a9b3d3;
+  --cf-subtle: #9faacb;
+  --cf-eyebrow: #ff9a6e;
+  --cf-solid: #f3f5ff;
+  --cf-solid-hover: #d9def2;
+  --cf-on-solid: #0e1838;
+}
+/* Tinted surfaces for the track, glance and contact colors: a light tint, or a deep one in dark. */
+.conf .tone-coral {
+  --tone: #f2643a;
+  --tone-bg: #ffe4da;
+  --tone-ink: #9a3412;
+}
+.conf .tone-sun {
+  --tone: #f6b21b;
+  --tone-bg: #fff0c7;
+  --tone-ink: #6b4a00;
+}
+.conf .tone-mint {
+  --tone: #1fa88f;
+  --tone-bg: #d7f3ec;
+  --tone-ink: #0d5446;
+}
+.conf .tone-violet {
+  --tone: #7357e8;
+  --tone-bg: #e7e2ff;
+  --tone-ink: #3a2a8c;
+}
+.conf .tone-sky {
+  --tone: #3d7bf2;
+  --tone-bg: #dce8ff;
+  --tone-ink: #163e8c;
+}
+.dark .conf [class*="tone-"] {
+  --tone-bg: color-mix(in oklab, var(--tone) 24%, #070c20);
+  --tone-ink: color-mix(in oklab, var(--tone) 45%, white);
+}
+
+.iupc {
+  --ix-amber: #ffb800;
+  --ix-amber-hover: #f0a800;
+  --ix-amber-ink: #ffcf4d; /* amber text on the dark panels */
+  --ix-panel: #0b1220; /* countdown, aims, contact band: dark in both themes */
+  --ix-panel-2: #18223a;
+  --ix-panel-line: #2a3654;
+  --ix-on-panel: #dce2f0;
+  --ix-on-panel-muted: #a9b3cc;
+
+  --ix-bg: #faf9f5;
+  --ix-card: #ffffff;
+  --ix-chip: #f2f1ec;
+  --ix-chip-2: #f6f5f0;
+  --ix-seg: #eeece5;
+  --ix-line: #e4e2da;
+  --ix-line-soft: #efede6;
+  --ix-line-strong: #d9d6cc;
+  --ix-heading: #0b1220;
+  --ix-text: #2b3550;
+  --ix-muted: #4f5a70;
+  --ix-subtle: #5b6478;
+  --ix-link: #1e3a9e;
+  --ix-solid: #0b1220; /* primary buttons, the selected tab */
+  --ix-solid-hover: #1e2a45;
+  --ix-on-solid: #ffffff;
+  --ix-warm: #fff8e1; /* payment and "good to know" boxes */
+  --ix-warm-line: #f6dfa0;
+  --ix-warm-ink: #6b4a00;
+  --ix-ok: #e9f7ef;
+  --ix-ok-ink: #14653a;
+}
+.dark .iupc {
+  --ix-panel: #111a2e;
+  --ix-panel-2: #1b2640;
+  --ix-panel-line: #2c3a5c;
+  --ix-bg: #080d18;
+  --ix-card: #0f1626;
+  --ix-chip: #19223a;
+  --ix-chip-2: #141c30;
+  --ix-seg: #19223a;
+  --ix-line: #222d47;
+  --ix-line-soft: #1b2540;
+  --ix-line-strong: #2d3a5a;
+  --ix-heading: #f3f5fa;
+  --ix-text: #c8cfdf;
+  --ix-muted: #a3adc4;
+  --ix-subtle: #97a1b8;
+  --ix-link: #9db7ff;
+  --ix-solid: #f3f5fa;
+  --ix-solid-hover: #d9deea;
+  --ix-on-solid: #0b1220;
+  --ix-warm: #2a2210;
+  --ix-warm-line: #4d3d14;
+  --ix-warm-ink: #ffcf4d;
+  --ix-ok: #10301f;
+  --ix-ok-ink: #7fe0a8;
+}
+
+/* Status dot with a ring that pulses outward ("Call for papers is open", "Registration open"). */
+.live-dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  opacity: 0;
+}
+/* Smaller version, coral, on the "Updates" item of the main menu (components/layout/mega-menu.tsx). */
+.nav-pulse {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.nav-pulse::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  opacity: 0;
+}
+/* Conference hero art: tiles that turn a quarter at a time. In a layer, so the per-shape utilities
+   (inset, radius) in conference-hero.tsx win. */
+@layer components {
+  .conf-tile > i {
+    position: absolute;
+    inset: 0;
+    display: block;
+    background: currentColor;
+  }
+}
+@keyframes conf-turn {
+  0%,
+  10% {
+    transform: rotate(0);
+  }
+  15%,
+  35% {
+    transform: rotate(90deg);
+  }
+  40%,
+  60% {
+    transform: rotate(180deg);
+  }
+  65%,
+  85% {
+    transform: rotate(270deg);
+  }
+  90%,
+  100% {
+    transform: rotate(360deg);
+  }
+}
+@keyframes conf-pulse {
+  0%,
+  30%,
+  100% {
+    transform: scale(1);
+  }
+  45%,
+  70% {
+    transform: scale(0.6);
+  }
+}
+@keyframes live-ring {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot::after {
+    animation: live-ring 2s ease-out infinite;
+  }
+  .nav-pulse::after {
+    animation: live-ring 2.2s ease-out infinite;
+  }
+  .conf-tile > i {
+    animation: conf-turn 9s cubic-bezier(0.7, 0, 0.3, 1) infinite;
+    animation-delay: var(--d, 0s);
+  }
+  .conf-tile[data-shape="circle"] > i {
+    animation-name: conf-pulse;
+  }
+  .panel-in {
+    animation: panel-in 0.35s ease both;
+  }
+}
+
+/*
+ * ── EVENT PROMOS (Updates menu, components/layout/event-promo-card.tsx) ─────
+ * The cards keep their own colors in both themes. Their art is made of five spans.
+ */
+.promo-shine::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: -60%;
+  width: 38%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.26), transparent);
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+.promo-art {
+  position: relative;
+  display: block;
+  width: 96px;
+  height: 76px;
+  transform: scale(0.85);
+  transform-origin: right center;
+}
+@media (width >= 1241px) {
+  .promo-art {
+    transform: none;
+  }
+}
+.promo-art > span {
+  position: absolute;
+  display: block;
+}
+/* Conference: tumbling shapes */
+.promo-art-conference > :nth-child(1) {
+  left: 0;
+  top: 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #f2643a;
+}
+.promo-art-conference > :nth-child(2) {
+  left: 30px;
+  top: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 100% 0 0 0;
+  background: #ffc94d;
+  transform-origin: 100% 100%;
+}
+.promo-art-conference > :nth-child(3) {
+  left: 68px;
+  top: 12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: #2bc6a8;
+}
+.promo-art-conference > :nth-child(4) {
+  left: 42px;
+  top: 46px;
+  width: 30px;
+  height: 15px;
+  border-radius: 0 0 30px 30px;
+  background: #8b74ff;
+}
+.promo-art-conference > :nth-child(5) {
+  left: 78px;
+  top: 50px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+}
+/* IUPC: a code editor typing lines, with a blinking caret */
+.promo-art-iupc > :nth-child(1) {
+  left: 0;
+  top: 4px;
+  width: 96px;
+  height: 68px;
+  border-radius: 9px;
+  background: #12285a;
+  box-shadow: 0 6px 14px rgb(18 40 90 / 0.25);
+}
+.promo-art-iupc > :nth-child(n + 2):nth-child(-n + 4) {
+  left: 12px;
+  height: 6px;
+  border-radius: 3px;
+}
+.promo-art-iupc > :nth-child(2) {
+  top: 20px;
+  width: 46px;
+  background: #f5b820;
+}
+.promo-art-iupc > :nth-child(3) {
+  top: 33px;
+  width: 62px;
+  background: #9db7ff;
+}
+.promo-art-iupc > :nth-child(4) {
+  top: 46px;
+  width: 34px;
+  background: #5be0b3;
+}
+.promo-art-iupc > :nth-child(5) {
+  left: 74px;
+  top: 44px;
+  width: 3px;
+  height: 12px;
+  background: #fff;
+}
+
+@keyframes promo-shine {
+  0%,
+  62% {
+    left: -60%;
+  }
+  100% {
+    left: 130%;
+  }
+}
+@keyframes promo-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes promo-float {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes promo-float-turn {
+  50% {
+    transform: translateY(7px) rotate(45deg);
+  }
+}
+@keyframes promo-swing {
+  0%,
+  20% {
+    transform: rotate(0);
+  }
+  50%,
+  70% {
+    transform: rotate(-90deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+@keyframes promo-type {
+  0% {
+    clip-path: inset(0 100% 0 0);
+  }
+  60%,
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Endless motion only for people who haven't asked for less. */
+@media (prefers-reduced-motion: no-preference) {
+  .promo-shine::after {
+    animation: promo-shine 5.5s ease-in-out infinite;
+  }
+  .promo-shine:has(.promo-art-iupc)::after {
+    animation-delay: 1.4s;
+  }
+  .promo-blink {
+    animation: promo-blink 1.6s ease-in-out infinite;
+  }
+  .promo-art-conference > :nth-child(1) {
+    animation: promo-float 4.2s ease-in-out infinite;
+  }
+  .promo-art-conference > :nth-child(2) {
+    animation: promo-swing 6s cubic-bezier(0.7, 0, 0.3, 1) infinite;
+  }
+  .promo-art-conference > :nth-child(3) {
+    animation: promo-float-turn 5s ease-in-out infinite;
+  }
+  .promo-art-conference > :nth-child(4) {
+    animation: promo-float 4.6s ease-in-out -1.2s infinite;
+  }
+  .promo-art-conference > :nth-child(5) {
+    animation: promo-float-turn 3.8s ease-in-out -0.8s infinite;
+  }
+  .promo-art-iupc > :nth-child(2) {
+    animation: promo-type 3.2s steps(6) infinite;
+  }
+  .promo-art-iupc > :nth-child(3) {
+    animation: promo-type 3.2s steps(8) 0.5s infinite;
+  }
+  .promo-art-iupc > :nth-child(4) {
+    animation: promo-type 3.2s steps(5) 1s infinite;
+  }
+  .promo-art-iupc > :nth-child(5) {
+    animation: promo-blink 1s steps(1) infinite;
+  }
+}
+
+/*
  * ── MOTION ───────────────────────────────────────────────────────────────
  * Scroll reveals, parallax and gallery morphs use Motion (components/shared/reveal.tsx,
  * parallax.tsx). CSS keeps only the hero text keyframes.

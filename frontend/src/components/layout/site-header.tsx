@@ -6,7 +6,7 @@ import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { Brand } from "@/components/shared/brand"
 import { SmartLink } from "@/components/shared/smart-link"
 import { Button } from "@/components/ui/button"
-import { links, mainNav, utilityLinks } from "@/config/site"
+import { eventPromos, links, mainNav, utilityLinks } from "@/config/site"
 
 const mobileNavItems = mainNav.map((item) => ({
   label: item.label,
@@ -43,7 +43,7 @@ export function SiteHeader() {
           <Button asChild variant="brand" size="brand" className="hidden md:inline-flex">
             <a href={links.apply}>Apply now</a>
           </Button>
-          <MobileNav items={mobileNavItems} />
+          <MobileNav items={mobileNavItems} promos={eventPromos} />
         </div>
       </Container>
     </StickyHeader>

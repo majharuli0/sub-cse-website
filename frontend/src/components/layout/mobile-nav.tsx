@@ -6,12 +6,13 @@ import { useLenis } from "lenis/react"
 import { ArrowUpRight } from "lucide-react"
 import { AnimatePresence, m, type Transition, type Variants } from "motion/react"
 
+import { EventPromoCard } from "@/components/layout/event-promo-card"
 import { ThemeSwitcher } from "@/components/layout/theme-toggle"
 import { SmartLink } from "@/components/shared/smart-link"
 import { FacebookIcon, InstagramIcon, LinkedinIcon, YoutubeIcon } from "@/components/shared/social-icons"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
-import { links, mobileExtraLinks, socials } from "@/config/site"
+import { links, mobileExtraLinks, socials, type MegaPromo } from "@/config/site"
 
 /** Plain data (no icon components) so it can be passed from the server header. */
 export type MobileNavItem = { label: string; href: string; links?: { title: string; href: string }[] }
@@ -55,7 +56,7 @@ const socialLinks = [
  * Mobile/tablet menu: the hamburger morphs into ✕ and a full-width panel drops
  * down from under the header (the header itself stays in place).
  */
-export function MobileNav({ items }: { items: MobileNavItem[] }) {
+export function MobileNav({ items, promos = [] }: { items: MobileNavItem[]; promos?: MegaPromo[] }) {
   const [open, setOpen] = useState(false)
   const [top, setTop] = useState(0)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -153,6 +154,16 @@ export function MobileNav({ items }: { items: MobileNavItem[] }) {
                     aria-label="Mobile"
                     className="relative mx-auto flex min-h-full w-full max-w-[720px] flex-col px-[18px] pt-3 pb-8 sm:px-10"
                   >
+                    {promos.length > 0 && (
+                      <m.ul variants={fadeUp} custom={CONTENT_DELAY} className="mt-2 mb-3.5 grid grid-cols-2 gap-2.5">
+                        {promos.map((promo) => (
+                          <li key={promo.href}>
+                            <EventPromoCard promo={promo} size="compact" onClick={close} />
+                          </li>
+                        ))}
+                      </m.ul>
+                    )}
+
                     <Accordion type="single" collapsible>
                       {items.map((item, i) =>
                         item.links ? (

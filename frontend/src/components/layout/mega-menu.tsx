@@ -6,9 +6,10 @@ import { ChevronDown } from "lucide-react"
 import { AnimatePresence, m, type Transition, type Variants } from "motion/react"
 
 import { Container } from "@/components/layout/container"
+import { EventPromoCard } from "@/components/layout/event-promo-card"
 import { SmartLink } from "@/components/shared/smart-link"
 import { cn } from "@/lib/utils"
-import { mainNav, type NavItem } from "@/config/site"
+import { mainNav, type MegaLink, type NavItem } from "@/config/site"
 
 const EASE: Transition["ease"] = [0.2, 0.65, 0.3, 1]
 const CLOSE_DELAY_MS = 140
@@ -84,6 +85,10 @@ export function MegaMenu() {
               )}
             >
               {item.label}
+              {/* Pulsing dot: this menu features live events (the promo cards). */}
+              {item.menu?.promos && item.menu.promos.length > 0 && (
+                <span aria-hidden className="nav-pulse mr-0.5 ml-[5px] text-[#f2643a]" />
+              )}
               {item.menu && (
                 <ChevronDown
                   aria-hidden
@@ -195,25 +200,42 @@ function MenuContent({ menu }: { menu: NonNullable<NavItem["menu"]> }) {
           ))}
         </ul>
       ) : (
-        <ul className="grid grid-cols-2 content-start gap-x-7 gap-y-1.5">
-          {menu.items.map(({ icon: Icon, ...link }) => (
-            <li key={link.title}>
-              <SmartLink
-                href={link.href}
-                className="group/link grid grid-cols-[42px_1fr] items-center gap-3.5 rounded-xl p-2.5 transition-colors hover:bg-surface"
-              >
-                <span className="grid size-[42px] place-items-center rounded-[11px] bg-tint-primary text-heading transition-colors group-hover/link:bg-tint-accent">
-                  <Icon aria-hidden className="size-5" />
-                </span>
-                <span>
-                  <span className="block font-semibold text-heading">{link.title}</span>
-                  <span className="block text-sm text-muted-foreground">{link.meta}</span>
-                </span>
-              </SmartLink>
-            </li>
-          ))}
-        </ul>
+        <div className="grid content-start gap-4">
+          {menu.promos && menu.promos.length > 0 && (
+            <ul className="grid grid-cols-2 gap-3.5">
+              {menu.promos.map((promo) => (
+                <li key={promo.href}>
+                  <EventPromoCard promo={promo} />
+                </li>
+              ))}
+            </ul>
+          )}
+          <LinkGrid items={menu.items} />
+        </div>
       )}
     </Container>
+  )
+}
+
+function LinkGrid({ items }: { items: MegaLink[] }) {
+  return (
+    <ul className="grid grid-cols-2 content-start gap-x-7 gap-y-1.5">
+      {items.map(({ icon: Icon, ...link }) => (
+        <li key={link.title}>
+          <SmartLink
+            href={link.href}
+            className="group/link grid grid-cols-[42px_1fr] items-center gap-3.5 rounded-xl p-2.5 transition-colors hover:bg-surface"
+          >
+            <span className="grid size-[42px] place-items-center rounded-[11px] bg-tint-primary text-heading transition-colors group-hover/link:bg-tint-accent">
+              <Icon aria-hidden className="size-5" />
+            </span>
+            <span>
+              <span className="block font-semibold text-heading">{link.title}</span>
+              <span className="block text-sm text-muted-foreground">{link.meta}</span>
+            </span>
+          </SmartLink>
+        </li>
+      ))}
+    </ul>
   )
 }

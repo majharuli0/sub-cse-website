@@ -55,6 +55,8 @@ export const utilityLinks: { left: Link[]; right: Link[] } = {
 
 export type MegaCard = { title: string; meta: string; href: string; image: string; imagePosition?: string }
 export type MegaLink = { title: string; meta: string; href: string; icon: LucideIcon }
+/** A featured event card shown above a menu's links (and at the top of the mobile menu). */
+export type MegaPromo = { eyebrow: string; title: string; meta: string; href: string; tone: "conference" | "iupc" }
 
 export type NavItem = {
   label: string
@@ -63,6 +65,7 @@ export type NavItem = {
     title: string
     description: string
     cta: Link
+    promos?: MegaPromo[]
   } & ({ layout: "cards"; items: MegaCard[] } | { layout: "links"; items: MegaLink[] })
 }
 
@@ -88,12 +91,33 @@ export const peopleLinks = {
   alumni: "/alumni",
 }
 
-// The Updates section's pages (app/(site)/news, events, notices). Stories open at /news/[slug].
+// The Updates section's pages (app/(site)/news, events, notices, conference, iupc). Stories open at
+// /news/[slug].
 export const updateLinks = {
   news: "/news",
   events: "/events",
   notices: "/notices",
+  conference: "/conference",
+  iupc: "/iupc",
 }
+
+/** The department's flagship events, featured in the Updates menu. */
+export const eventPromos: MegaPromo[] = [
+  {
+    eyebrow: "Call for papers",
+    title: "CSE Conference 2027",
+    meta: "[Dates] at SUB, Kanchan",
+    href: updateLinks.conference,
+    tone: "conference",
+  },
+  {
+    eyebrow: "Registration open",
+    title: "SUB IUPC 2027",
+    meta: "Contest day 16 Jan 2027",
+    href: updateLinks.iupc,
+    tone: "iupc",
+  },
+]
 
 // The Research section's pages (app/(site)/research). Areas open at /research/[slug], labs at
 // /research/labs/[slug].
@@ -222,8 +246,9 @@ export const mainNav: NavItem[] = [
     href: updateLinks.news,
     menu: {
       title: "Updates",
-      description: "News, events and notices from the department.",
+      description: "News, events, contests, the conference and notices from the department.",
       cta: { label: "See all news", href: updateLinks.news },
+      promos: eventPromos,
       layout: "links",
       items: [
         { title: "News", meta: "Stories and achievements", href: updateLinks.news, icon: Newspaper },
