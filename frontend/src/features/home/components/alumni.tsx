@@ -1,13 +1,13 @@
+import { getCachedHomeAlumni } from "@/api/cached"
 import { Container } from "@/components/layout/container"
 import { peopleLinks } from "@/config/site"
 import { PeopleCarousel } from "@/features/home/components/people-carousel"
-import { homeAlumniIds } from "@/features/home/data/people"
 import { AlumniCard } from "@/features/people/components/alumni-card"
-import { alumniPage } from "@/features/people/data/alumni"
 
-const alumni = homeAlumniIds.flatMap((id) => alumniPage.alumni.filter((person) => person.id === id))
+export async function Alumni() {
+  const alumni = await getCachedHomeAlumni()
+  if (alumni.length === 0) return null
 
-export function Alumni() {
   return (
     <section id="life" className="scroll-mt-24 bg-surface pt-[72px] pb-20 sm:pt-28 sm:pb-[120px]">
       <Container>

@@ -161,7 +161,7 @@ export function Directory({ copy, filters, items, gridClassName }: DirectoryProp
                 ? `${copy.empty.noMatch ?? "No one matches"} “${query.trim()}”`
                 : filtered
                   ? `No ${copy.noun} match your filters`
-                  : `[PLACEHOLDER] No ${copy.noun} to show`}
+                  : `No ${copy.noun} to show`}
             </p>
             <p className="mt-1.5 mb-[18px] text-muted-foreground">{copy.empty.hint}</p>
             <Button

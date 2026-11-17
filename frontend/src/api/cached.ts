@@ -2,6 +2,7 @@ import "server-only"
 
 import { cacheLife, cacheTag } from "next/cache"
 
+import { getAlumni, getHomeAlumni } from "@/api/alumni"
 import { getCourseDetails } from "@/api/courses"
 import { getEvents } from "@/api/events"
 import { getGallery } from "@/api/gallery"
@@ -11,6 +12,8 @@ import { getFaculty, getFacultyProfile, getStaff } from "@/api/people"
 import { facultyPage, facultyProfileUrl } from "@/features/people/data/faculty"
 import { getFacultyProfile as staticFacultyProfile } from "@/features/people/data/faculty-profiles"
 import { staffPage } from "@/features/people/data/staff"
+import { alumniPage } from "@/features/people/data/alumni"
+import { homeAlumniIds } from "@/features/home/data/people"
 import type { FacultyProfile } from "@/features/people/types"
 import { galleryPage } from "@/features/about/data/gallery"
 import { galleryFilters, galleryItems } from "@/features/home/data/gallery"
@@ -31,6 +34,38 @@ export const CACHE_TAGS = {
   NEWS: "news",
   PEOPLE: "people",
   GALLERY: "gallery",
+  ALUMNI: "alumni",
+}
+
+/** The alumni directory, with static content only when the API request fails. */
+export async function getCachedAlumni() {
+  "use cache"
+  cacheTag(CACHE_TAGS.ALUMNI)
+
+  try {
+    const result = await getAlumni()
+    devOrHours()
+    return result
+  } catch {
+    cacheLife("minutes")
+    return { alumni: alumniPage.alumni, countries: alumniPage.countries }
+  }
+}
+
+/** The CMS chooses the homepage alumni and their order independently of the directory. */
+export async function getCachedHomeAlumni() {
+  "use cache"
+  cacheTag(CACHE_TAGS.ALUMNI)
+
+  try {
+    const { alumni } = await getAlumni()
+    const selected = await getHomeAlumni(alumni)
+    devOrHours()
+    return selected
+  } catch {
+    cacheLife("minutes")
+    return homeAlumniIds.flatMap((id) => alumniPage.alumni.filter((person) => person.id === id))
+  }
 }
 
 /**

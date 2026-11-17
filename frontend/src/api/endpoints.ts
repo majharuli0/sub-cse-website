@@ -1,5 +1,7 @@
 // All Laravel API endpoints (relative to NEXT_PUBLIC_API_URL).
 export const ENDPOINTS = {
+  ALUMNI: "/v1/website/alumni",
+  HOME_ALUMNI: "/v1/website/pages/home/sections/alumni_carousel/selections",
   COURSE_DETAILS: (slug: string) => `/courses/${slug}`,
   NOTICES: "/v1/website/notices",
   EVENTS: "/v1/website/events",

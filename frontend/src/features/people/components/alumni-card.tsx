@@ -82,10 +82,12 @@ export function AlumniCard({ person, index, layout }: AlumniCardProps) {
               {person.batch} batch
             </span>
           )}
-          <span className="flex items-center gap-1 text-xs font-medium text-subtle">
-            <MapPin aria-hidden className="size-[13px]" />
-            {person.location}
-          </span>
+          {person.location && (
+            <span className="flex items-center gap-1 text-xs font-medium text-subtle">
+              <MapPin aria-hidden className="size-[13px]" />
+              {person.location}
+            </span>
+          )}
         </div>
       </div>
     </article>

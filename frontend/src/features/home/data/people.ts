@@ -1,7 +1,7 @@
 // The faculty carousel shows every active faculty member from Laravel, in the CMS's order
 // (features/home/components/faculty.tsx).
 
-// The alumni carousel, in order: ids from the alumni page's list (features/people/data/alumni.ts).
+// Fallback carousel only: the live carousel uses the CMS's alumni_carousel selections.
 export const homeAlumniIds = [
   "a-s-m-touhidul-hasan",
   "asm-shahjalal",

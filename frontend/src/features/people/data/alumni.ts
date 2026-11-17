@@ -1,7 +1,6 @@
 import type { Alumnus, AlumniPage } from "@/features/people/types"
 
-// Static content until the Laravel endpoint exists; it should return this same AlumniPage shape.
-// The one list of alumni: the home page's carousel picks from it (features/home/data/people.ts).
+// Page copy and fallback content when the alumni API is unavailable.
 
 // Notable CSE alumni, in the order of the department website.
 const alumni: Alumnus[] = [
