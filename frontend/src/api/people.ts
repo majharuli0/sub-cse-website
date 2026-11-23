@@ -8,6 +8,7 @@ import type {
   FacultyProfile,
   FilterOption,
   ProfileLink,
+  Publication,
   StaffMember,
 } from "@/features/people/types"
 
@@ -40,7 +41,15 @@ type ApiPerson = {
       ends_on: string | null
       is_current: boolean
     }[]
-    publications?: { title: string; venue: string | null; publication_year: number | null }[]
+    publications?: {
+      title: string
+      authors?: string[]
+      venue: string | null
+      volume?: string | null
+      publication_year: number | null
+      doi: string | null
+      external_url: string | null
+    }[]
     links?: { link_type: string; label: string | null; url: string }[]
   }
   extra: {
@@ -195,9 +204,15 @@ export async function getFacultyProfile(slug: string): Promise<FacultyProfile | 
         .filter(Boolean)
         .join(", ")
     )
-    const publications = (content.publications ?? []).map((paper) =>
-      [paper.title, paper.venue, paper.publication_year].filter(Boolean).join(". ")
-    )
+    const publications = (content.publications ?? []).map((paper): Publication => ({
+      title: paper.title,
+      authors: paper.authors?.length ? paper.authors : undefined,
+      journal: text(paper.venue),
+      volume: text(paper.volume),
+      year: paper.publication_year ?? undefined,
+      doi: text(paper.doi),
+      url: text(paper.external_url),
+    }))
 
     return {
       ...member,

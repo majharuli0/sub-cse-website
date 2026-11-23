@@ -1,7 +1,7 @@
 import { BookOpen, Code, ExternalLink, Fingerprint, FlaskConical, Globe, GraduationCap } from "lucide-react"
 
 import { LinkedinIcon } from "@/components/shared/social-icons"
-import type { ProfileLink } from "@/features/people/types"
+import type { ProfileLink, Publication } from "@/features/people/types"
 import { cn } from "@/lib/utils"
 
 const text = "text-base leading-[1.75] text-ink-2 sm:text-[17px]"
@@ -63,14 +63,73 @@ export function ResearchTags({ items }: { items: string[] }) {
   )
 }
 
-export function PublicationList({ count, items }: { count: string; items: string[] }) {
+/**
+ * One paper in the standard order: Authors, "Title," Journal, vol. Volume, Year, doi: DOI.
+ * Parts the record doesn't have are left out; a title-only entry shows just the title.
+ */
+function Citation({ paper }: { paper: Publication }) {
+  const { authors, journal, volume, year, doi, url } = paper
+  const onlyTitle = !authors && !journal && !volume && !year && !doi
+  const tail = [volume && `vol. ${volume}`, year].filter(Boolean).join(", ")
+  const doiHref = doi && `https://doi.org/${doi}`
+
+  if (onlyTitle) return <span className="font-medium text-heading">{paper.title}</span>
+  return (
+    <>
+      {authors && <>{authors.join(", ")}, </>}
+      <span className="font-medium text-heading">“{paper.title},”</span>
+      {journal && (
+        <>
+          {" "}
+          <em>{journal}</em>
+        </>
+      )}
+      {tail && (
+        <>
+          {journal ? ", " : " "}
+          {tail}
+        </>
+      )}
+      {doiHref ? (
+        <>
+          , doi:{" "}
+          <a
+            href={doiHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="break-all text-primary underline-offset-2 hover:underline"
+          >
+            {doi}
+          </a>
+          .
+        </>
+      ) : url ? (
+        <>
+          .{" "}
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary underline-offset-2 hover:underline"
+          >
+            Link
+          </a>
+        </>
+      ) : (
+        "."
+      )}
+    </>
+  )
+}
+
+export function PublicationList({ count, items }: { count: string; items: Publication[] }) {
   return (
     <>
       <p className="-mt-1.5 mb-4 text-[15px] text-muted-foreground">{count}</p>
       <ol className="flex list-decimal flex-col gap-3.5 pl-6 text-base leading-normal text-muted-foreground">
         {items.map((item, i) => (
           <li key={i} className="pl-1">
-            <span className="font-medium text-heading">{item}</span>
+            <Citation paper={item} />
           </li>
         ))}
       </ol>

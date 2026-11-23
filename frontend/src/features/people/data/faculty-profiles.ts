@@ -5,7 +5,10 @@ import type { FacultyDetails, FacultyProfile, FacultyProfilePage } from "@/featu
 // Profiles come from Laravel (GET /v1/website/people/{slug}, see api/people.ts). These details are
 // used only when Laravel can't be reached, except the publication titles, which profiles show until
 // a member's papers are in the CMS (staticPublications). Keyed by the sub.ac.bd id (FacultyMember.id).
-const details: Record<number, FacultyDetails> = {
+/** The static data has publication titles only. */
+type StaticDetails = Omit<FacultyDetails, "publications"> & { publications?: string[] }
+
+const details: Record<number, StaticDetails> = {
   44: {
     email: "tarek@sub.edu.bd",
     bio: "Muhammad Masud Tarek is an Associate Professor in the Department of Computer Science and Engineering, with experience in both industry and teaching. He has worked at SUB since 2012.",
@@ -188,10 +191,10 @@ export const facultyProfilePage: FacultyProfilePage = {
  * A member's publication titles (by sub.ac.bd id). Profiles show these until the member's papers
  * are entered in the CMS's Publications module, which then take their place.
  */
-export const staticPublications = (id: number) => details[id]?.publications
+export const staticPublications = (id: number) => details[id]?.publications?.map((title) => ({ title }))
 
 /** A profile from the static data, used only when Laravel can't be reached. */
 export function getFacultyProfile(slug: string): FacultyProfile | undefined {
   const member = facultyPage.members.find((m) => m.slug === slug)
-  return member && { ...member, ...details[member.id] }
+  return member && { ...member, ...details[member.id], publications: staticPublications(member.id) }
 }

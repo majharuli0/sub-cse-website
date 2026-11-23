@@ -71,7 +71,7 @@ export type FacultyDetails = {
   research?: string[]
   /** A paragraph on the Research tab. */
   interests?: string
-  publications?: string[]
+  publications?: Publication[]
   office?: string
   phone?: string
   officeHours?: string
@@ -146,4 +146,16 @@ export type AlumniPage = {
   /** Display order. */
   alumni: Alumnus[]
   cta?: PeopleCta
+}
+
+/** One paper, cited as: Authors, "Title," Journal, vol. Volume, Year, doi: DOI. Only the title is certain. */
+export type Publication = {
+  title: string
+  authors?: string[]
+  journal?: string
+  volume?: string
+  year?: number
+  doi?: string
+  /** The publisher's page, when there is no DOI. */
+  url?: string
 }
