@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { toneStyle } from "@/features/courses/tones"
 import { facultyPage } from "@/features/people/data/faculty"
+import type { FacultyMember } from "@/features/people/types"
 import { FacultyAvatar, TopicTag } from "@/features/research/components/area-card"
 import { labPath, realPapers } from "@/features/research/data/labs"
 import { labIcons } from "@/features/research/lab-icons"
@@ -14,10 +15,9 @@ import { cn } from "@/lib/utils"
 
 // ── Data helpers ────────────────────────────────────────────────────────────
 
-const member = (id: number) => facultyPage.members.find((m) => m.id === id)
-
 /** The lab's people from the faculty list: its head and the other faculty (ids no longer listed are skipped). */
-export function labPeople(lab: ResearchLab) {
+export function labPeople(lab: ResearchLab, members: FacultyMember[] = facultyPage.members) {
+  const member = (id: number) => members.find((m) => m.id === id)
   return {
     head: member(lab.head),
     faculty: lab.faculty.flatMap((id) => member(id) ?? []),
@@ -25,8 +25,8 @@ export function labPeople(lab: ResearchLab) {
 }
 
 /** Counts shown on the card, the hero and the directory's stats. */
-export function labCounts(lab: ResearchLab) {
-  const { head, faculty } = labPeople(lab)
+export function labCounts(lab: ResearchLab, members?: FacultyMember[]) {
+  const { head, faculty } = labPeople(lab, members)
   const nFaculty = (head ? 1 : 0) + faculty.length
   return {
     faculty: nFaculty,
@@ -38,8 +38,8 @@ export function labCounts(lab: ResearchLab) {
 }
 
 /** Search text for the directory: name, summary, head, areas and faculty. */
-export function labSearchText(lab: ResearchLab) {
-  const { head, faculty } = labPeople(lab)
+export function labSearchText(lab: ResearchLab, members?: FacultyMember[]) {
+  const { head, faculty } = labPeople(lab, members)
   return [lab.name, lab.summary, head?.name, ...lab.areas.map((a) => a.title), ...faculty.map((f) => f.name)]
     .filter(Boolean)
     .join(" ")
@@ -189,9 +189,9 @@ export function StatusBadge({ status }: { status: string }) {
 // ── Directory card ──────────────────────────────────────────────────────────
 
 /** A lab on /research/labs: cover, summary, areas, counts and head, opening the lab's page. */
-export function LabCard({ lab }: { lab: ResearchLab }) {
-  const { head } = labPeople(lab)
-  const counts = labCounts(lab)
+export function LabCard({ lab, members }: { lab: ResearchLab; members?: FacultyMember[] }) {
+  const { head } = labPeople(lab, members)
+  const counts = labCounts(lab, members)
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-[12px] border border-line bg-card transition-[border-color,box-shadow] duration-200 hover:border-line-strong hover:shadow-[0_14px_32px_rgb(var(--shadow-color)/0.12)]">
       <div className="h-[150px] sm:h-[180px]">

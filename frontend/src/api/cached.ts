@@ -2,7 +2,24 @@ import "server-only"
 
 import { cacheLife, cacheTag } from "next/cache"
 
-import { getAlumni, getHomeAlumni } from "@/api/alumni"
+import { withoutPlaceholders } from "@/lib/placeholders"
+
+import { getAlumni } from "@/api/alumni"
+import { getSiteSettings, staticSiteSettings } from "@/api/settings"
+import { getHomeContent, staticHomeContent } from "@/api/home"
+import { getAboutContent, staticAboutContent } from "@/api/department"
+import { getFacilitiesPage } from "@/api/facilities"
+import { getResearchAreas, getStudentProjects } from "@/api/research"
+import { getResearchLabs } from "@/api/labs"
+import { applyPageHeader, getPageHeaders, type PageKey } from "@/api/page-headers"
+import { getIupcContent } from "@/api/iupc"
+import { getConferencePage } from "@/api/conference"
+import { conferencePage } from "@/features/conference/data/conference"
+import { iupcLinks, iupcPage } from "@/features/iupc/data/iupc"
+import { labsPage } from "@/features/research/data/labs"
+import { researchAreasPage } from "@/features/research/data/areas"
+import { projectsPage } from "@/features/research/data/projects"
+import { facilitiesPage } from "@/features/about/data/facilities"
 import { getCourseDetails, getProgramCards } from "@/api/courses"
 import type { ApiError } from "@/api/axios"
 import { getCourse } from "@/features/courses/data"
@@ -28,7 +45,8 @@ import type { NewsCategory, NewsPage, NewsStoryPage } from "@/features/updates/t
  * Server cache for PAGES (not TanStack). Pages call these so their HTML is
  * prebuilt (fast + SEO). The shared api profile in next.config.ts reads
  * API_CACHE_REVALIDATE_SECONDS for both normal results and API-error fallbacks.
- * POST /api/revalidate can also expire a tag immediately.
+ * POST /api/revalidate can also expire a tag immediately; Laravel calls it after
+ * admin saves (backend FrontendRevalidator::TAGS must list the same names).
  */
 export const CACHE_TAGS = {
   COURSES: "courses",
@@ -38,7 +56,16 @@ export const CACHE_TAGS = {
   PEOPLE: "people",
   GALLERY: "gallery",
   ALUMNI: "alumni",
-}
+  SETTINGS: "settings",
+  HOME: "home",
+  ABOUT: "about",
+  FACILITIES: "facilities",
+  RESEARCH: "research",
+  LABS: "labs",
+  HEADERS: "headers",
+  IUPC: "iupc",
+  CONFERENCE: "conference",
+} as const
 
 /** The alumni directory, with static content only when the API request fails. */
 export async function getCachedAlumni() {
@@ -61,9 +88,8 @@ export async function getCachedHomeAlumni() {
   cacheTag(CACHE_TAGS.ALUMNI)
 
   try {
-    const { alumni } = await getAlumni()
-    const selected = await getHomeAlumni(alumni)
-    return selected
+    const { home } = await getAlumni()
+    return home
   } catch {
     return homeAlumniIds.flatMap((id) => alumniPage.alumni.filter((person) => person.id === id))
   }
@@ -76,7 +102,7 @@ function inOrder<T extends { key: string }>(items: T[], known: { key: string }[]
   return [...items].sort((a, b) => rank(a.key) - rank(b.key))
 }
 
-export async function getCachedCourseDetails(slug: string) {
+async function loadCourseDetails(slug: string) {
   "use cache"
   cacheLife("api")
   cacheTag(CACHE_TAGS.COURSES)
@@ -104,7 +130,7 @@ export async function getCachedProgramCards() {
  * Notices for /notices and the home page. If Laravel can't be reached, the static notices show
  * instead, retried on the same environment-configured server revalidation schedule.
  */
-export async function getCachedNotices() {
+async function loadNotices() {
   "use cache"
   cacheLife("api")
   cacheTag(CACHE_TAGS.NOTICES)
@@ -121,7 +147,7 @@ export async function getCachedNotices() {
  * Events for /events and the home page, with the types they use. If Laravel can't be reached, the
  * static events show instead, retried on the same environment-configured server revalidation schedule.
  */
-export async function getCachedEvents() {
+async function loadEvents() {
   "use cache"
   cacheLife("api")
   cacheTag(CACHE_TAGS.EVENTS)
@@ -139,7 +165,7 @@ export async function getCachedEvents() {
  * text and colour come from the static categories by key; a category the site doesn't know yet gets
  * the default colour. If Laravel can't be reached, the static stories show instead.
  */
-export async function getCachedNews(): Promise<{ stories: NewsPage["stories"]; categories: NewsCategory[] }> {
+async function loadNews(): Promise<{ stories: NewsPage["stories"]; categories: NewsCategory[] }> {
   "use cache"
   cacheLife("api")
   cacheTag(CACHE_TAGS.NEWS)
@@ -158,7 +184,7 @@ export async function getCachedNews(): Promise<{ stories: NewsPage["stories"]; c
 }
 
 /** One story's page content; null when there is no such published story. */
-export async function getCachedNewsStory(slug: string): Promise<NewsStoryPage | null> {
+async function loadNewsStory(slug: string): Promise<NewsStoryPage | null> {
   "use cache"
   cacheLife("api")
   cacheTag(CACHE_TAGS.NEWS)
@@ -204,7 +230,7 @@ export async function getCachedStaff() {
 }
 
 /** One faculty profile; null when there is no such active member. */
-export async function getCachedFacultyProfile(slug: string): Promise<FacultyProfile | null> {
+async function loadFacultyProfile(slug: string): Promise<FacultyProfile | null> {
   "use cache"
   cacheLife("api")
   cacheTag(CACHE_TAGS.PEOPLE)
@@ -237,4 +263,215 @@ export async function getCachedGallery() {
       categories: galleryFilters.filter((option) => option.value !== "all"),
     }
   }
+}
+
+/** Contact details, social links and the admission banner for every page, with the site's own values if the API fails. */
+export async function getCachedSiteSettings() {
+  "use cache"
+  cacheLife("api")
+  cacheTag(CACHE_TAGS.SETTINGS)
+
+  try {
+    return await getSiteSettings()
+  } catch {
+    return staticSiteSettings
+  }
+}
+
+/** The homepage hero, shortcut cards and figures, with the homepage's own content if the API fails. */
+async function loadHomeContent() {
+  "use cache"
+  cacheLife("api")
+  cacheTag(CACHE_TAGS.HOME)
+
+  try {
+    return await getHomeContent()
+  } catch {
+    return staticHomeContent
+  }
+}
+
+/** The About page and the homepage's mission and "More about CSE" blocks, with their own content if the API fails. */
+async function loadAboutContent() {
+  "use cache"
+  cacheLife("api")
+  cacheTag(CACHE_TAGS.ABOUT)
+
+  try {
+    return await getAboutContent()
+  } catch {
+    return staticAboutContent
+  }
+}
+
+/** The Facilities page from the published facilities, with the page's own content if the API fails. */
+async function loadFacilitiesPage() {
+  "use cache"
+  cacheLife("api")
+  cacheTag(CACHE_TAGS.FACILITIES)
+
+  try {
+    return await getFacilitiesPage()
+  } catch {
+    return facilitiesPage
+  }
+}
+
+/** The Research page's areas, with the page's own list if the API fails. */
+async function loadResearchAreas() {
+  "use cache"
+  cacheLife("api")
+  cacheTag(CACHE_TAGS.RESEARCH)
+
+  try {
+    return await getResearchAreas()
+  } catch {
+    return researchAreasPage.areas
+  }
+}
+
+/** Published student projects, with the page's own list if the API fails. */
+async function loadStudentProjects() {
+  "use cache"
+  cacheLife("api")
+  cacheTag(CACHE_TAGS.RESEARCH)
+
+  try {
+    return await getStudentProjects()
+  } catch {
+    return projectsPage.projects
+  }
+}
+
+/** The published research labs with their faculty matched to the faculty list, or the page's own labs if the API fails. */
+async function loadResearchLabs() {
+  "use cache"
+  cacheLife("api")
+  cacheTag(CACHE_TAGS.LABS)
+  cacheTag(CACHE_TAGS.PEOPLE)
+
+  try {
+    const { members } = await getCachedFaculty()
+    return await getResearchLabs(members)
+  } catch {
+    return labsPage.labs
+  }
+}
+
+/** Every listing page's header from Admin → Page headers; none when the API fails, so pages keep their own text. */
+export async function getCachedPageHeaders() {
+  "use cache"
+  cacheLife("api")
+  cacheTag(CACHE_TAGS.HEADERS)
+
+  try {
+    return await getPageHeaders()
+  } catch {
+    return {}
+  }
+}
+
+/** A listing page's hero and bottom banner with its header from the admin applied. */
+export async function withPageHeader<
+  I extends Parameters<typeof applyPageHeader>[1],
+  C extends { title: string; subtitle: string } | undefined,
+>(key: PageKey, intro: I, cta?: C) {
+  return applyPageHeader((await getCachedPageHeaders())[key], intro, cta)
+}
+
+/** This IUPC edition from the CMS, or the page's own edition if none is published or the API fails. */
+async function loadIupcContent() {
+  "use cache"
+  cacheLife("api")
+  cacheTag(CACHE_TAGS.IUPC)
+  cacheTag(CACHE_TAGS.NOTICES)
+
+  try {
+    return await getIupcContent()
+  } catch {
+    return { page: iupcPage, links: iupcLinks }
+  }
+}
+
+/** The newest published conference edition, or the page's own content if none is published or the API fails. */
+async function loadConferencePage() {
+  "use cache"
+  cacheLife("api")
+  cacheTag(CACHE_TAGS.CONFERENCE)
+
+  try {
+    return await getConferencePage()
+  } catch {
+    return conferencePage
+  }
+}
+
+/** CourseDetails with every unconfirmed [placeholder] text removed (lib/placeholders). */
+export async function getCachedCourseDetails(slug: string) {
+  return withoutPlaceholders(await loadCourseDetails(slug))
+}
+
+/** Notices with every unconfirmed [placeholder] text removed (lib/placeholders). */
+export async function getCachedNotices() {
+  return withoutPlaceholders(await loadNotices())
+}
+
+/** Events with every unconfirmed [placeholder] text removed (lib/placeholders). */
+export async function getCachedEvents() {
+  return withoutPlaceholders(await loadEvents())
+}
+
+/** News with every unconfirmed [placeholder] text removed (lib/placeholders). */
+export async function getCachedNews(): Promise<{ stories: NewsPage["stories"]; categories: NewsCategory[] }> {
+  return withoutPlaceholders(await loadNews())
+}
+
+/** NewsStory with every unconfirmed [placeholder] text removed (lib/placeholders). */
+export async function getCachedNewsStory(slug: string): Promise<NewsStoryPage | null> {
+  return withoutPlaceholders(await loadNewsStory(slug))
+}
+
+/** FacultyProfile with every unconfirmed [placeholder] text removed (lib/placeholders). */
+export async function getCachedFacultyProfile(slug: string): Promise<FacultyProfile | null> {
+  return withoutPlaceholders(await loadFacultyProfile(slug))
+}
+
+/** HomeContent with every unconfirmed [placeholder] text removed (lib/placeholders). */
+export async function getCachedHomeContent() {
+  return withoutPlaceholders(await loadHomeContent())
+}
+
+/** AboutContent with every unconfirmed [placeholder] text removed (lib/placeholders). */
+export async function getCachedAboutContent() {
+  return withoutPlaceholders(await loadAboutContent())
+}
+
+/** FacilitiesPage with every unconfirmed [placeholder] text removed (lib/placeholders). */
+export async function getCachedFacilitiesPage() {
+  return withoutPlaceholders(await loadFacilitiesPage())
+}
+
+/** ResearchAreas with every unconfirmed [placeholder] text removed (lib/placeholders). */
+export async function getCachedResearchAreas() {
+  return withoutPlaceholders(await loadResearchAreas())
+}
+
+/** StudentProjects with every unconfirmed [placeholder] text removed (lib/placeholders). */
+export async function getCachedStudentProjects() {
+  return withoutPlaceholders(await loadStudentProjects())
+}
+
+/** ResearchLabs with every unconfirmed [placeholder] text removed (lib/placeholders). */
+export async function getCachedResearchLabs() {
+  return withoutPlaceholders(await loadResearchLabs())
+}
+
+/** IupcContent with every unconfirmed [placeholder] text removed (lib/placeholders). */
+export async function getCachedIupcContent() {
+  return withoutPlaceholders(await loadIupcContent())
+}
+
+/** ConferencePage with every unconfirmed [placeholder] text removed (lib/placeholders). */
+export async function getCachedConferencePage() {
+  return withoutPlaceholders(await loadConferencePage())
 }

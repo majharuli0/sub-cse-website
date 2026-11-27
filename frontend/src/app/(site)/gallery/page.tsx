@@ -1,4 +1,4 @@
-import { getCachedGallery } from "@/api/cached"
+import { getCachedGallery, withPageHeader } from "@/api/cached"
 import { AdmissionCta } from "@/components/shared/admission-cta"
 import { JsonLd } from "@/components/shared/json-ld"
 import { PageHero, type Crumb } from "@/components/shared/page-hero"
@@ -16,7 +16,7 @@ import { buildMetadata } from "@/lib/seo/metadata"
 export const ensureStatic = "navigation"
 
 const path = aboutLinks.gallery
-const { intro } = galleryPage
+const { intro: baseIntro } = galleryPage
 const crumbs: Crumb[] = [
   { name: "Home", path: "/" },
   { name: "About", path: aboutLinks.about },
@@ -24,11 +24,12 @@ const crumbs: Crumb[] = [
 ]
 
 export async function generateMetadata() {
-  const { photos } = await getCachedGallery()
-  return buildMetadata({ title: "Gallery", description: intro.summary, path, image: photos[0]?.src })
+  const [{ photos }, { intro }] = await Promise.all([getCachedGallery(), withPageHeader("gallery", baseIntro)])
+  return buildMetadata({ title: intro.title, description: intro.summary, path, image: photos[0]?.src })
 }
 
 export default async function GalleryPage() {
+  const { intro, cta } = await withPageHeader("gallery", baseIntro)
   // The albums and photos come from Laravel; the page's intro stays in the static file.
   const { photos, albums: albumList } = await getCachedGallery()
   const albums = buildAlbums({ albums: albumList, placeholders: [] }, photos)
@@ -56,7 +57,7 @@ export default async function GalleryPage() {
         </Section>
       </GalleryFilterProvider>
 
-      <AdmissionCta className="mt-16 sm:mt-24" />
+      <AdmissionCta className="mt-16 sm:mt-24" copy={cta} />
     </>
   )
 }

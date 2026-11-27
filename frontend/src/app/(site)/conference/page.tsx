@@ -16,7 +16,7 @@ import {
   ConferenceTracks,
   ConferenceVenue,
 } from "@/features/conference/components/conference-sections"
-import { conferencePage as page } from "@/features/conference/data/conference"
+import { getCachedConferencePage } from "@/api/cached"
 import { eventFonts } from "@/lib/event-fonts"
 import { breadcrumbJsonLd, pageJsonLd } from "@/lib/seo/json-ld"
 import { buildMetadata } from "@/lib/seo/metadata"
@@ -28,22 +28,27 @@ const path = updateLinks.conference
 const crumbs: Crumb[] = [
   { name: "Home", path: "/" },
   { name: "Updates", path: updateLinks.news },
-  { name: "Conference 2027", path },
+  { name: "Conference", path },
 ]
 
-export const metadata = buildMetadata({ title: page.meta.title, description: page.meta.description, path })
+export async function generateMetadata() {
+  const page = await getCachedConferencePage()
+  return buildMetadata({ title: page.meta.title, description: page.meta.description, path })
+}
 
-export default function ConferencePage() {
+export default async function ConferencePage() {
+  const page = await getCachedConferencePage()
+  const pageCrumbs: Crumb[] = [...crumbs.slice(0, 2), { name: page.meta.title, path }]
   return (
     <div className={cn("conf", eventFonts)}>
       <JsonLd
         data={[
           pageJsonLd({ type: "WebPage", path, title: page.meta.title, description: page.meta.description }),
-          breadcrumbJsonLd(crumbs),
+          breadcrumbJsonLd(pageCrumbs),
         ]}
       />
       <ConferenceNav sections={page.sections} aliases={{ about: "overview" }} cta={page.hero.actions.primary} />
-      <ConferenceHero titleId="conference-title" crumbs={crumbs} hero={page.hero} quickLinks={page.quickLinks} />
+      <ConferenceHero titleId="conference-title" crumbs={pageCrumbs} hero={page.hero} quickLinks={page.quickLinks} />
       <ConferenceAbout about={page.about} />
       <ConferenceTracks cfp={page.cfp} />
       <ConferenceDates dates={page.dates} />

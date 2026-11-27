@@ -17,6 +17,8 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
+import { withoutPlaceholders } from "@/lib/placeholders"
+
 // Public, build-time values. NEXT_PUBLIC_* must be referenced literally so Next can inline them.
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "")
 
@@ -102,7 +104,7 @@ export const updateLinks = {
 }
 
 /** The department's flagship events, featured in the Updates menu. */
-export const eventPromos: MegaPromo[] = [
+export const eventPromos: MegaPromo[] = withoutPlaceholders<MegaPromo[]>([
   {
     eyebrow: "Call for papers",
     title: "CSE Conference 2027",
@@ -117,7 +119,7 @@ export const eventPromos: MegaPromo[] = [
     href: updateLinks.iupc,
     tone: "iupc",
   },
-]
+])
 
 // The Research section's pages (app/(site)/research). Areas open at /research/[slug], labs at
 // /research/labs/[slug].

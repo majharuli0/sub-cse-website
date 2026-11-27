@@ -7,7 +7,7 @@ import { ParallaxImage } from "@/components/shared/parallax"
 import { Reveal } from "@/components/shared/reveal"
 import { Section, SectionHeader } from "@/components/shared/section"
 import { cn } from "@/lib/utils"
-import { glanceStats } from "@/features/home/data/about"
+import type { HomeContent } from "@/api/home"
 import { aboutLinks } from "@/config/site"
 
 const tile = "flex h-[150px] flex-col justify-between rounded-md p-4 sm:h-[190px] sm:p-[22px]"
@@ -17,15 +17,15 @@ const statStyles = {
   indigo: { bg: "bg-tint-indigo", icon: GraduationCap, iconColor: "text-indigo" },
 }
 
-export function Glance() {
-  const [students, graduates] = glanceStats
+export function Glance({ figures }: { figures: HomeContent["figures"] }) {
+  const [students, graduates] = figures
 
   return (
     <Section id="about">
       <SectionHeader title="CSE at a glance" align="center" />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Reveal index={0}>
-          <StatTile {...students} />
+          {students && <StatTile {...students} tone="warm" />}
         </Reveal>
 
         <Reveal index={1}>
@@ -52,7 +52,7 @@ export function Glance() {
         </Reveal>
 
         <Reveal index={2}>
-          <StatTile {...graduates} />
+          {graduates && <StatTile {...graduates} tone="indigo" />}
         </Reveal>
 
         <Reveal index={3}>
@@ -69,7 +69,7 @@ export function Glance() {
   )
 }
 
-function StatTile({ value, label, tone }: (typeof glanceStats)[number]) {
+function StatTile({ value, label, tone }: HomeContent["figures"][number] & { tone: keyof typeof statStyles }) {
   const { bg, icon: Icon, iconColor } = statStyles[tone]
 
   return (

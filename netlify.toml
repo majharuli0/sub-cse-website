@@ -7,9 +7,16 @@
   publish = ".next"
 
 # Production builds call the live Laravel API. (Local dev uses frontend/.env.local, which isn't in git.)
-# Secrets such as REVALIDATE_SECRET go in the Netlify dashboard, never here.
+# Secrets such as REVALIDATE_SECRET go in the Netlify dashboard (Site configuration → Environment variables),
+# never here.
 [build.environment]
+  # Laravel API base URL, used by the browser and the server. Photos from this host are allowed for next/image.
   NEXT_PUBLIC_API_URL = "https://subcseapi.atikur.dev/api"
+  # How often pages re-check the API on their own (seconds). Admin saves refresh pages straight away through
+  # /api/revalidate, so this is only the safety net when that call is missed.
+  API_CACHE_REVALIDATE_SECONDS = "300"
+  # NEXT_PUBLIC_SITE_URL is not set here: Netlify's URL (the site's main address) is used for SEO links and the
+  # sitemap. Set NEXT_PUBLIC_SITE_URL in the dashboard only if a custom domain should win over it.
 
 # Netlify's Next.js runtime: server-rendered pages, images and caching.
 [[plugins]]

@@ -4,20 +4,16 @@ import { Container } from "@/components/layout/container"
 import { Brand } from "@/components/shared/brand"
 import { Reveal } from "@/components/shared/reveal"
 import { SmartLink } from "@/components/shared/smart-link"
-import { FacebookIcon, InstagramIcon, LinkedinIcon, YoutubeIcon } from "@/components/shared/social-icons"
+import { socialLinks } from "@/components/shared/social-icons"
 import { Button } from "@/components/ui/button"
-import { contact, footerColumns, socials } from "@/config/site"
+import type { SiteSettings } from "@/api/settings"
+import { footerColumns } from "@/config/site"
 
-const socialLinks = [
-  { label: "Facebook", href: socials.facebook, icon: FacebookIcon },
-  { label: "LinkedIn", href: socials.linkedin, icon: LinkedinIcon },
-  { label: "YouTube", href: socials.youtube, icon: YoutubeIcon },
-  { label: "Instagram", href: socials.instagram, icon: InstagramIcon },
-]
 
 const footerLink = "block py-1 transition-colors hover:text-white hover:underline"
 
-export function SiteFooter() {
+export function SiteFooter({ settings }: { settings: SiteSettings }) {
+  const { address, hotline, email, officeEmail, officePhone, mapsUrl } = settings
   return (
     <footer className="bg-panel-deep text-[15px] text-on-panel">
       {/* Brand strip */}
@@ -30,12 +26,16 @@ export function SiteFooter() {
             </p>
           </div>
           <div className="flex w-full flex-wrap gap-2.5 md:w-auto">
-            <Button asChild variant="white" size="brand" className="grow md:grow-0">
-              <a href={`mailto:${contact.officeEmail}`}>Email the department</a>
-            </Button>
-            <Button asChild variant="outline-faint" size="brand" className="grow md:grow-0">
-              <a href={contact.mapsUrl}>Get directions</a>
-            </Button>
+            {officeEmail && (
+              <Button asChild variant="white" size="brand" className="grow md:grow-0">
+                <a href={`mailto:${officeEmail}`}>Email the department</a>
+              </Button>
+            )}
+            {mapsUrl && (
+              <Button asChild variant="outline-faint" size="brand" className="grow md:grow-0">
+                <a href={mapsUrl}>Get directions</a>
+              </Button>
+            )}
           </div>
         </Container>
       </div>
@@ -45,27 +45,36 @@ export function SiteFooter() {
         <Reveal className="col-span-full xl:col-span-1">
           <h2 className="mb-3 text-base font-semibold text-white">Contact us</h2>
           <ul className="space-y-2.5">
-            <ContactLine icon={MapPin}>{contact.address}</ContactLine>
-            <ContactLine icon={Phone}>
-              <a href={contact.hotline.href} className="hover:text-white hover:underline">
-                {contact.hotline.label}
-              </a>
-            </ContactLine>
-            <ContactLine icon={Mail}>
-              <a href={`mailto:${contact.email}`} className="hover:text-white hover:underline">
-                {contact.email}
-              </a>
-            </ContactLine>
-            <ContactLine icon={Building2}>
-              CSE office:{" "}
-              <a href={`mailto:${contact.officeEmail}`} className="hover:text-white hover:underline">
-                {contact.officeEmail}
-              </a>
-              , {contact.officePhone}
-            </ContactLine>
+            {address && <ContactLine icon={MapPin}>{address}</ContactLine>}
+            {hotline && (
+              <ContactLine icon={Phone}>
+                <a href={hotline.href} className="hover:text-white hover:underline">
+                  {hotline.label}
+                </a>
+              </ContactLine>
+            )}
+            {email && (
+              <ContactLine icon={Mail}>
+                <a href={`mailto:${email}`} className="hover:text-white hover:underline">
+                  {email}
+                </a>
+              </ContactLine>
+            )}
+            {(officeEmail || officePhone) && (
+              <ContactLine icon={Building2}>
+                CSE office:{" "}
+                {officeEmail && (
+                  <a href={`mailto:${officeEmail}`} className="hover:text-white hover:underline">
+                    {officeEmail}
+                  </a>
+                )}
+                {officeEmail && officePhone && ", "}
+                {officePhone}
+              </ContactLine>
+            )}
           </ul>
           <ul className="mt-[18px] flex gap-2.5">
-            {socialLinks.map(({ label, href, icon: Icon }) => (
+            {socialLinks(settings.socials).map(({ label, href, icon: Icon }) => (
               <li key={label}>
                 <a
                   href={href}

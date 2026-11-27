@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react"
 import { ArrowRight } from "lucide-react"
 
-import { iupcPage } from "@/features/iupc/data/iupc"
+import { useIupc } from "@/features/iupc/content"
+import type { IupcContent } from "@/features/iupc/data/iupc"
 import { cn } from "@/lib/utils"
 
 const DAY = 86_400_000
-const { registration, milestones } = iupcPage
 
 /**
  * The current time, ticking every `everyMs`. Null until the page has loaded in the browser, so the
@@ -28,8 +28,9 @@ const pad = (n: number) => String(n).padStart(2, "0")
 
 /** "Registration open" pill above the title. */
 export function RegistrationStatus() {
+  const { registration } = useIupc().page
   const now = useNow(60_000)
-  const open = now === null || now < registration.deadline
+  const open = registration.open && (now === null || now < registration.deadline)
   return (
     <p
       className={cn(
@@ -44,15 +45,17 @@ export function RegistrationStatus() {
 }
 
 /** Next milestone still to come (its day not over yet). */
-function nextMilestone(now: number) {
+function nextMilestone(now: number, milestones: IupcContent["page"]["milestones"]) {
   return milestones.find((m) => m.at + DAY > now)
 }
 
 /** Countdown to the registration deadline, with how much of the window is gone and what's next. */
 export function RegistrationClock({ noticeHref }: { noticeHref: string }) {
+  const { page: iupcPage } = useIupc()
+  const { registration, milestones } = iupcPage
   const now = useNow(1000)
   const left = now === null ? null : Math.max(0, registration.deadline - now)
-  const open = left === null || left > 0
+  const open = registration.open && (left === null || left > 0)
   const parts =
     left === null
       ? ["--", "--", "--", "--"]
@@ -70,7 +73,7 @@ export function RegistrationClock({ noticeHref }: { noticeHref: string }) {
           100,
           Math.max(0, Math.round(((now - registration.opened) / (registration.deadline - registration.opened)) * 100))
         )
-  const next = now === null ? undefined : nextMilestone(now)
+  const next = now === null ? undefined : nextMilestone(now, milestones)
 
   return (
     <aside
@@ -154,8 +157,9 @@ export function RegistrationClock({ noticeHref }: { noticeHref: string }) {
 
 /** The six dates, as a line with a dot per date: done, next (highlighted) or to come. */
 export function Milestones() {
+  const { milestones } = useIupc().page
   const now = useNow(60_000)
-  const next = now === null ? undefined : nextMilestone(now)
+  const next = now === null ? undefined : nextMilestone(now, milestones)
 
   return (
     <ol

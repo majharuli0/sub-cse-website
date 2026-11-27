@@ -5,7 +5,7 @@ import { Braces, Check, Copy, ExternalLink, Flag, Mail, MapPin, Paperclip, Phone
 
 import { FacebookIcon } from "@/components/shared/social-icons"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
-import { iupcLinks, iupcPage } from "@/features/iupc/data/iupc"
+import { useIupc } from "@/features/iupc/content"
 import { cn } from "@/lib/utils"
 
 const card = "rounded-2xl border border-(--ix-line) bg-(--ix-card)"
@@ -18,6 +18,7 @@ const plainButton =
 const featureIcons = { users: Users, code: Braces, flag: Flag }
 
 export function AboutPanel() {
+  const { page: iupcPage } = useIupc()
   const { about } = iupcPage
   const [more, setMore] = useState(false)
 
@@ -109,6 +110,7 @@ const badgeColors = [
 ]
 
 export function TeamsPanel() {
+  const { page: iupcPage } = useIupc()
   const { teams, abbreviations } = iupcPage
   const [query, setQuery] = useState("")
   const [view, setView] = useState<"group" | "list">("group")
@@ -274,6 +276,7 @@ const roles = {
 }
 
 export function RegisterPanel({ onOpenTab }: { onOpenTab: (tab: string) => void }) {
+  const { page: iupcPage, links: iupcLinks } = useIupc()
   const { steps, checklists, fee } = iupcPage
   const [current, setCurrent] = useState(0)
   const [copied, setCopied] = useState(false)
@@ -472,6 +475,7 @@ function Checklist({ title, items }: { title: string; items: string[] }) {
 // ── D: Rules ────────────────────────────────────────────────────────────────
 
 export function RulesPanel({ section, onSection }: { section: number; onSection: (index: number) => void }) {
+  const { page: iupcPage } = useIupc()
   const { rules } = iupcPage
   const total = rules.reduce((sum, r) => sum + r.items.length, 0)
   const shown = section < 0 ? rules.map((r, i) => ({ ...r, n: i + 1 })) : [{ ...rules[section], n: section + 1 }]
@@ -592,6 +596,7 @@ export function RulesPanel({ section, onSection }: { section: number; onSection:
 // ── E: Notices ──────────────────────────────────────────────────────────────
 
 export function NoticesPanel() {
+  const { page: iupcPage } = useIupc()
   return (
     <>
       <ul className="grid gap-3.5">
@@ -653,6 +658,7 @@ const podium = [
 ]
 
 export function ArchivePanel() {
+  const { page: iupcPage } = useIupc()
   return (
     <ol className="grid">
       {iupcPage.archive.map((edition) => (
@@ -701,6 +707,7 @@ export function ArchivePanel() {
 // ── G: FAQ ──────────────────────────────────────────────────────────────────
 
 export function FaqPanel() {
+  const { page: iupcPage } = useIupc()
   return (
     <Accordion type="single" collapsible defaultValue="faq-0" className="max-w-[860px]">
       {iupcPage.faqs.map((faq, i) => (
@@ -718,6 +725,7 @@ export function FaqPanel() {
 // ── H: Contact ──────────────────────────────────────────────────────────────
 
 export function ContactPanel() {
+  const { page: iupcPage, links: iupcLinks } = useIupc()
   const { contact } = iupcPage
   const items = [
     { icon: Mail, label: "Email", value: iupcLinks.email, href: `mailto:${iupcLinks.email}` },

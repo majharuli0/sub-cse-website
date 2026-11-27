@@ -9,10 +9,11 @@ import { AnimatePresence, m, type Transition, type Variants } from "motion/react
 import { EventPromoCard } from "@/components/layout/event-promo-card"
 import { ThemeSwitcher } from "@/components/layout/theme-toggle"
 import { SmartLink } from "@/components/shared/smart-link"
-import { FacebookIcon, InstagramIcon, LinkedinIcon, YoutubeIcon } from "@/components/shared/social-icons"
+import { socialLinks } from "@/components/shared/social-icons"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
-import { links, mobileExtraLinks, socials, type MegaPromo } from "@/config/site"
+import type { SiteSettings } from "@/api/settings"
+import { links, mobileExtraLinks, type MegaPromo } from "@/config/site"
 
 /** Plain data (no icon components) so it can be passed from the server header. */
 export type MobileNavItem = { label: string; href: string; links?: { title: string; href: string }[] }
@@ -45,18 +46,16 @@ const fadeUp: Variants = {
   open: (delay: number) => ({ opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE, delay } }),
 }
 
-const socialLinks = [
-  { label: "Facebook", href: socials.facebook, icon: FacebookIcon },
-  { label: "LinkedIn", href: socials.linkedin, icon: LinkedinIcon },
-  { label: "YouTube", href: socials.youtube, icon: YoutubeIcon },
-  { label: "Instagram", href: socials.instagram, icon: InstagramIcon },
-]
 
 /**
  * Mobile/tablet menu: the hamburger morphs into ✕ and a full-width panel drops
  * down from under the header (the header itself stays in place).
  */
-export function MobileNav({ items, promos = [] }: { items: MobileNavItem[]; promos?: MegaPromo[] }) {
+export function MobileNav({ items, promos = [], settings }: { items: MobileNavItem[]; promos?: MegaPromo[]; settings: SiteSettings }) {
+  const extraLinks = [
+    ...mobileExtraLinks.filter((link) => link.href !== links.hotline),
+    ...(settings.hotline ? [{ label: settings.hotline.label, href: settings.hotline.href }] : []),
+  ]
   const [open, setOpen] = useState(false)
   const [top, setTop] = useState(0)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -221,7 +220,7 @@ export function MobileNav({ items, promos = [] }: { items: MobileNavItem[]; prom
 
                     <m.div variants={fadeUp} custom={footerDelay} className="mt-8 space-y-6">
                       <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[15px] text-muted-foreground">
-                        {mobileExtraLinks.map((link) => (
+                        {extraLinks.map((link) => (
                           <li key={link.label}>
                             <SmartLink
                               href={link.href}
@@ -240,11 +239,11 @@ export function MobileNav({ items, promos = [] }: { items: MobileNavItem[]; prom
                       </div>
 
                       <Button asChild variant="brand" size="brand" className="h-12 w-full text-base">
-                        <a href={links.apply}>Apply now</a>
+                        <a href={settings.applyUrl}>Apply now</a>
                       </Button>
 
                       <ul className="flex justify-center gap-3 pt-1">
-                        {socialLinks.map(({ label, href, icon: Icon }) => (
+                        {socialLinks(settings.socials).map(({ label, href, icon: Icon }) => (
                           <li key={label}>
                             <a
                               href={href}

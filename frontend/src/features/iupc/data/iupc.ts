@@ -33,11 +33,13 @@ export const iupcPage = {
       { label: "Fee per team", value: "BDT 6,000", note: "After selection, by bKash", icon: "wallet" },
       { label: "Prize pool", value: "BDT 100,000+", note: "Total", icon: "trophy" },
       { label: "Team", value: "3 + coach", note: "From one university", icon: "users" },
-    ] as const,
+    ] as { label: string; value: string; note: string; icon: "calendar" | "wallet" | "trophy" | "users" }[],
   },
 
   /** Registration window, for the countdown and its progress bar. Deadline 24 Dec 2026, 11:59:59 pm BST. */
   registration: {
+    /** Off hides the Register buttons, whatever the deadline says. */
+    open: true,
     opened: bdDay(2026, 8, 31),
     deadline: Date.UTC(2026, 11, 24, 17, 59, 59),
     openedLabel: "Opened 31 Aug 2026",
@@ -530,3 +532,6 @@ export const iupcPage = {
 }
 
 export type IupcTabId = (typeof iupcPage.tabs)[number]["id"]
+
+/** Everything the IUPC page shows: the page content and the contest site links. */
+export type IupcContent = { page: typeof iupcPage; links: typeof iupcLinks }

@@ -1,5 +1,3 @@
-import { Globe, Lightbulb, Sparkles } from "lucide-react"
-
 import type { MissionPillar, ResearchCard } from "@/features/home/types"
 import { aboutLinks, peopleLinks, programLinks } from "@/config/site"
 
@@ -40,17 +38,17 @@ export const vision = {
 
 export const missionPillars: MissionPillar[] = [
   {
-    icon: Lightbulb,
+    icon: "idea",
     title: "Inspire curiosity",
     description: "A challenging academic environment that pushes students to ask better questions.",
   },
   {
-    icon: Sparkles,
+    icon: "spark",
     title: "Encourage creativity",
     description: "Room to build, experiment and turn ideas into working projects.",
   },
   {
-    icon: Globe,
+    icon: "globe",
     title: "Ready for society and industry",
     description: "Graduates who respond to the changing needs of the country and the world.",
   },

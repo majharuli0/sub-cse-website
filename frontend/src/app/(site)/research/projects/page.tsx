@@ -10,7 +10,7 @@ import { Reveal } from "@/components/shared/reveal"
 import { Button } from "@/components/ui/button"
 import { researchLinks } from "@/config/site"
 import { ProjectCard } from "@/features/research/components/project-card"
-import { researchAreasPage } from "@/features/research/data/areas"
+import { getCachedResearchAreas, getCachedStudentProjects, withPageHeader } from "@/api/cached"
 import { projectsPage } from "@/features/research/data/projects"
 import { breadcrumbJsonLd, pageJsonLd } from "@/lib/seo/json-ld"
 import { buildMetadata } from "@/lib/seo/metadata"
@@ -18,13 +18,17 @@ import { buildMetadata } from "@/lib/seo/metadata"
 export const ensureStatic = "navigation"
 
 const path = researchLinks.projects
-const { intro, types, projects, submit, cta } = projectsPage
-const { areas } = researchAreasPage
+const { intro: baseIntro, types, submit, cta: baseCta } = projectsPage
 const crumbs: Crumb[] = [{ name: "Home", path: "/" }, { name: "Research" }, { name: "Student projects", path }]
 
-export const metadata = buildMetadata({ title: intro.title, description: intro.summary, path, image: intro.image?.src })
+export async function generateMetadata() {
+  const { intro } = await withPageHeader("research_projects", baseIntro)
+  return buildMetadata({ title: intro.title, description: intro.summary, path, image: intro.image?.src })
+}
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const { intro, cta } = await withPageHeader("research_projects", baseIntro, baseCta)
+  const [areas, projects] = await Promise.all([getCachedResearchAreas(), getCachedStudentProjects()])
   return (
     <>
       {/* No list of projects in the structured data yet: every project is still a placeholder. */}

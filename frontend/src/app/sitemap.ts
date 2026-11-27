@@ -4,14 +4,18 @@ import { aboutLinks, peopleLinks, researchLinks, siteConfig, updateLinks } from 
 import { courses } from "@/features/courses/data"
 
 import { areaPath } from "@/features/research/components/area-card"
-import { researchAreasPage } from "@/features/research/data/areas"
-import { labPath, labsPage } from "@/features/research/data/labs"
+import { labPath } from "@/features/research/data/labs"
 import { storyPath } from "@/features/updates/components/news-card"
-import { getCachedFaculty, getCachedNews } from "@/api/cached"
+import { getCachedFaculty, getCachedNews, getCachedResearchAreas, getCachedResearchLabs } from "@/api/cached"
 import { absoluteUrl } from "@/lib/seo/json-ld"
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [{ stories }, { members }] = await Promise.all([getCachedNews(), getCachedFaculty()])
+  const [{ stories }, { members }, areas, labs] = await Promise.all([
+    getCachedNews(),
+    getCachedFaculty(),
+    getCachedResearchAreas(),
+    getCachedResearchLabs(),
+  ])
 
   return [
     { url: siteConfig.url, changeFrequency: "monthly", priority: 1 },
@@ -35,12 +39,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
-    ...labsPage.labs.map((lab) => ({
+    ...labs.map((lab) => ({
       url: absoluteUrl(labPath(lab)),
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
-    ...researchAreasPage.areas.map((area) => ({
+    ...areas.map((area) => ({
       url: absoluteUrl(areaPath(area)),
       changeFrequency: "monthly" as const,
       priority: 0.6,

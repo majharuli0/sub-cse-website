@@ -27,17 +27,16 @@ type ApiNews = {
     body?: string | null
     media?: ApiMedia[]
   }
-  extra: { display_date: string | null }
 }
 
 const toImage = (file: ApiMedia, title: string): ImageRef => ({ src: file.url, alt: file.alt_text || title })
 
-function toStory({ content, extra }: ApiNews): NewsStory {
+function toStory({ content }: ApiNews): NewsStory {
   return {
     slug: content.slug,
     category: content.categories?.[0]?.slug ?? "",
-    // The date the office gave the story, else the day it was published (in Bangladesh time).
-    date: extra.display_date ?? (content.published_at ? isoToday(new Date(content.published_at)) : null),
+    // The day it was published, in Bangladesh time.
+    date: content.published_at ? isoToday(new Date(content.published_at)) : null,
     title: content.title,
     excerpt: content.excerpt?.trim() ?? "",
     image: content.featured_media ? toImage(content.featured_media, content.title) : undefined,

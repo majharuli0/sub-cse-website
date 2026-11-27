@@ -5,10 +5,12 @@ import { Container } from "@/components/layout/container"
 import { Parallax, ParallaxLayer } from "@/components/shared/parallax"
 import { Reveal } from "@/components/shared/reveal"
 import { SmartLink } from "@/components/shared/smart-link"
-import { aboutCse } from "@/features/home/data/about"
+import type { AboutContent } from "@/api/department"
+import { aboutCse as aboutCseLinks } from "@/features/home/data/about"
 
 /** Full-bleed campus photo with an info card; the card sits over the lower photo on phones. */
-export function AboutCse() {
+export function AboutCse({ about }: { about: AboutContent["home"]["aboutCse"] }) {
+  const aboutCse = { ...about, links: aboutCseLinks.links }
   return (
     <section
       aria-labelledby="about-cse-heading"

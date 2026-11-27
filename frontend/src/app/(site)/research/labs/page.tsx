@@ -9,6 +9,7 @@ import { Reveal } from "@/components/shared/reveal"
 import { researchLinks } from "@/config/site"
 import { LabCard, labCounts, labPeople, labSearchText } from "@/features/research/components/lab-parts"
 import { LabsExplorer } from "@/features/research/components/labs-explorer"
+import { getCachedFaculty, getCachedResearchLabs, withPageHeader } from "@/api/cached"
 import { labPath, labsPage } from "@/features/research/data/labs"
 import { breadcrumbJsonLd, itemListJsonLd, pageJsonLd } from "@/lib/seo/json-ld"
 import { buildMetadata } from "@/lib/seo/metadata"
@@ -17,19 +18,24 @@ import { cn } from "@/lib/utils"
 export const ensureStatic = "navigation"
 
 const path = researchLinks.labs
-const { intro, themes, labs, join, journal, projects, cta } = labsPage
+const { intro: baseIntro, themes, join, journal, projects, cta: baseCta } = labsPage
 // "Research" has no page of its own (like "People" on the faculty page).
-const crumbs: Crumb[] = [{ name: "Home", path: "/" }, { name: "Research" }, { name: intro.title, path }]
+const crumbs: Crumb[] = [{ name: "Home", path: "/" }, { name: "Research" }, { name: baseIntro.title, path }]
 
-export const metadata = buildMetadata({ title: intro.title, description: intro.summary, path, image: intro.image?.src })
+export async function generateMetadata() {
+  const { intro } = await withPageHeader("research_labs", baseIntro)
+  return buildMetadata({ title: intro.title, description: intro.summary, path, image: intro.image?.src })
+}
 
 const stepIcons = [Search, MousePointer2, BookOpen, MessageSquareText]
 
-export default function ResearchLabsPage() {
-  const counts = labs.map(labCounts)
+export default async function ResearchLabsPage() {
+  const { intro, cta } = await withPageHeader("research_labs", baseIntro, baseCta)
+  const [labs, { members }] = await Promise.all([getCachedResearchLabs(), getCachedFaculty()])
+  const counts = labs.map((lab) => labCounts(lab, members))
   const researchers = new Set(
     labs.flatMap((lab) => {
-      const { head, faculty } = labPeople(lab)
+      const { head, faculty } = labPeople(lab, members)
       return [head, ...faculty].flatMap((member) => member?.id ?? [])
     })
   )
@@ -68,8 +74,8 @@ export default function ResearchLabsPage() {
         items={labs.map((lab) => ({
           key: lab.slug,
           themes: lab.themes,
-          text: labSearchText(lab),
-          card: <LabCard lab={lab} />,
+          text: labSearchText(lab, members),
+          card: <LabCard lab={lab} members={members} />,
         }))}
       />
 

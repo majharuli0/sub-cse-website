@@ -3,7 +3,7 @@ import { CalendarDays, Trophy, Users, Wallet } from "lucide-react"
 import { Container } from "@/components/layout/container"
 import { PageBreadcrumbs, type Crumb } from "@/components/shared/page-breadcrumbs"
 import { Reveal } from "@/components/shared/reveal"
-import { iupcLinks, iupcPage } from "@/features/iupc/data/iupc"
+import type { IupcContent } from "@/features/iupc/data/iupc"
 
 import { Milestones, RegistrationClock, RegistrationStatus } from "./iupc-clock"
 
@@ -17,7 +17,8 @@ export const iupcButton = {
     "inline-flex h-[52px] items-center justify-center rounded-xl border-[1.5px] border-(--ix-solid) bg-(--ix-card) px-[22px] font-semibold text-(--ix-heading) transition-colors hover:bg-(--ix-chip)",
 }
 
-export function IupcHero({ titleId, crumbs }: { titleId: string; crumbs: Crumb[] }) {
+export function IupcHero({ titleId, crumbs, content }: { titleId: string; crumbs: Crumb[]; content: IupcContent }) {
+  const { page: iupcPage, links: iupcLinks } = content
   const { hero } = iupcPage
 
   return (
@@ -77,9 +78,11 @@ export function IupcHero({ titleId, crumbs }: { titleId: string; crumbs: Crumb[]
               </ul>
 
               <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <a href={iupcLinks.register} className={`${iupcButton.primary} flex-1 sm:flex-none`}>
-                  Register as coach
-                </a>
+                {iupcPage.registration.open && (
+                  <a href={iupcLinks.register} className={`${iupcButton.primary} flex-1 sm:flex-none`}>
+                    Register as coach
+                  </a>
+                )}
                 <a href={iupcLinks.login} className={`${iupcButton.secondary} flex-1 sm:flex-none`}>
                   Coach login
                 </a>

@@ -37,7 +37,8 @@ import {
 import { LabTabs } from "@/features/research/components/lab-tabs"
 import { SdgMap, type SdgWork } from "@/features/research/components/sdg-map"
 import { isPlaceholder } from "@/features/research/data/areas"
-import { getLab, labPath, labsPage, realPapers } from "@/features/research/data/labs"
+import { getCachedFaculty, getCachedResearchLabs } from "@/api/cached"
+import { labPath, labsPage, realPapers } from "@/features/research/data/labs"
 import { labIcons } from "@/features/research/lab-icons"
 import type { LabStudent } from "@/features/research/types"
 import { absoluteUrl, breadcrumbJsonLd, pageJsonLd, peopleJsonLd } from "@/lib/seo/json-ld"
@@ -46,7 +47,9 @@ import { cn } from "@/lib/utils"
 
 export const ensureStatic = "navigation"
 
-const { labs, cta } = labsPage
+const { cta } = labsPage
+
+const findLab = async (slug: string) => (await getCachedResearchLabs()).find((lab) => lab.slug === slug)
 
 const sections = [
   { id: "lab-about", label: "About" },
@@ -122,12 +125,12 @@ function ContactRow({ icon: Icon, label, children }: { icon: LucideIcon; label: 
   )
 }
 
-export function generateStaticParams() {
-  return labs.map((lab) => ({ slug: lab.slug }))
+export async function generateStaticParams() {
+  return (await getCachedResearchLabs()).map((lab) => ({ slug: lab.slug }))
 }
 
 export async function generateMetadata({ params }: PageProps<"/research/labs/[slug]">) {
-  const lab = getLab((await params).slug)
+  const lab = await findLab((await params).slug)
   if (!lab) return buildMetadata({ title: "Research lab not found", noIndex: true })
 
   return buildMetadata({
@@ -139,12 +142,14 @@ export async function generateMetadata({ params }: PageProps<"/research/labs/[sl
 }
 
 export default async function ResearchLabPage({ params }: PageProps<"/research/labs/[slug]">) {
-  const lab = getLab((await params).slug)
+  const { slug } = await params
+  const [labs, { members }] = await Promise.all([getCachedResearchLabs(), getCachedFaculty()])
+  const lab = labs.find((item) => item.slug === slug)
   if (!lab) notFound()
 
   const path = labPath(lab)
-  const { head, faculty } = labPeople(lab)
-  const counts = labCounts(lab)
+  const { head, faculty } = labPeople(lab, members)
+  const counts = labCounts(lab, members)
   const headName = head?.name ?? "The lab head"
   const others = labs.filter((other) => other.slug !== lab.slug)
   const work: SdgWork[] = [
@@ -601,7 +606,7 @@ export default async function ResearchLabPage({ params }: PageProps<"/research/l
               </p>
             </Reveal>
             <Reveal index={1}>
-              <LabContactForm headName={headName} />
+              <LabContactForm headName={headName} slug={lab.slug} email={lab.email} />
             </Reveal>
           </div>
         </LabSection>

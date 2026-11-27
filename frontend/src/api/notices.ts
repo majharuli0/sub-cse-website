@@ -18,7 +18,6 @@ type ApiNotice = {
   }
   extra: {
     external_url: string | null
-    display_date: string | null
     media?: { notice_pdf: { url: string } | null }
   }
 }
@@ -30,8 +29,8 @@ function toNotice({ content, extra }: ApiNotice): Notice {
   return {
     id: content.slug,
     category: content.category?.slug ?? OTHER.key,
-    // The date the office wrote on the notice, else the day it was published (in Bangladesh time).
-    date: extra.display_date ?? (content.published_at ? isoToday(new Date(content.published_at)) : null),
+    // The day it was published, in Bangladesh time.
+    date: content.published_at ? isoToday(new Date(content.published_at)) : null,
     title: content.title,
     description: toPlainText(content.body),
     pinned: content.is_pinned,

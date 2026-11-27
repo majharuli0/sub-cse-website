@@ -1,4 +1,4 @@
-import { getCachedAlumni } from "@/api/cached"
+import { getCachedAlumni, withPageHeader } from "@/api/cached"
 import { AdmissionCta } from "@/components/shared/admission-cta"
 import { Directory } from "@/components/shared/directory"
 import { JsonLd } from "@/components/shared/json-ld"
@@ -13,13 +13,17 @@ import { buildMetadata } from "@/lib/seo/metadata"
 export const ensureStatic = "navigation"
 
 const path = peopleLinks.alumni
-const { intro, cta } = alumniPage
+const { intro: baseIntro, cta: baseCta } = alumniPage
 // "People" has no page of its own (like "About" on the About pages).
 const crumbs: Crumb[] = [{ name: "Home", path: "/" }, { name: "People" }, { name: "Alumni", path }]
 
-export const metadata = buildMetadata({ title: "Alumni", description: intro.summary, path, image: intro.image?.src })
+export async function generateMetadata() {
+  const { intro } = await withPageHeader("alumni", baseIntro)
+  return buildMetadata({ title: "Alumni", description: intro.summary, path, image: intro.image?.src })
+}
 
 export default async function AlumniPage() {
+  const { intro, cta } = await withPageHeader("alumni", baseIntro, baseCta)
   const { alumni, countries } = await getCachedAlumni()
 
   return (

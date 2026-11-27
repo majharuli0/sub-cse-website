@@ -7,7 +7,8 @@ import { Tabs } from "radix-ui"
 import { Container } from "@/components/layout/container"
 import { holdHeader } from "@/components/layout/sticky-header"
 import { StickyBar, useScrollBelowBars } from "@/components/shared/sticky-bar"
-import { iupcLinks, iupcPage } from "@/features/iupc/data/iupc"
+import { useIupc } from "@/features/iupc/content"
+import { iupcPage as staticIupc } from "@/features/iupc/data/iupc"
 import { cn } from "@/lib/utils"
 
 import {
@@ -21,7 +22,7 @@ import {
   TeamsPanel,
 } from "./iupc-panels"
 
-const { tabs } = iupcPage
+const { tabs } = staticIupc
 const letter = (i: number) => String.fromCharCode(65 + i)
 const isTab = (id: string) => tabs.some((t) => t.id === id)
 
@@ -30,6 +31,7 @@ const isTab = (id: string) => tabs.some((t) => t.id === id)
  * (from the hero, or shared) opens that tab and scrolls to it.
  */
 export function IupcInfo() {
+  const { page: iupcPage, links: iupcLinks } = useIupc()
   const [tab, setTab] = useState("about")
   const [ruleSection, setRuleSection] = useState(0)
   const headRef = useRef<HTMLDivElement>(null)
@@ -121,12 +123,14 @@ export function IupcInfo() {
               </Tabs.Trigger>
             ))}
           </Tabs.List>
-          <a
-            href={iupcLinks.register}
-            className="hidden h-[46px] shrink-0 items-center rounded-full bg-(--ix-amber) px-5 text-[15px] font-bold text-[#0b1220] transition-colors hover:bg-(--ix-amber-hover) lg:inline-flex"
-          >
-            Register
-          </a>
+          {iupcPage.registration.open && (
+            <a
+              href={iupcLinks.register}
+              className="hidden h-[46px] shrink-0 items-center rounded-full bg-(--ix-amber) px-5 text-[15px] font-bold text-[#0b1220] transition-colors hover:bg-(--ix-amber-hover) lg:inline-flex"
+            >
+              Register
+            </a>
+          )}
         </Container>
       </StickyBar>
 

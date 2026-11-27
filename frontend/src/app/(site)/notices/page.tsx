@@ -1,4 +1,4 @@
-import { getCachedNotices } from "@/api/cached"
+import { getCachedNotices, withPageHeader } from "@/api/cached"
 import { AdmissionCta } from "@/components/shared/admission-cta"
 import { JsonLd } from "@/components/shared/json-ld"
 import type { Crumb } from "@/components/shared/page-breadcrumbs"
@@ -13,12 +13,16 @@ export const ensureStatic = "navigation"
 
 const path = updateLinks.notices
 // The notices come from Laravel; the page's text around them stays in the static file.
-const { intro, help, cta } = noticesPage
+const { intro: baseIntro, help, cta: baseCta } = noticesPage
 const crumbs: Crumb[] = [{ name: "Home", path: "/" }, { name: "Updates" }, { name: "Notices", path }]
 
-export const metadata = buildMetadata({ title: intro.title, description: intro.summary, path, image: intro.image?.src })
+export async function generateMetadata() {
+  const { intro } = await withPageHeader("notices", baseIntro)
+  return buildMetadata({ title: intro.title, description: intro.summary, path, image: intro.image?.src })
+}
 
 export default async function NoticesPage() {
+  const { intro, cta } = await withPageHeader("notices", baseIntro, baseCta)
   const { notices, categories } = await getCachedNotices()
 
   return (

@@ -75,6 +75,9 @@ function subId(url: string | null) {
   return match ? Number(match[1]) : undefined
 }
 
+/** A faculty member's id on the website's faculty list (FacultyMember.id), from their CMS id and profile link. */
+export const facultyMemberId = (cmsId: number, profileUrl: string | null) => subId(profileUrl) ?? CMS_ONLY_ID + cmsId
+
 /** "Dr. Md. Shohidul Islam" → "SI": first and last name, without titles. */
 function initialsOf(name: string) {
   const words = name
@@ -90,7 +93,7 @@ const text = (value: string | null | undefined) => value?.trim() || undefined
 
 function toMember({ content, extra }: ApiPerson): FacultyMember {
   return {
-    id: subId(extra.external_profile_url) ?? CMS_ONLY_ID + content.id,
+    id: facultyMemberId(content.id, extra.external_profile_url),
     profileUrl: text(extra.external_profile_url),
     name: content.name,
     slug: content.slug,

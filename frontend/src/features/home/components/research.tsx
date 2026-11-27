@@ -4,9 +4,10 @@ import { SmartLink } from "@/components/shared/smart-link"
 import { Button } from "@/components/ui/button"
 import { links } from "@/config/site"
 import { researchCards, researchFeatured } from "@/features/home/data/about"
-import { researchAreasPage } from "@/features/research/data/areas"
+import { getCachedResearchAreas } from "@/api/cached"
 
-export function Research() {
+export async function Research() {
+  const areas = await getCachedResearchAreas()
   return (
     <Section id="research">
       <SectionHeader
@@ -16,7 +17,7 @@ export function Research() {
 
       {/* Wraps on desktop, scrolls sideways on phones */}
       <ul className="-mx-[18px] mb-6 flex gap-2 overflow-x-auto px-[18px] pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-        {researchAreasPage.areas.map((area) => (
+        {areas.map((area) => (
           <li
             key={area.slug}
             className="shrink-0 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-medium text-foreground"

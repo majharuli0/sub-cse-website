@@ -1,6 +1,7 @@
 import { Container } from "@/components/layout/container"
 import { Reveal } from "@/components/shared/reveal"
 import { Button } from "@/components/ui/button"
+import { getCachedSiteSettings } from "@/api/cached"
 import { admissionCta } from "@/config/site"
 import { cn } from "@/lib/utils"
 
@@ -14,12 +15,23 @@ type AdmissionCtaProps = {
   actions?: { label: string; href: string }[]
 }
 
-/** Dark admission band shown at the bottom of the home, program and People pages. */
-export function AdmissionCta({ className, copy = admissionCta, primary, actions: own }: AdmissionCtaProps) {
-  const [first, ...rest] = admissionCta.actions
+/**
+ * Dark admission band shown at the bottom of most pages. Its default text, the apply link, WhatsApp and the
+ * hotline come from Site settings, which can also hide the band everywhere.
+ */
+export async function AdmissionCta({ className, copy, primary, actions: own }: AdmissionCtaProps) {
+  const { banner, applyUrl, whatsapp, hotline } = await getCachedSiteSettings()
+  if (!banner.visible) return null
+  const [first, second] = admissionCta.actions
+  const text = copy ?? { title: banner.title, subtitle: banner.subtitle }
+  const standard = [
+    { label: first.label, href: applyUrl, variant: first.variant },
+    ...(whatsapp ? [{ label: "WhatsApp", href: whatsapp.href, variant: second.variant }] : []),
+    ...(hotline ? [{ label: `Call ${hotline.number}`, href: hotline.href, variant: second.variant }] : []),
+  ]
   const actions = own
-    ? own.map((action, i) => ({ ...action, variant: i === 0 ? first.variant : rest[0].variant }))
-    : [primary ? { ...first, ...primary } : first, ...rest]
+    ? own.map((action, i) => ({ ...action, variant: i === 0 ? first.variant : second.variant }))
+    : [primary ? { ...standard[0], ...primary } : standard[0], ...standard.slice(1)]
 
   return (
     <section aria-labelledby="admission-cta-heading" className={cn("bg-panel py-12 text-white", className)}>
@@ -27,9 +39,9 @@ export function AdmissionCta({ className, copy = admissionCta, primary, actions:
         <Reveal className="flex flex-wrap items-center justify-between gap-6">
           <div>
             <h2 id="admission-cta-heading" className="text-[28px] leading-tight font-bold sm:text-[32px]">
-              {copy.title}
+              {text.title}
             </h2>
-            <p className="mt-1 opacity-80">{copy.subtitle}</p>
+            {text.subtitle && <p className="mt-1 opacity-80">{text.subtitle}</p>}
           </div>
           <div className="flex flex-wrap gap-2.5">
             {actions.map((action) => (

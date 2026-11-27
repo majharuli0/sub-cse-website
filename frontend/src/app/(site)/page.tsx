@@ -1,3 +1,4 @@
+import { getCachedAboutContent, getCachedHomeContent } from "@/api/cached"
 import { buildMetadata } from "@/lib/seo/metadata"
 import { AboutCse } from "@/features/home/components/about-cse"
 import { AdmissionCta } from "@/components/shared/admission-cta"
@@ -19,20 +20,21 @@ export const metadata = buildMetadata({
   path: "/",
 })
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [home, about] = await Promise.all([getCachedHomeContent(), getCachedAboutContent()])
   return (
     <>
-      <Hero />
-      <QuickLinks />
-      <Glance />
+      <Hero home={home} />
+      <QuickLinks links={home.quickLinks} />
+      <Glance figures={home.figures} />
       <NewsEvents />
       <Programs />
       <Research />
       <Gallery />
       <Faculty />
-      <Mission />
+      <Mission about={about.home} />
       <Alumni />
-      <AboutCse />
+      <AboutCse about={about.home.aboutCse} />
       <AdmissionCta />
     </>
   )

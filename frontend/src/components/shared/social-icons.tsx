@@ -39,3 +39,13 @@ export const InstagramIcon = (props: IconProps) => (
     <path d="M17.5 6.5v.01" />
   </svg>
 )
+
+/** The social links an editor set in Site settings, in a fixed order, with their icons. */
+export function socialLinks(socials: { facebook: string | null; linkedin: string | null; youtube: string | null; instagram: string | null }) {
+  return [
+    { label: "Facebook", href: socials.facebook, icon: FacebookIcon },
+    { label: "LinkedIn", href: socials.linkedin, icon: LinkedinIcon },
+    { label: "YouTube", href: socials.youtube, icon: YoutubeIcon },
+    { label: "Instagram", href: socials.instagram, icon: InstagramIcon },
+  ].filter((link): link is typeof link & { href: string } => !!link.href)
+}

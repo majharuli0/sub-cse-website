@@ -1,4 +1,4 @@
-import { getCachedStaff } from "@/api/cached"
+import { getCachedStaff, withPageHeader } from "@/api/cached"
 import { Container } from "@/components/layout/container"
 import { AdmissionCta } from "@/components/shared/admission-cta"
 import { Directory } from "@/components/shared/directory"
@@ -15,13 +15,17 @@ export const ensureStatic = "navigation"
 
 const path = peopleLinks.staff
 // The staff come from Laravel; the page's text around them stays in the static file.
-const { intro, cta } = staffPage
+const { intro: baseIntro, cta: baseCta } = staffPage
 // "People" has no page of its own (like "About" on the About pages).
 const crumbs: Crumb[] = [{ name: "Home", path: "/" }, { name: "People" }, { name: "Staff", path }]
 
-export const metadata = buildMetadata({ title: intro.title, description: intro.summary, path, image: intro.image?.src })
+export async function generateMetadata() {
+  const { intro } = await withPageHeader("staff", baseIntro)
+  return buildMetadata({ title: intro.title, description: intro.summary, path, image: intro.image?.src })
+}
 
 export default async function StaffPage() {
+  const { intro, cta } = await withPageHeader("staff", baseIntro, baseCta)
   const { members, teams: allTeams } = await getCachedStaff()
   // A team with no one in it would only ever show the empty state.
   const teams = allTeams.filter((team) => members.some((member) => member.team === team.value))

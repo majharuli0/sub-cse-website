@@ -1,4 +1,4 @@
-import api, { type ApiError } from "@/api/axios"
+import api from "@/api/axios"
 import { ENDPOINTS } from "@/api/endpoints"
 import type { Alumnus, FilterOption } from "@/features/people/types"
 
@@ -11,13 +11,16 @@ type ApiAlumnus = {
     country: string | null
     batch: string | null
   }
-  extra: { media?: { employer_logo: { url: string } | null } }
+  extra: {
+    show_on_home?: boolean | null
+    home_order?: number | null
+    media?: { employer_logo: { url: string } | null }
+  }
 }
 
-type Selection = { content: { type: string; slug: string } }
 type Page<T> = { data: T[]; meta: { pagination: { last_page: number } } }
 
-/** Follow pagination for both the directory and the CMS's ordered homepage selections. */
+/** Follow pagination through the whole alumni directory. */
 async function allPages<T>(endpoint: string): Promise<T[]> {
   const items: T[] = []
   for (let page = 1; ; page++) {
@@ -46,30 +49,20 @@ function toAlumnus({ content, extra }: ApiAlumnus): Alumnus {
   }
 }
 
-/** Only published, consent-approved alumni are returned by this public endpoint. */
+/**
+ * Only published, consent-approved alumni are returned by this public endpoint. `home` is the
+ * homepage carousel: the alumni the CMS marks "show on home page", in their home order.
+ */
 export async function getAlumni() {
-  const alumni = (await allPages<ApiAlumnus>(ENDPOINTS.ALUMNI)).map(toAlumnus)
+  const records = await allPages<ApiAlumnus>(ENDPOINTS.ALUMNI)
+  const alumni = records.map(toAlumnus)
   const countries: FilterOption[] = [...new Set(alumni.map((person) => person.location).filter(Boolean))].map(
     (country) => ({ value: country, label: country })
   )
-  return { alumni, countries }
-}
-
-/** Resolve selections against the public directory; unavailable alumni never reappear here. */
-export async function getHomeAlumni(alumni: Alumnus[]): Promise<Alumnus[]> {
-  try {
-    const selections = await allPages<Selection>(ENDPOINTS.HOME_ALUMNI)
-    const bySlug = new Map(alumni.map((person) => [person.id, person]))
-    const seen = new Set<string>()
-    return selections.flatMap(({ content }) => {
-      const person = content.type === "alumni" ? bySlug.get(content.slug) : undefined
-      if (!person || seen.has(person.id)) return []
-      seen.add(person.id)
-      return [person]
-    })
-  } catch (error) {
-    // An unpublished/missing home page or hidden section has no public carousel.
-    if ((error as ApiError).status === 404) return []
-    throw error
-  }
+  const home = records
+    .map((record, index) => ({ record, person: alumni[index] }))
+    .filter(({ record }) => record.extra.show_on_home)
+    .sort((a, b) => (a.record.extra.home_order ?? 0) - (b.record.extra.home_order ?? 0))
+    .map(({ person }) => person)
+  return { alumni, countries, home }
 }

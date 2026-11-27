@@ -300,7 +300,7 @@ export const conferencePage = {
           { role: "[Name]", name: "[Affiliation, country]" },
         ],
       },
-    ] satisfies { title: string; tone: Tone; members: { role: string; name: string }[] }[],
+    ] as { title: string; tone: Tone; members: { role: string; name: string }[] }[],
   },
 
   sponsors: {
@@ -312,7 +312,7 @@ export const conferencePage = {
       { name: "Platinum", level: "platinum", logos: ["[Sponsor logo]", "[Sponsor logo]"] },
       { name: "Gold", level: "gold", logos: ["[Sponsor logo]", "[Sponsor logo]", "[Sponsor logo]"] },
       { name: "Silver", level: "silver", logos: ["[Logo]", "[Logo]", "[Logo]", "[Logo]"] },
-    ] as const,
+    ] as { name: string; level: "platinum" | "gold" | "silver"; logos: string[] }[],
   },
 
   contact: {

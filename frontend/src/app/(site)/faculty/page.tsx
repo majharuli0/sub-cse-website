@@ -1,4 +1,4 @@
-import { getCachedFaculty } from "@/api/cached"
+import { getCachedFaculty, withPageHeader } from "@/api/cached"
 import { AdmissionCta } from "@/components/shared/admission-cta"
 import { Directory } from "@/components/shared/directory"
 import { JsonLd } from "@/components/shared/json-ld"
@@ -14,13 +14,17 @@ export const ensureStatic = "navigation"
 
 const path = peopleLinks.faculty
 // The faculty come from Laravel; the page's text around them stays in the static file.
-const { intro, cta } = facultyPage
+const { intro: baseIntro, cta: baseCta } = facultyPage
 // "People" has no page of its own (like "About" on the About pages).
 const crumbs: Crumb[] = [{ name: "Home", path: "/" }, { name: "People" }, { name: "Faculty", path }]
 
-export const metadata = buildMetadata({ title: intro.title, description: intro.summary, path, image: intro.image?.src })
+export async function generateMetadata() {
+  const { intro } = await withPageHeader("faculty", baseIntro)
+  return buildMetadata({ title: intro.title, description: intro.summary, path, image: intro.image?.src })
+}
 
 export default async function FacultyPage() {
+  const { intro, cta } = await withPageHeader("faculty", baseIntro, baseCta)
   const { members, groups: allGroups } = await getCachedFaculty()
   // A role with no members would only ever show the empty state.
   const groups = allGroups.filter((group) => members.some((member) => member.group === group.key))

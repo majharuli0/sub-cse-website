@@ -9,14 +9,17 @@ import { Reveal } from "@/components/shared/reveal"
 import { peopleLinks, researchLinks } from "@/config/site"
 import { facultyProfileUrl } from "@/features/people/data/faculty"
 import { AreaTile, areaPath, FacultyAvatar, TopicTag } from "@/features/research/components/area-card"
-import { getResearchArea, isPlaceholder, researchAreasPage } from "@/features/research/data/areas"
+import { getCachedFaculty, getCachedResearchAreas } from "@/api/cached"
+import { isPlaceholder, researchAreasPage } from "@/features/research/data/areas"
 import { areaFaculty } from "@/features/research/faculty"
 import { absoluteUrl, breadcrumbJsonLd, pageJsonLd, peopleJsonLd } from "@/lib/seo/json-ld"
 import { buildMetadata } from "@/lib/seo/metadata"
 
 export const ensureStatic = "navigation"
 
-const { areas, cta } = researchAreasPage
+const { cta } = researchAreasPage
+
+const findArea = async (slug: string) => (await getCachedResearchAreas()).find((area) => area.slug === slug)
 
 const count = (n: number, noun: string) => (
   <span>
@@ -34,12 +37,12 @@ function AreaSection({ title, children }: { title: string; children: React.React
   )
 }
 
-export function generateStaticParams() {
-  return areas.map((area) => ({ slug: area.slug }))
+export async function generateStaticParams() {
+  return (await getCachedResearchAreas()).map((area) => ({ slug: area.slug }))
 }
 
 export async function generateMetadata({ params }: PageProps<"/research/[slug]">) {
-  const area = getResearchArea((await params).slug)
+  const area = await findArea((await params).slug)
   if (!area) return buildMetadata({ title: "Research area not found", noIndex: true })
 
   return buildMetadata({
@@ -50,11 +53,13 @@ export async function generateMetadata({ params }: PageProps<"/research/[slug]">
 }
 
 export default async function ResearchAreaPage({ params }: PageProps<"/research/[slug]">) {
-  const area = getResearchArea((await params).slug)
+  const { slug } = await params
+  const [areas, { members }] = await Promise.all([getCachedResearchAreas(), getCachedFaculty()])
+  const area = areas.find((item) => item.slug === slug)
   if (!area) notFound()
 
   const path = areaPath(area)
-  const faculty = areaFaculty(area)
+  const faculty = areaFaculty(area, members)
   const papers = area.papers.filter((paper) => !isPlaceholder(paper.title))
   const others = areas.filter((other) => other.slug !== area.slug)
   const crumbs: Crumb[] = [

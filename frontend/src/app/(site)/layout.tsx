@@ -2,13 +2,15 @@ import { BackToTop } from "@/components/layout/back-to-top"
 import { ScrollToTop } from "@/components/layout/scroll-to-top"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { SiteHeader } from "@/components/layout/site-header"
+import { getCachedSiteSettings } from "@/api/cached"
 import { MotionProvider } from "@/components/providers/motion-provider"
 import { QueryProvider } from "@/components/providers/query-provider"
 import { SmoothScroll } from "@/components/providers/smooth-scroll"
 import { JsonLd } from "@/components/shared/json-ld"
 import { organizationJsonLd } from "@/lib/seo/json-ld"
 
-export default function SiteLayout({ children }: LayoutProps<"/">) {
+export default async function SiteLayout({ children }: LayoutProps<"/">) {
+  const settings = await getCachedSiteSettings()
   return (
     <QueryProvider>
       <MotionProvider>
@@ -21,11 +23,11 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <SiteHeader />
+        <SiteHeader settings={settings} />
         <main id="main" className="flex-1">
           {children}
         </main>
-        <SiteFooter />
+        <SiteFooter settings={settings} />
         <BackToTop />
       </MotionProvider>
     </QueryProvider>

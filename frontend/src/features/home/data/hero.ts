@@ -1,5 +1,3 @@
-import { BookOpen, Calendar, GraduationCap, Users } from "lucide-react"
-
 import { links } from "@/config/site"
 import type { HeroSlide, QuickLink } from "@/features/home/types"
 
@@ -25,8 +23,8 @@ export const heroSlides: HeroSlide[] = [
 ]
 
 export const quickLinks: QuickLink[] = [
-  { label: "Admission", meta: "Spring 2027 is open", href: links.apply, icon: GraduationCap, highlight: true },
-  { label: "Programs", meta: "B.Sc., M.Sc. and courses", href: "#programs", icon: BookOpen },
-  { label: "Faculty", meta: "Meet our teachers", href: "#people", icon: Users },
-  { label: "Events", meta: "Contests and fairs", href: "#news", icon: Calendar },
+  { label: "Admission", meta: "Spring 2027 is open", href: links.apply, icon: "admission", highlight: true },
+  { label: "Programs", meta: "B.Sc., M.Sc. and courses", href: "#programs", icon: "programs" },
+  { label: "Faculty", meta: "Meet our teachers", href: "#people", icon: "people" },
+  { label: "Events", meta: "Contests and fairs", href: "#news", icon: "events" },
 ]
