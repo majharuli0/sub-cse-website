@@ -32,7 +32,10 @@ export const siteConfig = {
 } as const
 
 export const links = {
-  apply: "https://sub.ac.bd/admission",
+  /** Our admission page (/admission): every "Apply now" on the site leads here. */
+  admission: "/admission",
+  /** SUB's online application form; Admin → Site settings → Online application link replaces it. */
+  apply: "http://119.148.8.225:9381/admission/",
   calendar: "https://sub.ac.bd/calender",
   portal: "http://119.148.8.225:8071/apps/",
   hotline: "tel:16665",
@@ -302,10 +305,10 @@ export const footerColumns: { title: string; links: Link[] }[] = [
   {
     title: "Admission",
     links: [
-      { label: "How to apply", href: links.apply },
+      { label: "How to apply", href: `${links.admission}#roadmap` },
       { label: "Tuition fees", href: "https://sub.ac.bd/tuition-fee" },
       { label: "Scholarships and waivers", href: "https://sub.ac.bd/scholarship-&-waiver" },
-      { label: "Admission FAQ", href: links.apply },
+      { label: "Admission FAQ", href: `${links.admission}#faq` },
     ],
   },
   {
@@ -337,7 +340,7 @@ export const admissionCta = {
   title: "Spring 2027 admission is open",
   subtitle: "Questions about admission? Talk to us directly.",
   actions: [
-    { label: "Apply now", href: links.apply, variant: "white" },
+    { label: "Apply now", href: links.admission, variant: "white" },
     { label: "WhatsApp", href: contact.whatsapp.href, variant: "outline-light" },
     { label: "Call 16665", href: links.hotline, variant: "outline-light" },
   ],

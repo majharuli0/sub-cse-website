@@ -12,6 +12,7 @@ export type SiteSettings = {
   officePhone: string | null
   mapsUrl: string | null
   whatsapp: { number: string; href: string } | null
+  /** The online application form, opened by "Apply online" on /admission. */
   applyUrl: string
   socials: { facebook: string | null; linkedin: string | null; youtube: string | null; instagram: string | null }
   banner: { visible: boolean; title: string; subtitle: string }

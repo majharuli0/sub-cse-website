@@ -27,7 +27,7 @@ export const noticesPage: NoticesPage = {
       title: "Admission is going on for Spring 2027",
       pinned: true,
       file: null,
-      link: links.apply,
+      link: links.admission,
     },
     {
       id: "iupc-2026-registration",

@@ -22,7 +22,7 @@ export const aboutPage: AboutPage = {
       { label: "Graduates", value: "2,000+" },
     ],
   },
-  apply: { label: "Apply now", href: links.apply },
+  apply: { label: "Apply now", href: links.admission },
   overview: {
     eyebrow: "Who we are",
     title: "A department that learns by building",

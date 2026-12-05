@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next"
 
-import { aboutLinks, peopleLinks, researchLinks, siteConfig, updateLinks } from "@/config/site"
+import { aboutLinks, links, peopleLinks, researchLinks, siteConfig, updateLinks } from "@/config/site"
 import { courses } from "@/features/courses/data"
 
 import { areaPath } from "@/features/research/components/area-card"
@@ -19,6 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     { url: siteConfig.url, changeFrequency: "monthly", priority: 1 },
+    { url: absoluteUrl(links.admission), changeFrequency: "monthly", priority: 0.9 },
     ...[...Object.values(aboutLinks), ...Object.values(peopleLinks)].map((path) => ({
       url: absoluteUrl(path),
       changeFrequency: "monthly" as const,

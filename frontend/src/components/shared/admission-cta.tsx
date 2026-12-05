@@ -16,16 +16,16 @@ type AdmissionCtaProps = {
 }
 
 /**
- * Dark admission band shown at the bottom of most pages. Its default text, the apply link, WhatsApp and the
- * hotline come from Site settings, which can also hide the band everywhere.
+ * Dark admission band shown at the bottom of most pages. "Apply now" opens the admission page; the default
+ * text, WhatsApp and the hotline come from Site settings, which can also hide the band everywhere.
  */
 export async function AdmissionCta({ className, copy, primary, actions: own }: AdmissionCtaProps) {
-  const { banner, applyUrl, whatsapp, hotline } = await getCachedSiteSettings()
+  const { banner, whatsapp, hotline } = await getCachedSiteSettings()
   if (!banner.visible) return null
   const [first, second] = admissionCta.actions
   const text = copy ?? { title: banner.title, subtitle: banner.subtitle }
   const standard = [
-    { label: first.label, href: applyUrl, variant: first.variant },
+    { label: first.label, href: first.href, variant: first.variant },
     ...(whatsapp ? [{ label: "WhatsApp", href: whatsapp.href, variant: second.variant }] : []),
     ...(hotline ? [{ label: `Call ${hotline.number}`, href: hotline.href, variant: second.variant }] : []),
   ]

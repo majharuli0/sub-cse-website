@@ -23,7 +23,7 @@ export const heroSlides: HeroSlide[] = [
 ]
 
 export const quickLinks: QuickLink[] = [
-  { label: "Admission", meta: "Spring 2027 is open", href: links.apply, icon: "admission", highlight: true },
+  { label: "Admission", meta: "Spring 2027 is open", href: links.admission, icon: "admission", highlight: true },
   { label: "Programs", meta: "B.Sc., M.Sc. and courses", href: "#programs", icon: "programs" },
   { label: "Faculty", meta: "Meet our teachers", href: "#people", icon: "people" },
   { label: "Events", meta: "Contests and fairs", href: "#news", icon: "events" },

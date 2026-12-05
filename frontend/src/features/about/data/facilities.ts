@@ -21,7 +21,7 @@ export const facilitiesPage: FacilitiesPage = {
       { label: "Campus Wi-Fi", value: "Free" },
     ],
   },
-  apply: { label: "Apply now", href: links.apply },
+  apply: { label: "Apply now", href: links.admission },
   labs: {
     eyebrow: "Computer labs",
     title: "One computer for every student",

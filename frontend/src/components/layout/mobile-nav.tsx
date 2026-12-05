@@ -46,12 +46,19 @@ const fadeUp: Variants = {
   open: (delay: number) => ({ opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE, delay } }),
 }
 
-
 /**
  * Mobile/tablet menu: the hamburger morphs into ✕ and a full-width panel drops
  * down from under the header (the header itself stays in place).
  */
-export function MobileNav({ items, promos = [], settings }: { items: MobileNavItem[]; promos?: MegaPromo[]; settings: SiteSettings }) {
+export function MobileNav({
+  items,
+  promos = [],
+  settings,
+}: {
+  items: MobileNavItem[]
+  promos?: MegaPromo[]
+  settings: SiteSettings
+}) {
   const extraLinks = [
     ...mobileExtraLinks.filter((link) => link.href !== links.hotline),
     ...(settings.hotline ? [{ label: settings.hotline.label, href: settings.hotline.href }] : []),
@@ -239,7 +246,9 @@ export function MobileNav({ items, promos = [], settings }: { items: MobileNavIt
                       </div>
 
                       <Button asChild variant="brand" size="brand" className="h-12 w-full text-base">
-                        <a href={settings.applyUrl}>Apply now</a>
+                        <SmartLink href={links.admission} onClick={close}>
+                          Apply now
+                        </SmartLink>
                       </Button>
 
                       <ul className="flex justify-center gap-3 pt-1">

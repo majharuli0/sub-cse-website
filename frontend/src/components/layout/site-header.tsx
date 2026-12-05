@@ -51,7 +51,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
         <div className="flex items-center gap-2.5">
           <ThemeToggle className="hidden 2xl:grid" />
           <Button asChild variant="brand" size="brand" className="hidden md:inline-flex">
-            <a href={settings.applyUrl}>Apply now</a>
+            <SmartLink href={links.admission}>Apply now</SmartLink>
           </Button>
           <MobileNav items={mobileNavItems} promos={eventPromos} settings={settings} />
         </div>
