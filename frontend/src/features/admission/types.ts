@@ -13,8 +13,8 @@ export type AdmissionStep = {
   points?: string[]
   /** A short line under the points, e.g. what master's applicants also need. */
   note?: string
-  /** `apply` is replaced by the online application link from Site settings. */
-  links?: (PageLink | { label: string; href: "apply" })[]
+  /** A `primary` link shows as a button (e.g. the application form). */
+  links?: (PageLink & { primary?: boolean })[]
 }
 
 /** A group of eligibility rules, e.g. for the B.Sc. or the M.Sc. programs. */
@@ -39,7 +39,6 @@ export type AdmissionPage = {
     /** Used only when the About page has no chairman photo. */
     photo: Media
   }
-  programs: { title: string; subtitle: string }
   roadmap: {
     title: string
     subtitle: string

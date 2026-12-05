@@ -1,4 +1,4 @@
-import { updateLinks } from "@/config/site"
+import { links, updateLinks } from "@/config/site"
 import type { AdmissionPage } from "@/features/admission/types"
 
 const tuitionFees = { label: "Tuition fees", href: "https://sub.ac.bd/tuition-fee" }
@@ -28,10 +28,6 @@ export const admissionPage: AdmissionPage = {
       "Choose from undergraduate and graduate programs in computer science, data science and machine learning. This page walks you through admission, from checking that you can apply to your first class.",
     ],
     photo: { placeholder: "Chairman, Muhammad Masud Tarek" },
-  },
-  programs: {
-    title: "Programs you can apply to",
-    subtitle: "Pick a program first. Each program page has the full curriculum, credits and fees.",
   },
   roadmap: {
     title: "Your admission roadmap",
@@ -65,7 +61,7 @@ export const admissionPage: AdmissionPage = {
         icon: "apply",
         title: "Apply online",
         body: "Fill in SUB's online application form and choose your CSE program.",
-        links: [{ label: "Apply online", href: "apply" }],
+        links: [{ label: "Apply now", href: links.apply, primary: true }],
       },
       {
         icon: "test",

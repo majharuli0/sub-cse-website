@@ -10,7 +10,7 @@ import { StickyBar } from "@/components/shared/sticky-bar"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-type SectionNavProps = { sections: { id: string; label: string }[]; apply: { label: string; href: string } }
+type SectionNavProps = { sections: { id: string; label: string }[]; apply?: { label: string; href: string } }
 
 /** "On this page" bar pinned under the site header (see StickyBar). It underlines the section being read. */
 export function SectionNav({ sections, apply }: SectionNavProps) {
@@ -82,9 +82,11 @@ export function SectionNav({ sections, apply }: SectionNavProps) {
             })}
           </ul>
         </nav>
-        <Button asChild variant="brand" size="brand" className="hidden h-10 sm:inline-flex">
-          <SmartLink href={apply.href}>{apply.label}</SmartLink>
-        </Button>
+        {apply && (
+          <Button asChild variant="brand" size="brand" className="hidden h-10 sm:inline-flex">
+            <SmartLink href={apply.href}>{apply.label}</SmartLink>
+          </Button>
+        )}
       </Container>
     </StickyBar>
   )

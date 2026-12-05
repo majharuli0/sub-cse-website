@@ -1,9 +1,8 @@
-import { ArrowRight, ArrowUpRight, Ban, CalendarDays, Check, FileText, GraduationCap } from "lucide-react"
+import { ArrowRight, Ban, CalendarDays, Check, FileText, GraduationCap } from "lucide-react"
 
 import { MoreLink } from "@/components/shared/more-link"
 import { Reveal } from "@/components/shared/reveal"
 import { AnchorSection, SectionHeader } from "@/components/shared/section"
-import { Button } from "@/components/ui/button"
 import type { AdmissionPage } from "@/features/admission/types"
 import { cn } from "@/lib/utils"
 
@@ -11,10 +10,10 @@ const card = "rounded-[14px] border border-line bg-card p-5 sm:p-6"
 const cardTitle = "flex items-center gap-2.5 text-lg font-semibold text-heading"
 const cardIcon = "grid size-9 shrink-0 place-items-center rounded-lg bg-tint-accent text-brand-ink [&_svg]:size-[18px]"
 
-type RequirementsProps = { id: string; requirements: AdmissionPage["requirements"]; applyUrl: string }
+type RequirementsProps = { id: string; requirements: AdmissionPage["requirements"] }
 
 /** Who can apply to the CSE programs, the documents to bring and the admission test. */
-export function AdmissionRequirements({ id, requirements, applyUrl }: RequirementsProps) {
+export function AdmissionRequirements({ id, requirements }: RequirementsProps) {
   const { eligibility, documents, test } = requirements
 
   return (
@@ -77,12 +76,6 @@ export function AdmissionRequirements({ id, requirements, applyUrl }: Requiremen
                 </li>
               ))}
             </ul>
-            <Button asChild variant="brand" size="brand" className="mt-6 w-full sm:w-auto">
-              <a href={applyUrl}>
-                Apply online
-                <ArrowUpRight aria-hidden />
-              </a>
-            </Button>
           </Reveal>
 
           <Reveal index={2} className={cn(card, "bg-surface-2")}>

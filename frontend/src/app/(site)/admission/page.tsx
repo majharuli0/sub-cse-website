@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight } from "lucide-react"
+import { ArrowDown } from "lucide-react"
 
 import { AdmissionCta } from "@/components/shared/admission-cta"
 import { JsonLd } from "@/components/shared/json-ld"
@@ -9,12 +9,11 @@ import { SectionNav } from "@/components/shared/section-nav"
 import { Button } from "@/components/ui/button"
 import { links } from "@/config/site"
 import { AdmissionFaq } from "@/features/admission/components/admission-faq"
-import { AdmissionPrograms } from "@/features/admission/components/admission-programs"
 import { AdmissionRequirements } from "@/features/admission/components/admission-requirements"
 import { AdmissionRoadmap } from "@/features/admission/components/admission-roadmap"
 import { ChairmanWelcome } from "@/features/admission/components/chairman-welcome"
 import { admissionPage } from "@/features/admission/data/admission"
-import { getCachedAboutContent, getCachedProgramCards, getCachedSiteSettings } from "@/api/cached"
+import { getCachedAboutContent, getCachedSiteSettings } from "@/api/cached"
 import { withoutPlaceholders } from "@/lib/placeholders"
 import { breadcrumbJsonLd, pageJsonLd } from "@/lib/seo/json-ld"
 import { buildMetadata } from "@/lib/seo/metadata"
@@ -30,7 +29,6 @@ const page = withoutPlaceholders(admissionPage)
 
 const sections = [
   { id: "welcome", label: "Welcome" },
-  { id: "programs", label: "Programs" },
   { id: "roadmap", label: "Roadmap" },
   { id: "requirements", label: "Requirements" },
   { id: "faq", label: "FAQ" },
@@ -46,13 +44,12 @@ export function generateMetadata() {
 }
 
 export default async function AdmissionPage() {
-  const [settings, { page: about }, programs] = await Promise.all([
-    getCachedSiteSettings(),
-    getCachedAboutContent(),
-    getCachedProgramCards(),
-  ])
+  const [settings, { page: about }] = await Promise.all([getCachedSiteSettings(), getCachedAboutContent()])
   const { intro } = page
-  const apply = settings.applyUrl
+  const contactActions = [
+    ...(settings.whatsapp ? [{ label: "WhatsApp", href: settings.whatsapp.href }] : []),
+    ...(settings.hotline ? [{ label: `Call ${settings.hotline.number}`, href: settings.hotline.href }] : []),
+  ]
   const facts = settings.hotline
     ? [...intro.facts, { label: "Admission hotline", value: settings.hotline.number }]
     : intro.facts
@@ -88,12 +85,6 @@ export default async function AdmissionPage() {
 
         <Reveal index={4} className="mt-7 flex flex-wrap gap-2.5">
           <Button asChild variant="white" size="brand" className="flex-1 sm:flex-none">
-            <a href={apply}>
-              Apply online
-              <ArrowUpRight aria-hidden />
-            </a>
-          </Button>
-          <Button asChild variant="outline-light" size="brand" className="flex-1 sm:flex-none">
             <a href="#roadmap">
               See the steps
               <ArrowDown aria-hidden />
@@ -116,15 +107,15 @@ export default async function AdmissionPage() {
         </Reveal>
       </PanelHero>
 
-      <SectionNav sections={sections} apply={{ label: "Apply online", href: apply }} />
+      <SectionNav sections={sections} />
 
       <ChairmanWelcome id="welcome" welcome={page.welcome} chairman={about.chairman} />
-      <AdmissionPrograms id="programs" copy={page.programs} programs={programs} />
-      <AdmissionRoadmap id="roadmap" roadmap={page.roadmap} applyUrl={apply} />
-      <AdmissionRequirements id="requirements" requirements={page.requirements} applyUrl={apply} />
+      <AdmissionRoadmap id="roadmap" roadmap={page.roadmap} />
+      <AdmissionRequirements id="requirements" requirements={page.requirements} />
       <AdmissionFaq id="faq" faq={page.faq} contact={settings} />
 
-      <AdmissionCta className="mt-16 sm:mt-24" primary={{ label: "Apply online", href: apply }} />
+      {/* This page is where "Apply now" leads, so its banner offers only WhatsApp and a call. */}
+      <AdmissionCta className="mt-16 sm:mt-24" actions={contactActions} />
     </>
   )
 }

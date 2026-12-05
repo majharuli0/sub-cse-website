@@ -88,13 +88,13 @@ function stopPositions(path: SVGPathElement, points: Point[]) {
   return best.map((b) => b.at)
 }
 
-type RoadmapProps = { id: string; roadmap: AdmissionPage["roadmap"]; applyUrl: string }
+type RoadmapProps = { id: string; roadmap: AdmissionPage["roadmap"] }
 
 /**
  * The admission steps as stops along a winding road. As the visitor scrolls, a car drives the road
  * (smoothed by a spring), drawing a line behind it, and each stop lights up as the car reaches it.
  */
-export function AdmissionRoadmap({ id, roadmap, applyUrl }: RoadmapProps) {
+export function AdmissionRoadmap({ id, roadmap }: RoadmapProps) {
   const trackRef = useRef<HTMLDivElement>(null)
   const pathRef = useRef<SVGPathElement>(null)
   const carRef = useRef<SVGGElement>(null)
@@ -195,14 +195,7 @@ export function AdmissionRoadmap({ id, roadmap, applyUrl }: RoadmapProps) {
 
         <ol>
           {roadmap.steps.map((step, i) => (
-            <RoadStop
-              key={step.title}
-              step={step}
-              index={i}
-              total={roadmap.steps.length}
-              state={stopState(i + 1)}
-              applyUrl={applyUrl}
-            />
+            <RoadStop key={step.title} step={step} index={i} total={roadmap.steps.length} state={stopState(i + 1)} />
           ))}
         </ol>
 
@@ -264,10 +257,9 @@ type RoadStopProps = {
   index: number
   total: number
   state: StopState
-  applyUrl: string
 }
 
-function RoadStop({ step, index, total, state, applyUrl }: RoadStopProps) {
+function RoadStop({ step, index, total, state }: RoadStopProps) {
   const Icon = icons[step.icon]
   const left = index % 2 === 0
   const reached = state !== "ahead"
@@ -332,12 +324,12 @@ function RoadStop({ step, index, total, state, applyUrl }: RoadStopProps) {
           {step.links && step.links.length > 0 && (
             <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
               {step.links.map((link) =>
-                link.href === "apply" ? (
+                link.primary ? (
                   <Button key={link.label} asChild variant="brand" size="brand">
-                    <a href={applyUrl}>
+                    <SmartLink href={link.href}>
                       {link.label}
                       <ArrowUpRight aria-hidden />
-                    </a>
+                    </SmartLink>
                   </Button>
                 ) : (
                   <StepLink key={link.label} href={link.href} label={link.label} />

@@ -34,8 +34,8 @@ export const siteConfig = {
 export const links = {
   /** Our admission page (/admission): every "Apply now" on the site leads here. */
   admission: "/admission",
-  /** SUB's online application form; Admin → Site settings → Online application link replaces it. */
-  apply: "http://119.148.8.225:9381/admission/",
+  /** SUB's online application form (the Apply button on the admission roadmap). */
+  apply: "http://119.148.8.225:8070/Default.aspx",
   calendar: "https://sub.ac.bd/calender",
   portal: "http://119.148.8.225:8071/apps/",
   hotline: "tel:16665",
