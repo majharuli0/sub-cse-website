@@ -106,15 +106,18 @@ export const updateLinks = {
   iupc: "/iupc",
 }
 
-/** The department's flagship events, featured in the Updates menu. */
-export const eventPromos: MegaPromo[] = withoutPlaceholders<MegaPromo[]>([
+// The department's flagship events: the conference is featured in the Research menu, IUPC in the Updates
+// menu, and both at the top of the mobile menu. A promo whose text still has a [placeholder] is hidden.
+const conferencePromos: MegaPromo[] = withoutPlaceholders<MegaPromo[]>([
   {
     eyebrow: "Call for papers",
     title: "CSE Conference 2027",
-    meta: "[Dates] at SUB, Kanchan",
+    meta: "At SUB, Kanchan",
     href: updateLinks.conference,
     tone: "conference",
   },
+])
+const iupcPromos: MegaPromo[] = withoutPlaceholders<MegaPromo[]>([
   {
     eyebrow: "Registration open",
     title: "SUB IUPC 2027",
@@ -123,6 +126,7 @@ export const eventPromos: MegaPromo[] = withoutPlaceholders<MegaPromo[]>([
     tone: "iupc",
   },
 ])
+export const eventPromos: MegaPromo[] = [...conferencePromos, ...iupcPromos]
 
 // The Research section's pages (app/(site)/research). Areas open at /research/[slug], labs at
 // /research/labs/[slug].
@@ -218,6 +222,7 @@ export const mainNav: NavItem[] = [
       title: "Research",
       description: "Labs where CSE faculty and students work on AI, security, data science, IoT and software.",
       cta: { label: "Explore research labs", href: researchLinks.labs },
+      promos: conferencePromos,
       layout: "links",
       items: [
         {
@@ -253,7 +258,7 @@ export const mainNav: NavItem[] = [
       title: "Updates",
       description: "News, events, contests, the conference and notices from the department.",
       cta: { label: "See all news", href: updateLinks.news },
-      promos: eventPromos,
+      promos: iupcPromos,
       layout: "links",
       items: [
         { title: "News", meta: "Stories and achievements", href: updateLinks.news, icon: Newspaper },
