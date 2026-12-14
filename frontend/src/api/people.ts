@@ -11,6 +11,7 @@ import type {
   Publication,
   StaffMember,
 } from "@/features/people/types"
+import { publicationCategoryOf } from "@/features/people/types"
 
 type ApiGroup = {
   person_type: string
@@ -43,6 +44,8 @@ type ApiPerson = {
     }[]
     publications?: {
       title: string
+      publication_type?: string | null
+      citation?: string | null
       authors?: string[]
       venue: string | null
       volume?: string | null
@@ -209,6 +212,8 @@ export async function getFacultyProfile(slug: string): Promise<FacultyProfile | 
     )
     const publications = (content.publications ?? []).map((paper): Publication => ({
       title: paper.title,
+      reference: toPlainText(paper.citation),
+      category: publicationCategoryOf(paper.publication_type),
       authors: paper.authors?.length ? paper.authors : undefined,
       journal: text(paper.venue),
       volume: text(paper.volume),

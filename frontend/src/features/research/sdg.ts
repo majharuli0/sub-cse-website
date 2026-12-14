@@ -1,6 +1,6 @@
 import type { SdgNumber } from "@/features/research/types"
 
-export type Sdg = { n: SdgNumber; name: string; short: string; color: string; ink: string }
+export type Sdg = { n: SdgNumber; name: string; short: string; color: string; ink: string; icon: string }
 
 // The 17 UN Sustainable Development Goals with their official colors.
 const goals: [string, string, string][] = [
@@ -34,7 +34,17 @@ function inkOn(hex: string) {
   return 1.05 / (light + 0.05) >= (light + 0.05) / 0.066 ? "#FFFFFF" : "#1A2238"
 }
 
-export const sdgs: Sdg[] = goals.map(([name, short, color], i) => ({ n: i + 1, name, short, color, ink: inkOn(color) }))
+// Official UN icons, downloaded from sdgs.un.org. The UN asks that they be used whole, title included.
+const iconFor = (n: number) => `/images/sdg/sdg-${String(n).padStart(2, "0")}.jpg`
+
+export const sdgs: Sdg[] = goals.map(([name, short, color], i) => ({
+  n: i + 1,
+  name,
+  short,
+  color,
+  ink: inkOn(color),
+  icon: iconFor(i + 1),
+}))
 
 export const sdgStyle = (goal: Sdg) => ({ backgroundColor: goal.color, color: goal.ink })
 

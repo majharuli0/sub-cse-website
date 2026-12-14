@@ -1,4 +1,5 @@
 import type { SpecializationIcon, Tone } from "@/features/courses/types"
+import type { PublicationCategory } from "@/features/people/types"
 
 // Shapes for the Research section pages (/research, /research/[slug], /research/projects). When the
 // Laravel endpoints exist, they should return these same shapes so the components don't change.
@@ -124,9 +125,13 @@ export type LabProject = {
 /** Bracketed text ("[Paper title]") marks a placeholder: shown, but not counted. */
 export type LabPaper = {
   title: string
+  /** The IEEE reference as entered in the CMS; the card shows it in place of title and cite. */
+  reference?: string
+  /** Journal, Conference, Book chapter or Others: the group the paper is listed under. */
+  type?: PublicationCategory
   /** Authors, venue and year. */
   cite: string
-  /** Journal category: quartile and index. */
+  /** Quartile and index, e.g. "Q1 · Scopus". */
   category: string
   link?: string
   sdgs: SdgNumber[]

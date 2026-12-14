@@ -1,7 +1,8 @@
 import { BookOpen, Code, ExternalLink, Fingerprint, FlaskConical, Globe, GraduationCap } from "lucide-react"
 
+import { LinkedReference } from "@/components/shared/linked-reference"
 import { LinkedinIcon } from "@/components/shared/social-icons"
-import type { ProfileLink, Publication } from "@/features/people/types"
+import { publicationCategories, type ProfileLink, type Publication } from "@/features/people/types"
 import { cn } from "@/lib/utils"
 
 const text = "text-base leading-[1.75] text-ink-2 sm:text-[17px]"
@@ -68,6 +69,7 @@ export function ResearchTags({ items }: { items: string[] }) {
  * Parts the record doesn't have are left out; a title-only entry shows just the title.
  */
 function Citation({ paper }: { paper: Publication }) {
+  if (paper.reference) return <Reference paper={paper} />
   const { authors, journal, volume, year, doi, url } = paper
   const onlyTitle = !authors && !journal && !volume && !year && !doi
   const tail = [volume && `vol. ${volume}`, year].filter(Boolean).join(", ")
@@ -122,17 +124,55 @@ function Citation({ paper }: { paper: Publication }) {
   )
 }
 
+/** The IEEE reference as entered, with its links and DOI made clickable. */
+function Reference({ paper }: { paper: Publication }) {
+  return (
+    <LinkedReference
+      text={paper.reference ?? ""}
+      fallbackHref={paper.doi ? `https://doi.org/${paper.doi}` : paper.url}
+    />
+  )
+}
+
+function NumberedList({ items }: { items: Publication[] }) {
+  return (
+    <ol className="flex list-decimal flex-col gap-3.5 pl-6 text-base leading-normal text-muted-foreground">
+      {items.map((item, i) => (
+        <li key={i} className="pl-1">
+          <Citation paper={item} />
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** Publications under their category (Journal, Conference…), numbered within each; one list when none has a category. */
 export function PublicationList({ count, items }: { count: string; items: Publication[] }) {
+  const groups = publicationCategories
+    .map((category) => ({ ...category, items: items.filter((item) => item.category === category.key) }))
+    .filter((group) => group.items.length > 0)
+
   return (
     <>
       <p className="-mt-1.5 mb-4 text-[15px] text-muted-foreground">{count}</p>
-      <ol className="flex list-decimal flex-col gap-3.5 pl-6 text-base leading-normal text-muted-foreground">
-        {items.map((item, i) => (
-          <li key={i} className="pl-1">
-            <Citation paper={item} />
-          </li>
-        ))}
-      </ol>
+      {groups.length === 0 ? (
+        <NumberedList items={items} />
+      ) : (
+        <div className="flex flex-col gap-7">
+          {groups.map((group) => (
+            <section key={group.key} aria-labelledby={`publications-${group.key}`}>
+              <h3
+                id={`publications-${group.key}`}
+                className="mb-3 flex items-baseline gap-2 text-lg font-semibold text-heading sm:text-xl"
+              >
+                {group.label}
+                <span className="text-sm font-medium text-muted-foreground">({group.items.length})</span>
+              </h3>
+              <NumberedList items={group.items} />
+            </section>
+          ))}
+        </div>
+      )}
     </>
   )
 }

@@ -148,9 +148,38 @@ export type AlumniPage = {
   cta?: PeopleCta
 }
 
-/** One paper, cited as: Authors, "Title," Journal, vol. Volume, Year, doi: DOI. Only the title is certain. */
+/** The groups a profile lists publications under, in this order. */
+export const publicationCategories = [
+  { key: "journal", label: "Journal" },
+  { key: "conference", label: "Conference" },
+  { key: "book_chapter", label: "Book/Book Chapters" },
+  { key: "others", label: "Others" },
+] as const
+
+export type PublicationCategory = (typeof publicationCategories)[number]["key"]
+
+/**
+ * The group for a CMS publication type. Matches the backend's PublicationReference::category, so
+ * older free-text types ("Journal", "Proceedings"…) are sorted the same before and after its migration.
+ */
+export function publicationCategoryOf(type: string | null | undefined): PublicationCategory {
+  const value = (type ?? "").trim().toLowerCase()
+  const exact = publicationCategories.find((category) => category.key === value)
+  if (exact) return exact.key
+  if (/journal|article/.test(value)) return "journal"
+  if (/conference|proceeding|symposium|workshop/.test(value)) return "conference"
+  if (/book|chapter/.test(value)) return "book_chapter"
+  return "others"
+}
+
+/**
+ * One paper. `reference` is the IEEE reference the faculty member entered; older records are
+ * cited from the parts instead: Authors, "Title," Journal, vol. Volume, Year, doi: DOI.
+ */
 export type Publication = {
   title: string
+  reference?: string
+  category?: PublicationCategory
   authors?: string[]
   journal?: string
   volume?: string

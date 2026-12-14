@@ -128,7 +128,12 @@ export function LabsExplorer({ crumbs, intro, themes, stats, items }: LabsExplor
           </p>
         </div>
 
-        {shown.length > 0 ? (
+        {items.length === 0 ? (
+          <div className="mt-8 rounded-md border border-dashed border-line-strong px-6 py-10 text-center">
+            <p className="text-lg font-bold break-words text-heading">No research labs to show yet</p>
+            <p className="mt-1.5 text-muted-foreground">Labs will appear here once they are published.</p>
+          </div>
+        ) : shown.length > 0 ? (
           <ul className="relative mt-7 grid gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
             <AnimatePresence mode="popLayout" initial={false}>
               {shown.map((item) => (

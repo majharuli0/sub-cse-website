@@ -2,8 +2,7 @@ import api from "@/api/axios"
 import { ENDPOINTS } from "@/api/endpoints"
 import { toPlainText } from "@/api/plain-text"
 import type { Tone } from "@/features/courses/types"
-import type { FacultyMember } from "@/features/people/types"
-import { labsPage } from "@/features/research/data/labs"
+import { publicationCategoryOf, type FacultyMember } from "@/features/people/types"
 import { labIcons } from "@/features/research/lab-icons"
 import type { LabIcon, LabResource, ResearchLab } from "@/features/research/types"
 
@@ -48,6 +47,8 @@ type ApiLab = {
     title: string
     venue: string | null
     publication_year: number | null
+    publication_type: string | null
+    citation: string | null
     quartile: string | null
     indexing: string | null
     doi: string | null
@@ -139,6 +140,8 @@ export function toResearchLab(lab: ApiLab, members: FacultyMember[]): ResearchLa
     }),
     papers: lab.publications.map((paper) => ({
       title: paper.title,
+      reference: plain(paper.citation) || undefined,
+      type: publicationCategoryOf(paper.publication_type),
       cite: [paper.authors.map((author) => author.name).join(", "), paper.venue, paper.publication_year]
         .filter(Boolean)
         .join(". "),
@@ -162,7 +165,7 @@ export function toResearchLab(lab: ApiLab, members: FacultyMember[]): ResearchLa
 
 type Page<T> = { data: T[]; meta: { pagination: { last_page: number } } }
 
-/** The published labs, each read in full. With none published, the page keeps its own list. */
+/** The published labs, each read in full. None published means no labs: sample labs are never shown. */
 export async function getResearchLabs(members: FacultyMember[]): Promise<ResearchLab[]> {
   const slugs: string[] = []
   for (let page = 1; ; page++) {
@@ -170,7 +173,6 @@ export async function getResearchLabs(members: FacultyMember[]): Promise<Researc
     slugs.push(...response.data.data.map((lab) => lab.slug))
     if (page >= response.data.meta.pagination.last_page) break
   }
-  if (slugs.length === 0) return labsPage.labs
   const labs = await Promise.all(
     slugs.map((slug) => api.get<{ data: ApiLab }>(ENDPOINTS.LAB(slug)).then((response) => response.data.data))
   )

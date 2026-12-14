@@ -16,7 +16,6 @@ import { getIupcContent } from "@/api/iupc"
 import { getConferencePage } from "@/api/conference"
 import { conferencePage } from "@/features/conference/data/conference"
 import { iupcLinks, iupcPage } from "@/features/iupc/data/iupc"
-import { labsPage } from "@/features/research/data/labs"
 import { researchAreasPage } from "@/features/research/data/areas"
 import { projectsPage } from "@/features/research/data/projects"
 import { facilitiesPage } from "@/features/about/data/facilities"
@@ -354,7 +353,8 @@ async function loadResearchLabs() {
     const { members } = await getCachedFaculty()
     return await getResearchLabs(members)
   } catch {
-    return labsPage.labs
+    // Never fall back to the sample labs: show none until the API answers.
+    return []
   }
 }
 

@@ -85,14 +85,26 @@ export function LabCover({
       className="relative flex size-full items-center justify-center overflow-hidden bg-[color-mix(in_oklab,var(--tone)_70%,black)]"
     >
       {lab.cover ? (
-        <Image
-          src={lab.cover.src}
-          alt={lab.cover.alt}
-          fill
-          sizes={sizes}
-          className="object-cover"
-          style={{ objectPosition: lab.cover.position }}
-        />
+        <>
+          {/* The whole image is always shown; a blurred copy of it fills the space around it. */}
+          <Image
+            src={lab.cover.src}
+            alt=""
+            aria-hidden
+            fill
+            sizes="96px"
+            className="scale-125 object-cover opacity-80 blur-2xl saturate-150"
+          />
+          <span aria-hidden className="absolute inset-0 bg-black/15" />
+          <Image
+            src={lab.cover.src}
+            alt={lab.cover.alt}
+            fill
+            sizes={sizes}
+            className="object-contain"
+            style={{ objectPosition: lab.cover.position }}
+          />
+        </>
       ) : (
         <>
           <span

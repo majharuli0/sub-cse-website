@@ -1,9 +1,10 @@
 "use client"
 
+import Image from "next/image"
 import { useState } from "react"
 import { ExternalLink } from "lucide-react"
 
-import { sdgInfoUrl, sdgs, sdgStyle } from "@/features/research/sdg"
+import { sdgInfoUrl, sdgs, type Sdg } from "@/features/research/sdg"
 import type { SdgNumber } from "@/features/research/types"
 import { cn } from "@/lib/utils"
 
@@ -12,143 +13,139 @@ export type SdgWork = { kind: "Paper" | "Project"; title: string; sdgs: SdgNumbe
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
 
-/** All 17 goals, the lab's mapped ones in color; selecting one lists the work behind it. */
+/** The official UN icon of a goal. */
+function SdgIcon({ goal, size, className }: { goal: Sdg; size: number; className?: string }) {
+  return (
+    <Image
+      src={goal.icon}
+      alt={`SDG ${goal.n}: ${goal.name}`}
+      width={size}
+      height={size}
+      className={cn("shrink-0 rounded-[6px]", className)}
+    />
+  )
+}
+
+/** Only the goals the lab's work maps to; selecting one lists the work behind it. */
 export function SdgMap({ work }: { work: SdgWork[] }) {
   const mapped = sdgs.filter((goal) => work.some((item) => item.sdgs.includes(goal.n)))
   const [chosen, setChosen] = useState<SdgNumber | undefined>(mapped[0]?.n)
   const selected = mapped.find((goal) => goal.n === chosen) ?? mapped[0]
 
-  const countFor = (n: SdgNumber) => {
-    const papers = work.filter((item) => item.kind === "Paper" && item.sdgs.includes(n)).length
-    const projects = work.filter((item) => item.kind === "Project" && item.sdgs.includes(n)).length
-    return [papers && plural(papers, "paper"), projects && plural(projects, "project")].filter(Boolean).join(", ")
-  }
-
-  const stats = [
-    { value: mapped.length, label: "of 17 goals" },
-    { value: work.filter((item) => item.kind === "Paper" && item.sdgs.length).length, label: "papers mapped" },
-    { value: work.filter((item) => item.kind === "Project" && item.sdgs.length).length, label: "projects mapped" },
-  ]
+  const counts = (n: SdgNumber) =>
+    (["Paper", "Project"] as const)
+      .map((kind) => [kind, work.filter((item) => item.kind === kind && item.sdgs.includes(n)).length] as const)
+      .filter(([, count]) => count > 0)
+      .map(([kind, count]) => plural(count, kind.toLowerCase()))
 
   return (
     <div className="rounded-[14px] border border-line bg-card p-[18px] shadow-[0_1px_2px_rgb(var(--shadow-color)/0.04)] sm:p-7">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-line-soft pb-5">
-        <div className="flex w-full gap-3 sm:w-auto sm:flex-wrap">
-          {stats.map((stat) => (
-            <div
-              key={stat.label}
-              className="min-w-0 flex-1 rounded-[12px] bg-surface px-3 py-2.5 sm:min-w-[120px] sm:flex-none sm:px-[18px] sm:py-3"
-            >
-              <b className="block text-[22px] leading-[1.2] font-semibold text-heading sm:text-[26px]">{stat.value}</b>
-              <span className="text-[13px] text-muted-foreground sm:text-sm">{stat.label}</span>
-            </div>
-          ))}
-        </div>
-        <div aria-hidden className="flex gap-[18px] text-sm text-ink-2">
-          <span className="inline-flex items-center gap-2">
-            <i className="size-3.5 rounded-[3px] bg-[linear-gradient(90deg,#E5243B_0_33%,#4C9F38_33%_66%,#00689D_66%)]" />
-            Mapped goal
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <i className="size-3.5 rounded-[3px] border border-line-strong bg-surface" />
-            Not mapped yet
-          </span>
-        </div>
-      </div>
-
-      <p className="mt-5 mb-3.5 text-[15px] text-muted-foreground">Select a goal to see the work behind it.</p>
-
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-2.5 xl:grid-cols-6">
-        {sdgs.map((goal) => {
-          const on = mapped.includes(goal)
-          const body = (
-            <>
-              <span className={cn("text-2xl leading-none font-bold sm:text-[30px]", !on && "text-subtle/60")}>
-                {goal.n}
-              </span>
-              <span className="text-[13px] leading-[1.3] font-semibold sm:text-sm">{goal.name}</span>
-              <span className="mt-auto text-xs font-medium opacity-90">{on ? countFor(goal.n) : "Not mapped yet"}</span>
-            </>
-          )
-          const tile =
-            "relative flex min-h-[112px] flex-col items-start gap-1 rounded-[10px] p-3 text-left sm:min-h-[132px] sm:p-3.5"
-          return on ? (
-            <button
-              key={goal.n}
-              type="button"
-              aria-pressed={goal.n === selected?.n}
-              onClick={() => setChosen(goal.n)}
-              style={sdgStyle(goal)}
-              className={cn(
-                tile,
-                "cursor-pointer transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_22px_rgb(var(--shadow-color)/0.18)] motion-reduce:transition-none motion-reduce:hover:translate-y-0",
-                goal.n === selected?.n && "shadow-[0_0_0_3px_var(--card),0_0_0_6px_var(--heading)]"
-              )}
-            >
-              {body}
-            </button>
-          ) : (
-            <div
-              key={goal.n}
-              className={cn(tile, "border border-dashed border-line-strong bg-surface text-muted-foreground")}
-            >
-              {body}
-            </div>
-          )
-        })}
+      <p className="max-w-[78ch] text-[15px] leading-[1.65] text-muted-foreground sm:text-base">
+        In 2015, UN member states agreed to 17 global{" "}
         <a
           href={sdgInfoUrl}
           target="_blank"
           rel="noopener"
-          className="group flex min-h-[112px] flex-col items-start justify-end gap-1 rounded-[10px] bg-panel p-3 text-white sm:min-h-[132px] sm:p-3.5"
+          className="font-medium text-heading underline decoration-line-strong underline-offset-4 hover:decoration-current"
         >
-          <span className="text-[13px] leading-[1.3] font-semibold group-hover:underline group-hover:underline-offset-4 sm:text-sm">
-            About the 17 goals
-          </span>
-          <span className="mt-auto inline-flex items-center gap-1 text-xs font-medium opacity-90">
-            UN 2030 Agenda
-            <ExternalLink aria-hidden strokeWidth={2.2} className="size-3.5" />
-          </span>
-        </a>
-      </div>
+          Sustainable Development Goals (SDGs)
+        </a>{" "}
+        to end poverty, protect the planet and ensure prosperity for all.{" "}
+        {mapped.length
+          ? `This lab's work contributes towards ${plural(mapped.length, "goal")}. Select one to see the work behind it.`
+          : "This lab's work hasn't been mapped to any SDG yet."}
+      </p>
 
       {selected && (
-        <div
-          aria-live="polite"
-          className="mt-5 rounded-[12px] border border-line bg-surface px-[18px] py-5 sm:px-[22px]"
-        >
-          <div className="flex items-center gap-3.5">
-            <span
-              aria-hidden
-              style={sdgStyle(selected)}
-              className="grid size-[52px] shrink-0 place-items-center rounded-[10px] text-2xl font-bold"
-            >
-              {selected.n}
-            </span>
-            <div>
-              <b className="block text-lg leading-[1.3] font-semibold text-heading">
-                SDG {selected.n}: {selected.name}
-              </b>
-              <span className="text-sm text-muted-foreground">{countFor(selected.n)}</span>
-            </div>
-          </div>
-          <ul className="mt-4 flex flex-col gap-2">
-            {work
-              .filter((item) => item.sdgs.includes(selected.n))
-              .map((item, i) => (
-                <li
-                  key={`${item.title}-${i}`}
-                  className="flex flex-col items-start gap-1.5 rounded-sm border border-line bg-card px-3.5 py-3 text-[15px] leading-[1.45] font-medium text-heading sm:flex-row sm:gap-3"
+        <>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {mapped.map((goal) => {
+              const active = goal.n === selected.n
+              return (
+                <button
+                  key={goal.n}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setChosen(goal.n)}
+                  style={{ "--goal": goal.color } as React.CSSProperties}
+                  className={cn(
+                    "group flex cursor-pointer items-center gap-4 rounded-[12px] border p-2.5 pr-4 text-left transition-[border-color,background-color,box-shadow,translate] duration-200 motion-reduce:transition-none",
+                    active
+                      ? "border-(--goal) bg-(color:--goal)/6 shadow-[0_0_0_1px_var(--goal)]"
+                      : "border-line bg-card hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[0_8px_20px_rgb(var(--shadow-color)/0.08)] motion-reduce:hover:translate-y-0"
+                  )}
                 >
-                  <span className="mt-px shrink-0 rounded-full bg-tint-primary px-2.5 py-[3px] text-xs font-semibold text-ink-2">
-                    {item.kind}
+                  <SdgIcon goal={goal} size={76} className="size-[68px] sm:size-[76px]" />
+                  <span className="min-w-0">
+                    <span className="flex items-center gap-2 text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">
+                      <i aria-hidden className="size-2 rounded-full bg-(--goal)" />
+                      SDG {goal.n}
+                    </span>
+                    <span className="mt-0.5 block text-[15px] leading-[1.35] font-semibold text-heading">
+                      {goal.name}
+                    </span>
+                    <span className="mt-1.5 flex flex-wrap gap-1.5">
+                      {counts(goal.n).map((label) => (
+                        <span
+                          key={label}
+                          className="rounded-full bg-surface px-2 py-0.5 text-xs font-medium text-ink-2"
+                        >
+                          {label}
+                        </span>
+                      ))}
+                    </span>
                   </span>
-                  <span>{item.title}</span>
-                </li>
-              ))}
-          </ul>
-        </div>
+                </button>
+              )
+            })}
+          </div>
+
+          <div
+            aria-live="polite"
+            style={{ "--goal": selected.color } as React.CSSProperties}
+            className="mt-5 overflow-hidden rounded-[12px] border border-line"
+          >
+            <div className="flex items-center gap-4 border-l-[5px] border-(--goal) bg-(color:--goal)/8 px-4 py-4 sm:px-5">
+              <SdgIcon goal={selected} size={64} className="size-14 sm:size-16" />
+              <div className="min-w-0">
+                <b className="block text-lg leading-[1.3] font-semibold text-heading">
+                  SDG {selected.n}: {selected.name}
+                </b>
+                <span className="text-sm text-muted-foreground">{counts(selected.n).join(" · ")}</span>
+              </div>
+            </div>
+            <ul className="flex flex-col divide-y divide-line-soft bg-card">
+              {work
+                .filter((item) => item.sdgs.includes(selected.n))
+                .map((item, i) => (
+                  <li
+                    key={`${item.title}-${i}`}
+                    className="flex flex-col items-start gap-1.5 px-4 py-3.5 text-[15px] leading-[1.45] font-medium text-heading sm:flex-row sm:gap-3 sm:px-5"
+                  >
+                    <span className="mt-px shrink-0 rounded-full bg-tint-primary px-2.5 py-[3px] text-xs font-semibold text-ink-2">
+                      {item.kind}
+                    </span>
+                    <span>{item.title}</span>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        </>
       )}
+
+      <p className="mt-5 flex flex-wrap items-center gap-x-1 text-xs leading-[1.5] text-subtle">
+        SDG icons by the United Nations. This content has not been approved by the United Nations and does not reflect
+        the views of the United Nations or its officials or Member States.
+        <a
+          href={sdgInfoUrl}
+          target="_blank"
+          rel="noopener"
+          className="inline-flex items-center gap-1 font-medium text-muted-foreground hover:underline"
+        >
+          About the goals
+          <ExternalLink aria-hidden strokeWidth={2.2} className="size-3" />
+        </a>
+      </p>
     </div>
   )
 }

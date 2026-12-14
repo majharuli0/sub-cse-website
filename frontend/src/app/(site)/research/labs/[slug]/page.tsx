@@ -15,6 +15,8 @@ import {
 
 import { Container } from "@/components/layout/container"
 import { AdmissionCta } from "@/components/shared/admission-cta"
+import { ClampedText } from "@/components/shared/clamped-text"
+import { LinkedReference } from "@/components/shared/linked-reference"
 import { JsonLd } from "@/components/shared/json-ld"
 import { Kicker } from "@/components/shared/kicker"
 import { PageBreadcrumbs, type Crumb } from "@/components/shared/page-breadcrumbs"
@@ -23,7 +25,7 @@ import { Button } from "@/components/ui/button"
 import { links, peopleLinks, researchLinks } from "@/config/site"
 import { toneStyle } from "@/features/courses/tones"
 import { facultyProfileUrl } from "@/features/people/data/faculty"
-import type { FacultyMember } from "@/features/people/types"
+import { publicationCategories, type FacultyMember } from "@/features/people/types"
 import { FacultyAvatar } from "@/features/research/components/area-card"
 import { LabContactForm } from "@/features/research/components/lab-contact-form"
 import {
@@ -31,6 +33,7 @@ import {
   labCounts,
   LabIconTile,
   labPeople,
+  SdgChip,
   SdgChips,
   StatusBadge,
 } from "@/features/research/components/lab-parts"
@@ -48,6 +51,7 @@ import { cn } from "@/lib/utils"
 export const ensureStatic = "navigation"
 
 const { cta } = labsPage
+const NO_LABS = "__no-labs__"
 
 const findLab = async (slug: string) => (await getCachedResearchLabs()).find((lab) => lab.slug === slug)
 
@@ -126,7 +130,9 @@ function ContactRow({ icon: Icon, label, children }: { icon: LucideIcon; label: 
 }
 
 export async function generateStaticParams() {
-  return (await getCachedResearchLabs()).map((lab) => ({ slug: lab.slug }))
+  const labs = await getCachedResearchLabs()
+  // At least one param is needed to build; this slug finds no lab, so it 404s.
+  return labs.length > 0 ? labs.map((lab) => ({ slug: lab.slug })) : [{ slug: NO_LABS }]
 }
 
 export async function generateMetadata({ params }: PageProps<"/research/labs/[slug]">) {
@@ -152,6 +158,13 @@ export default async function ResearchLabPage({ params }: PageProps<"/research/l
   const counts = labCounts(lab, members)
   const headName = head?.name ?? "The lab head"
   const others = labs.filter((other) => other.slug !== lab.slug)
+  // Papers under Journal, Conference, Book/Book Chapters and Others, in the lab's own order within each.
+  const paperGroups = publicationCategories
+    .map((category) => ({
+      ...category,
+      papers: lab.papers.filter((paper) => (paper.type ?? "others") === category.key),
+    }))
+    .filter((group) => group.papers.length > 0)
   const work: SdgWork[] = [
     ...realPapers(lab).map((paper) => ({ kind: "Paper" as const, title: paper.title, sdgs: paper.sdgs })),
     ...lab.projects.map((project) => ({ kind: "Project" as const, title: project.title, sdgs: project.sdgs })),
@@ -280,7 +293,11 @@ export default async function ResearchLabPage({ params }: PageProps<"/research/l
               >
                 About the lab
               </h2>
-              <p className="mt-4 text-base leading-[1.7] text-ink-2 sm:text-lg">{lab.overview}</p>
+              <ClampedText
+                text={lab.overview}
+                clamp="line-clamp-8"
+                className="mt-4 text-base leading-[1.7] text-ink-2 sm:text-lg"
+              />
             </Reveal>
             <Reveal as="aside" index={1} className="rounded-[12px] border border-line bg-surface p-5 sm:p-6">
               <p className="mb-3.5 text-base font-semibold text-heading">At a glance</p>
@@ -318,7 +335,7 @@ export default async function ResearchLabPage({ params }: PageProps<"/research/l
                   <card.icon strokeWidth={1.9} className="size-[26px]" />
                 </span>
                 <h3 className="mt-[18px] mb-1.5 text-[19px] font-semibold text-heading">{card.title}</h3>
-                <p className="text-base leading-[1.6] text-ink-2">{card.text}</p>
+                <ClampedText text={card.text} className="text-base leading-[1.6] text-ink-2" />
               </Reveal>
             ))}
           </div>
@@ -459,45 +476,71 @@ export default async function ResearchLabPage({ params }: PageProps<"/research/l
         </LabSection>
 
         {/* ── Publications ───────────────────────────────────────────────── */}
-        <LabSection id="lab-pubs" title="Publications" sub="Papers by lab members, newest first.">
-          <ol className="flex flex-col gap-3">
-            {lab.papers.map((paper, i) => (
-              <Reveal
-                as="li"
-                key={`${paper.title}-${i}`}
-                index={i}
-                className="relative flex flex-col gap-1 rounded-md border border-line bg-card py-4 pr-4 pl-14 sm:py-[18px] sm:pr-5 sm:pl-16"
-              >
-                <span
-                  aria-hidden
-                  className="absolute top-4 left-4 grid size-7 place-items-center rounded-sm bg-tint-primary text-[13px] font-semibold text-heading sm:top-[18px] sm:left-5"
+        <LabSection id="lab-pubs" title="Publications" sub="Papers by lab members, by type.">
+          <div className="flex flex-col gap-8">
+            {paperGroups.map((group) => (
+              <section key={group.key} aria-labelledby={`lab-pubs-${group.key}`}>
+                <h3
+                  id={`lab-pubs-${group.key}`}
+                  className="mb-3.5 flex items-baseline gap-2 text-xl font-semibold text-heading sm:text-[22px]"
                 >
-                  {i + 1}
-                </span>
-                {paper.link && !isPlaceholder(paper.title) ? (
-                  <a
-                    href={paper.link}
-                    className="text-base leading-[1.45] font-medium break-words text-heading underline-offset-4 hover:underline sm:text-[17px]"
-                  >
-                    {paper.title}
-                  </a>
-                ) : (
-                  <span className="text-base leading-[1.45] font-medium break-words text-heading sm:text-[17px]">
-                    {paper.title}
-                  </span>
-                )}
-                <span className="text-sm text-muted-foreground">{paper.cite}</span>
-                <span className="mt-2">
-                  <SdgChips goals={paper.sdgs}>
-                    <span className="inline-flex items-center gap-1.5 rounded-sm bg-tint-primary px-2.5 py-1 text-[13px] font-medium text-heading">
-                      <b className="font-semibold text-ink-2">Category</b>
-                      {paper.category}
-                    </span>
-                  </SdgChips>
-                </span>
-              </Reveal>
+                  {group.label}
+                  <span className="text-sm font-medium text-muted-foreground">({group.papers.length})</span>
+                </h3>
+                <ol className="flex flex-col gap-3">
+                  {group.papers.map((paper, i) => (
+                    <Reveal
+                      as="li"
+                      key={`${paper.title}-${i}`}
+                      index={i}
+                      className="relative flex flex-col gap-1 rounded-md border border-line bg-card py-4 pr-4 pl-14 sm:py-[18px] sm:pr-5 sm:pl-16"
+                    >
+                      <span
+                        aria-hidden
+                        className="absolute top-4 left-4 grid size-7 place-items-center rounded-sm bg-tint-primary text-[13px] font-semibold text-heading sm:top-[18px] sm:left-5"
+                      >
+                        {i + 1}
+                      </span>
+                      {paper.reference ? (
+                        <p className="text-[15px] leading-[1.6] break-words text-ink-2 sm:text-base">
+                          <LinkedReference text={paper.reference} fallbackHref={paper.link} />
+                        </p>
+                      ) : (
+                        <>
+                          {paper.link && !isPlaceholder(paper.title) ? (
+                            <a
+                              href={paper.link}
+                              className="text-base leading-[1.45] font-medium break-words text-heading underline-offset-4 hover:underline sm:text-[17px]"
+                            >
+                              {paper.title}
+                            </a>
+                          ) : (
+                            <span className="text-base leading-[1.45] font-medium break-words text-heading sm:text-[17px]">
+                              {paper.title}
+                            </span>
+                          )}
+                          <span className="text-sm text-muted-foreground">{paper.cite}</span>
+                        </>
+                      )}
+                      {(paper.category || paper.sdgs.length > 0) && (
+                        <span className="mt-2 flex flex-wrap gap-x-2 gap-y-1.5">
+                          {paper.category && (
+                            <span className="inline-flex items-center gap-1.5 rounded-sm bg-tint-primary px-2.5 py-1 text-[13px] font-medium text-heading">
+                              <b className="font-semibold text-ink-2">Indexing</b>
+                              {paper.category}
+                            </span>
+                          )}
+                          {paper.sdgs.map((n) => (
+                            <SdgChip key={n} n={n} />
+                          ))}
+                        </span>
+                      )}
+                    </Reveal>
+                  ))}
+                </ol>
+              </section>
             ))}
-          </ol>
+          </div>
           <div className="mt-5 flex flex-wrap gap-2.5">
             {lab.scholar && (
               <a
@@ -563,8 +606,8 @@ export default async function ResearchLabPage({ params }: PageProps<"/research/l
         {/* ── SDG mapping ────────────────────────────────────────────────── */}
         <LabSection
           id="lab-sdg"
-          title="SDG mapping"
-          sub="How the lab's papers and projects connect to the UN Sustainable Development Goals."
+          title="Expertise related to UN Sustainable Development Goals"
+          sub="The goals this lab's papers and projects contribute to."
         >
           <Reveal>
             <SdgMap work={work} />

@@ -36,7 +36,7 @@ const NO_FACULTY = "__no-faculty__"
 function profileTabs(profile: FacultyProfile) {
   const { bio, experience, education, research, publications } = profile
   const publicationCount = publications
-    ? `${publications.length} publication${publications.length === 1 ? "" : "s"} in journals and conference proceedings.`
+    ? `${publications.length} publication${publications.length === 1 ? "" : "s"}.`
     : ""
 
   const rows: ContactRow[] = [
